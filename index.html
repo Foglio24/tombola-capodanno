@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tombola</title>
+<meta name="claude:search" content="Tombola di Capodanno a più giocatori senza account, con lobby a codice e collegamento diretto tra computer del presentatore e telefoni: il presentatore estrae i numeri da 1 a 90 sul tabellone e ognuno segue la partita dal telefono in orizzontale con cartelle casuali nuove a ogni apertura: i numeri usciti lampeggiano e il giocatore li copre toccandoli. Al posto dei premi, chi fa ambo, terno, quaterna, cinquina o tombola riceve una sfida generata sempre più difficile, con sorsi o pegni come penitenza: indovinelli, quiz, calcoli, mimi, scioglilingua e giochi di gruppo. Rosso con numeri dorati e smorfia napoletana, simile a un bingo da 90 numeri con penitenze.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#a3161f,#3a0a0e);--panel:light-dark(#8a1018,#2a0709);--cell:light-dark(#fff8f0,#4c1217);--cellink:light-dark(#5a0c12,#f3d9db);--gold:#f5c13b;--goldink:#3a2400;--ink:#fff;--soft:light-dark(#ffd9dc,#e7b9bd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+h1,h2,.big,.cell,.cn,.chq{font-family:"Alfa Slab One",Georgia,serif;font-weight:400}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0}
+h2{font-size:26px;margin:0 0 12px}
+.hd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:18px}
+.hd p{margin:0;color:var(--soft)}
+.hd a{color:var(--gold)}
+.live{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700;margin-right:8px;background:#fff3}
+.live[data-k=on]{background:#2f9e55;color:#fff}.live[data-k=off]{background:#ffd24a;color:#3a2400}
+.status{border:2px solid var(--gold)}
+[hidden]{display:none!important}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:24px}
+.card2{display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:20px;background:var(--panel)}
+.card2>b{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:30px;color:var(--gold)}
+.card2>span{color:var(--soft)}
+#jcode{font-family:"Alfa Slab One",Georgia,serif;font-size:32px;letter-spacing:.3em;text-align:center;text-transform:uppercase;min-height:60px}
+.invite{display:flex;flex-wrap:wrap;gap:18px;align-items:center;background:var(--panel);border-radius:18px;padding:16px}
+.invite p{margin:0 0 8px}.link{font-family:ui-monospace,monospace;font-size:14px;overflow-wrap:anywhere;background:#0003;border-radius:8px;padding:6px 10px}
+#qr{background:#fff;padding:10px;border-radius:12px;line-height:0}
+.err{margin:0;background:#ffd24a;color:#3a2400;border-radius:12px;padding:10px 12px;font-size:15px}
+.code{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;letter-spacing:.1em;color:var(--gold)}
+.hcode{text-align:center;background:#0003;border-radius:14px;padding:8px}
+.hcode small{display:block;color:var(--soft)}
+.hcode b{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:44px;letter-spacing:.15em;color:var(--gold)}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:28px}
+.levels div{background:var(--panel);border-radius:14px;padding:12px 14px}
+.levels b{display:block;font-size:18px}
+.levels small{color:var(--soft)}
+.dots{color:var(--gold);letter-spacing:2px}
+.top{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+.side{background:var(--panel);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.ball{width:170px;height:170px;margin:4px auto 0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7d6,var(--gold) 55%,#c48d10);display:grid;place-items:center;box-shadow:0 10px 24px #0005}
+.ball.sm{width:110px;height:110px}.ball.sm .big{font-size:54px}
+.ball.pop{animation:pop .45s ease}
+@keyframes pop{0%{transform:scale(.6) rotate(-20deg)}70%{transform:scale(1.08)}100%{transform:none}}
+.big{font-size:84px;color:var(--goldink);line-height:1}
+.smorfia{text-align:center;min-height:52px}
+.smorfia b{display:block;font-size:20px}
+.smorfia span{color:var(--soft);font-size:14px}
+button{font:500 16px Rubik,system-ui,sans-serif;border:0;border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer;background:#fff2;color:var(--ink)}
+button:hover{background:#fff3}
+button:focus-visible,.cell:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.main{background:var(--gold);color:var(--goldink);font-size:22px;font-weight:700;min-height:60px}
+button.main:hover{background:#ffd35e}
+button:disabled{opacity:.45;cursor:default}
+select{font:16px Rubik,system-ui,sans-serif;min-height:44px;border-radius:12px;border:0;padding:0 10px;background:var(--cell);color:var(--cellink);width:100%}
+input[type=text]{font:16px Rubik,system-ui,sans-serif;min-height:44px;border-radius:12px;border:0;padding:0 14px;background:var(--cell);color:var(--cellink);width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row>*{flex:1}
+.count{display:flex;justify-content:space-between;color:var(--soft);font-size:14px}
+.hist{display:flex;flex-wrap:wrap;gap:6px}
+.hist i{font-style:normal;background:#fff2;border-radius:8px;padding:2px 8px;font-weight:700}
+.hist i:first-child{background:var(--gold);color:var(--goldink)}
+label.t{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer}
+label.t input{width:20px;height:20px;accent-color:var(--gold)}
+.board{background:var(--panel);border-radius:18px;padding:14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 10px repeat(5,minmax(0,1fr));gap:6px}
+.sep{grid-column:1/-1;height:6px}
+.cell{aspect-ratio:1.15;display:grid;place-items:center;background:var(--cell);color:var(--cellink);border-radius:8px;font-size:clamp(14px,2.6vw,30px);cursor:pointer;user-select:none;transition:background .2s}
+.cell.on{background:var(--gold);color:var(--goldink)}
+.cell.last{box-shadow:0 0 0 4px #fff inset}
+.hint{font-size:13px;color:var(--soft);margin:8px 2px 0}
+section{margin-top:28px}
+.prizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.prize{background:var(--panel);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:96px;border:2px solid transparent}
+.prize b{font-size:19px}
+.prize small{color:var(--soft);font-size:13px}
+.prize.next{border-color:var(--gold)}
+.prize.done{opacity:.6}
+.log{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-size:14px;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:12px}
+.card{background:var(--panel);border-radius:14px;padding:10px;border:3px solid transparent}
+.card.win{border-color:var(--gold)}
+.card p{margin:0 2px 8px;font-size:14px;color:var(--soft)}
+.card p b{color:var(--gold)}
+.cg{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}
+.cn{aspect-ratio:1;display:grid;place-items:center;border-radius:5px;background:var(--cell);color:var(--cellink);font-size:clamp(13px,3.4vw,18px)}
+.cn.x{background:#0000}
+.cn{cursor:pointer;user-select:none}
+.cn.on{background:var(--gold);color:var(--goldink)}
+.cn.sug{box-shadow:0 0 0 3px var(--gold) inset;animation:sug 1.1s ease-in-out infinite}
+.cn.no{animation:no .3s}
+@keyframes sug{50%{background:#ffe9a8}}
+@keyframes no{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.banner{background:var(--gold);color:var(--goldink);border-radius:16px;padding:16px 18px;margin-top:16px;font-size:18px}
+.banner b{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:28px;display:block}
+.status{background:#0003;border-radius:12px;padding:10px 14px;margin-top:12px;font-size:14px}
+.ptop{display:flex;align-items:center;gap:16px;background:var(--panel);border-radius:18px;padding:14px}
+.ptop .smorfia{text-align:left}
+.ov{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:16px;z-index:5;overflow:auto}
+.ov.open{display:grid}
+.box{background:var(--panel);border-radius:22px;padding:24px;max-width:720px;width:100%;display:flex;flex-direction:column;gap:14px;border:3px solid var(--gold)}
+.box .lv{color:var(--gold);font-weight:700}
+.chq{font-size:clamp(22px,4vw,38px);line-height:1.15}
+.ans{background:var(--gold);color:var(--goldink);border-radius:12px;padding:10px 14px;font-size:20px;font-weight:700}
+.timer{font-family:"Alfa Slab One",Georgia,serif;font-size:44px;color:var(--gold)}
+.small{font-size:14px;color:var(--soft)}
+.dlg div.box{max-width:400px}
+.rot{position:fixed;inset:0;z-index:9;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+.rot b{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:30px;line-height:1.1}
+.rot svg{width:110px;height:110px;animation:turn 1.8s ease-in-out infinite}
+@keyframes turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media(orientation:portrait) and (max-width:760px) and (pointer:coarse){body.play .rot{display:flex}}
+@media(orientation:landscape) and (max-height:520px){
+ body.play main{padding:8px 12px 24px}
+ body.play .hd{margin-bottom:6px}body.play h1{font-size:22px}body.play h2{font-size:18px;margin-bottom:6px}
+ body.play section{margin-top:12px}
+ body.play .ptop{padding:8px}body.play .ball.sm{width:64px;height:64px}body.play .ball.sm .big{font-size:32px}
+ body.play .cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:8px}
+ body.play .banner{margin-top:8px;padding:10px 14px;font-size:15px}body.play .banner b{font-size:20px}
+ .box{padding:14px;gap:8px}.chq{font-size:22px}.timer{font-size:30px}
+}
+.note{font-size:13px;color:var(--soft);margin-top:24px}
+@media(prefers-reduced-motion:reduce){.cn.sug,.cn.no{animation:none}.ball.pop{animation:none}.cell{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="hd">
+  <h1>Tombola di Capodanno</h1>
+  <p><span id="live" class="live" data-k="wait">Collegamento…</span> <span id="sub">Ogni vincita è una sfida</span></p>
+</div>
+<div class="status" id="conn" hidden></div>
+
+<!-- Scelta -->
+<div id="vChoose">
+  <div class="pick">
+    <div class="card2">
+      <b>Presentatore</b><span>Crei una partita con il suo codice ed estrai i numeri. Usa il computer collegato alla TV e tieni la pagina aperta: è lei che collega i telefoni.</span>
+      <button class="main" id="goHost">Crea una partita</button>
+      <button id="resume" hidden></button>
+      <p class="err" id="hErr" role="alert" hidden></p>
+    </div>
+    <div class="card2">
+      <b>Giocatore</b><span>Dal telefono in orizzontale, senza account: scrivi il tuo nome e il codice della partita.</span>
+      <label for="jname" class="small">Il tuo nome</label>
+      <input type="text" id="jname" placeholder="Come ti chiami?" maxlength="30" autocomplete="nickname">
+      <label for="jcode" class="small">Codice della partita</label>
+      <input type="text" id="jcode" placeholder="ABCD" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button class="main" id="goPlay">Entra</button>
+      <p class="err" id="pErr" role="alert" hidden></p>
+    </div>
+  </div>
+  <div class="levels" id="levels"></div>
+</div>
+
+<!-- Presentatore -->
+<div id="vHost" hidden>
+  <div class="top">
+    <div class="side">
+      <div class="hcode"><small>Codice della partita</small><b id="hCode"></b></div>
+      <div class="ball" id="ball"><span class="big" id="big">–</span></div>
+      <div class="smorfia" id="smorfia"></div>
+      <button class="main" id="draw">Estrai</button>
+      <div class="row"><button id="undo">Annulla ultimo</button><button id="reset">Azzera numeri</button></div>
+      <div class="count"><span id="cnt"></span><span id="left"></span></div>
+      <div class="hist" id="hist"></div>
+      <label class="t"><input type="checkbox" id="voice" checked> Annuncia a voce</label>
+      <label class="t" for="pen">Penitenze</label>
+      <select id="pen"><option value="sorsi">Sorsi da bere</option><option value="pegni">Pegni, senza alcol</option><option value="no">Nessuna</option></select>
+    </div>
+    <div>
+      <div class="board" id="board"></div>
+      <p class="hint">Tocca un numero per segnarlo o toglierlo a mano.</p>
+    </div>
+  </div>
+  <section class="invite">
+    <div id="qr" hidden></div>
+    <div>
+      <h2>Fai entrare i giocatori</h2>
+      <p>Inquadrate il codice QR, oppure aprite questo link e scrivete il codice <b class="code" id="hCode2"></b>:</p>
+      <p class="link" id="jLink"></p>
+      <button id="copyLink">Copia il link</button>
+      <p class="small" id="hPlayers"></p>
+    </div>
+  </section>
+  <section>
+    <h2>Premi e sfide</h2>
+    <div class="prizes" id="hPrizes"></div>
+    <ul class="log" id="hLog"></ul>
+  </section>
+</div>
+
+<!-- Giocatore -->
+<div id="vPlay" hidden>
+  <div class="ptop">
+    <div class="ball sm" id="pBall"><span class="big" id="pBig">–</span></div>
+    <div class="smorfia" id="pSmorfia"></div>
+  </div>
+  <div id="pBanner"></div>
+  <section>
+    <h2>Le mie cartelle</h2>
+    <div class="row" style="max-width:560px">
+      <label for="pname" class="small" style="flex:none;align-self:center">Il tuo nome</label><input type="text" id="pname" placeholder="Il tuo nome" autocomplete="nickname" maxlength="30">
+    </div>
+    <div class="row" style="max-width:560px;margin-top:8px">
+      <button id="add1">Aggiungi una cartella</button>
+      <button id="del1">Togli l'ultima</button>
+    </div>
+    <p class="hint" id="todo"></p>
+    <div class="cards" id="cards"></div>
+  </section>
+  <section>
+    <h2>Premi</h2>
+    <div class="prizes" id="pPrizes"></div>
+  </section>
+</div>
+<p class="note" id="note"></p>
+</main>
+
+<div class="rot" role="alert"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="30" y="10" width="40" height="80" rx="8" fill="none" stroke="#f5c13b" stroke-width="6"/><circle cx="50" cy="80" r="4" fill="#f5c13b"/></svg><b>Gira il telefono<br>in orizzontale</b><span>Le cartelle si giocano con il telefono di lato.</span></div>
+<!-- Sfida (tutti) -->
+<div class="ov" id="ov"><div class="box" id="chBox"></div></div>
+
+<!-- Dialoghi presentatore -->
+<div class="ov dlg" id="dWin"><div class="box">
+  <p class="lv" id="dWinT"></p>
+  <label for="wname">Chi ha vinto?</label>
+  <input type="text" id="wname" placeholder="Nome del vincitore" maxlength="30">
+  <div class="row"><button id="dWinNo">Annulla</button><button class="main" id="dWinOk" style="font-size:18px;min-height:44px">Lancia la sfida</button></div>
+</div></div>
+<div class="ov dlg" id="dNew"><div class="box">
+  <p>Azzerare i numeri? Tabellone, premi e sfide ripartono da capo. I giocatori restano collegati e tengono le loro cartelle, ma con i numeri scoperti.</p>
+  <div class="row"><button id="dNewNo">Annulla</button><button class="main" id="dNewOk" style="font-size:18px;min-height:44px">Azzera numeri</button></div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const S=[,["L'Italia","l'Italia"],["'A piccerella","la bambina"],["'A jatta","la gatta"],["'O puorco","il maiale"],["'A mano","la mano"],["Chella che guarda 'nterra","quella che guarda a terra"],["'O vasetto","il vasetto"],["'A Maronna","la Madonna"],["'A figliata","la figliata"],["'E fasule","i fagioli"],["'E suricille","i topolini"],["'E surdate","i soldati"],["Sant'Antonio","Sant'Antonio"],["'O mbriaco","l'ubriaco"],["'O guaglione","il ragazzo"],["'O culo","il sedere"],["'A disgrazzia","la disgrazia"],["'O sanghe","il sangue"],["'A resata","la risata"],["'A festa","la festa"],["'A femmena annura","la donna nuda"],["'O pazzo","il pazzo"],["'O scemo","lo scemo"],["'E gguardie","le guardie"],["Natale","Natale"],["Nanninella","Nanninella"],["'O cantero","il vaso da notte"],["'E zzizze","il seno"],["'O pate d''e criature","il padre dei bambini"],["'E palle d''o tenente","le palle del tenente"],["'O padrone 'e casa","il padrone di casa"],["'O capitone","il capitone"],["Ll'anne 'e Cristo","gli anni di Cristo"],["'A capa","la testa"],["L'aucelluzzo","l'uccellino"],["'E castagnelle","le castagnole"],["'O monaco","il frate"],["'E mazzate","le botte"],["'A funa 'nganna","la corda al collo"],["'A noia","la noia"],["'O curtiello","il coltello"],["'O ccafè","il caffè"],["'Onna pereta fore 'o barcone","donna al balcone"],["'E ccancelle","il carcere"],["'O vino bbuono","il vino buono"],["'E denare","i soldi"],["'O muorto","il morto"],["'O muorto che parla","il morto che parla"],["'O piezzo 'e carne","il pezzo di carne"],["'O ppane","il pane"],["'O ciardino","il giardino"],["'A mamma","la mamma"],["'O viecchio","il vecchio"],["'O cappiello","il cappello"],["'A museca","la musica"],["'A caruta","la caduta"],["'O scartellato","il gobbo"],["'O paccotto","il pacco"],["'E pile","i peli"],["Se lamenta","si lamenta"],["'O cacciatore","il cacciatore"],["'O muorto acciso","il morto ammazzato"],["'A sposa","la sposa"],["'A sciammeria","la marsina"],["'O chianto","il pianto"],["'E ddoje zetelle","le due zitelle"],["'O totaro int'a chitarra","il totano nella chitarra"],["'A zuppa cotta","la zuppa cotta"],["Sottosopra","sottosopra"],["'O palazzo","il palazzo"],["L'ommo 'e merda","l'uomo senza princìpi"],["'A maraviglia","la meraviglia"],["'O spitale","l'ospedale"],["'A rotta","la grotta"],["Pullecenella","Pulcinella"],["'A funtana","la fontana"],["'E diavule","i diavoli"],["'A bella figliola","la bella ragazza"],["'O mariuolo","il ladro"],["'A vocca","la bocca"],["'E sciure","i fiori"],["'A tavula 'mbandita","la tavola imbandita"],["'O maletiempo","il maltempo"],["'A chiesa","la chiesa"],["Ll'aneme 'o priatorio","le anime del purgatorio"],["'A puteca","la bottega"],["'E perucchie","i pidocchi"],["'E casecavalle","i caciocavalli"],["'A vecchia","la vecchia"],["'A paura","la paura"]];
+/* ===== Sfide: banca fissa + generatore procedurale, 5 livelli (0 Ambo ... 4 Tombola) ===== */
+const R=a=>a[Math.floor(Math.random()*a.length)];
+const RI=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const SB=[
+// 0 Ambo · facile
+[
+["Indovinello","Più ne togli, più diventa grande.","La buca"],
+["Indovinello","Ha i denti ma non morde mai.","Il pettine"],
+["Indovinello","Ha il collo ma non ha la testa.","La bottiglia"],
+["Indovinello","Ha le gambe ma non cammina.","Il tavolo"],
+["Indovinello","Ha un occhio ma non vede.","L'ago"],
+["Indovinello","Corre sempre ma non ha piedi.","Il fiume"],
+["Indovinello","Ha tante foglie ma non è un albero.","Il libro"],
+["Quiz","Cosa si mangia a Capodanno perché porti soldi?","Le lenticchie"],
+["Quiz","Di che colore è la biancheria che porta fortuna a Capodanno?","Rosso"],
+["Quiz","Quale santo si festeggia il 31 dicembre?","San Silvestro"],
+["Quiz","Quanti giorni ha dicembre?","31"],
+["Quiz","Quante zampe ha un ragno?","8"],
+["Quiz","Quanti numeri ci sono sul tabellone della tombola?","90"],
+["Quiz","Quale pianeta è chiamato «pianeta rosso»?","Marte"],
+["Quiz","Il panettone è tipico di quale città?","Milano"],
+["Quiz","Il pandoro è tipico di quale città?","Verona"],
+["Quiz","Quali animali tirano la slitta di Babbo Natale?","Le renne"],
+["Quiz","Qual è la capitale della Spagna?","Madrid"],
+["Quiz","Quanti minuti ci sono in un'ora e mezza?","90"],
+["Prova","Fai un brindisi in rima per tutto il tavolo."],
+["Prova","Fai il conto alla rovescia da 10 come un telecronista al gol decisivo."],
+["Prova","Imita la risata di qualcuno del tavolo: gli altri indovinano chi."],
+["Prova","Fai gli auguri di buon anno con la voce di un cartone animato."],
+["Prova","Inventa un soprannome per ognuno dei tuoi due vicini di posto."]
+],
+// 1 Terno · media
+[
+["Indovinello","Ha una testa e una croce, ma niente corpo.","La moneta"],
+["Indovinello","Più si bagna, più asciuga.","L'asciugamano"],
+["Indovinello","È tuo, ma gli altri lo usano più di te.","Il tuo nome"],
+["Indovinello","Ha i tasti ma non apre nessuna porta.","Il pianoforte"],
+["Indovinello","Più ne fai, più ne lasci dietro di te.","I passi"],
+["Indovinello","Ha le lancette ma non ha mani.","L'orologio"],
+["Quiz","Quanti secondi ci sono in un'ora?","3600"],
+["Quiz","Quanti giorni ha un anno bisestile?","366"],
+["Quiz","Qual è la capitale dell'Australia?","Canberra"],
+["Quiz","Chi ha dipinto la Gioconda?","Leonardo da Vinci"],
+["Quiz","In che anno è caduto il muro di Berlino?","1989"],
+["Quiz","Quante corde ha una chitarra classica?","6"],
+["Quiz","Qual è l'oceano più grande?","Il Pacifico"],
+["Quiz","Quante sono le regioni italiane?","20"],
+["Quiz","In quale città c'è la torre pendente?","Pisa"],
+["Quiz","Quanti anni dura il mandato del Presidente della Repubblica?","7"],
+["Quiz","Quanti giocatori ha in campo una squadra di calcio?","11"],
+["Quiz","Quale gas respiriamo per vivere?","L'ossigeno"],
+["Prova","Racconta l'anno appena passato in 3 parole: il tavolo vota se valgono."],
+["Prova","Imita un altro giocatore: il tavolo deve indovinare chi è entro 30 secondi."],
+["Prova","Canta un ritornello famoso sostituendo ogni parola con «tombola»: il tavolo indovina la canzone."],
+["Prova","Fai la previsione del tempo per il nuovo anno, come al telegiornale."]
+],
+// 2 Quaterna · impegnativa
+[
+["Indovinello","Più ce n'è, meno si vede.","Il buio"],
+["Indovinello","Ha città ma non case, fiumi ma non acqua, boschi ma non alberi.","La carta geografica"],
+["Indovinello","Basta dire il mio nome e mi rompo.","Il silenzio"],
+["Indovinello","Sale e scende, ma resta sempre ferma.","La scala"],
+["Quiz","Quanti numeri ci sono su una cartella della tombola?","15"],
+["Quiz","Quanti cuori ha un polpo?","3"],
+["Quiz","Qual è la capitale del Canada?","Ottawa"],
+["Quiz","Chi ha scritto «I promessi sposi»?","Alessandro Manzoni"],
+["Quiz","In che anno l'uomo è sbarcato sulla Luna?","1969"],
+["Quiz","Quante ossa ha il corpo umano adulto?","206"],
+["Quiz","Qual è il fiume più lungo d'Italia?","Il Po"],
+["Quiz","Chi ha composto «Le quattro stagioni»?","Antonio Vivaldi"],
+["Quiz","Qual è il simbolo chimico dell'oro?","Au"],
+["Quiz","Quanti tasti ha un pianoforte?","88"],
+["Quiz","In quale città un concerto di valzer in tv apre ogni anno nuovo?","Vienna"],
+["Quiz","Qual è la montagna più alta delle Alpi?","Il Monte Bianco"],
+["Prova","Inventa una poesia di 4 versi sull'anno nuovo, con almeno una rima."],
+["Prova","Fai il giro del tavolo con un complimento diverso per ognuno, senza ripeterti."],
+["Prova","Racconta una barzelletta: se nessuno ride, non vale."],
+["Prova","Fai la pubblicità di un oggetto sul tavolo, in 30 secondi, come in una televendita."]
+],
+// 3 Cinquina · difficile
+[
+["Indovinello","Quanti mesi dell'anno hanno 28 giorni?","Tutti e 12"],
+["Indovinello","Cosa sta in mezzo a Roma?","La lettera M"],
+["Indovinello","Padre e figlio hanno 36 anni in tutto. Il padre ha 30 anni più del figlio. Quanti anni ha il figlio?","3 anni"],
+["Indovinello","Un mattone pesa 1 kg più mezzo mattone. Quanto pesa un mattone?","2 kg"],
+["Indovinello","Una mazza e una palla costano 1,10 €. La mazza costa 1 € più della palla. Quanto costa la palla?","5 centesimi"],
+["Indovinello","5 macchine fanno 5 pezzi in 5 minuti. Quanto ci mettono 100 macchine a fare 100 pezzi?","5 minuti"],
+["Indovinello","In una gara superi il secondo. In che posizione sei?","Secondo"],
+["Indovinello","Il padre di Maria ha 5 figlie: Lala, Lele, Lili, Lolo. Come si chiama la quinta?","Maria"],
+["Quiz","Chi ha scritto la canzone «L'anno che verrà»?","Lucio Dalla"],
+["Quiz","Quale paese abitato festeggia per primo il Capodanno?","Kiribati (le Isole della Linea)"],
+["Quiz","Qual è la capitale della Mongolia?","Ulan Bator"],
+["Quiz","In che anno il referendum ha scelto la Repubblica in Italia?","1946"],
+["Quiz","Qual è il pianeta più vicino al Sole?","Mercurio"],
+["Quiz","Chi ha scoperto la penicillina?","Alexander Fleming"],
+["Quiz","Quanti canti ha in tutto la Divina Commedia?","100"],
+["Quiz","Qual è il paese più grande del mondo?","La Russia"],
+["Quiz","Qual è la capitale della Nuova Zelanda?","Wellington"],
+["Quiz","Quanti lati ha un dodecagono?","12"],
+["Prova","Racconta una storia di un minuto che usi 5 parole scelte dal tavolo."],
+["Prova","Indovina il segno zodiacale di 3 persone del tavolo: almeno 2 giusti."],
+["Prova","Elenca 10 capitali europee in 20 secondi."]
+],
+// 4 Tombola · estrema
+[
+["Prova","Discorso di fine anno da Capo dello Stato: un minuto, serissimo, senza ridere."],
+["Prova","Balla 30 secondi su una canzone scelta dal tavolo: alla fine tutti devono unirsi a te."],
+["Prova","Fai indovinare 5 parole al tavolo in 60 secondi senza mai pronunciarle."],
+["Prova","Brindisi finale: una cosa bella dell'anno per ogni persona al tavolo."],
+["Prova","Canta l'inizio di una canzone scelta dal tavolo senza sbagliare le parole."],
+["Prova","Racconta l'anno di un'altra persona del tavolo come se fosse un film d'azione."],
+["Indovinello","Si può mantenere solo dopo averla data.","La parola (una promessa)"],
+["Quiz","In che anno è iniziata la Rivoluzione francese?","1789"],
+["Quiz","Quante sinfonie ha composto Beethoven?","9"],
+["Quiz","Qual è la capitale del Kazakistan?","Astana"],
+["Quiz","Quanti elementi ha la tavola periodica?","118"],
+["Quiz","Qual è il punto più profondo degli oceani?","La Fossa delle Marianne"],
+["Quiz","Quante sono le cantiche della Divina Commedia e come si chiamano?","3: Inferno, Purgatorio, Paradiso"],
+["Quiz","Chi ha scolpito il David conservato a Firenze?","Michelangelo"]
+]];
+
+const LET="ABCDEFGILMNOPRST";
+const CAT=[["animali","cibi","colori","nomi di persona","cose che trovi in cucina"],
+["città italiane","frutti","marche di auto","sport","cose che si portano a una festa"],
+["capitali del mondo","cantanti italiani","film","verdure","giochi da tavolo"],
+["fiumi","calciatori","personaggi storici","strumenti musicali","pittori"],
+["paesi del mondo","attori","scrittori","elementi chimici","opere liriche"]];
+const MIMO=[["un gatto","un pinguino","un cameriere","uno che stappa lo spumante","un pescatore","un astronauta","un bambino che scarta un regalo","un vigile"],
+["un dentista","un chirurgo","un parrucchiere","un pompiere","un giardiniere","un pilota d'aereo","un mago","un cuoco"],
+["Titanic","Il Re Leone","Harry Potter","Jurassic Park","Lo squalo","La bella e la bestia","Ritorno al futuro","Pinocchio","Biancaneve","Rocky"],
+["Chi dorme non piglia pesci","Anno nuovo, vita nuova","Tra il dire e il fare c'è di mezzo il mare","Chi va piano va sano e va lontano","Non è tutto oro quello che luccica","Can che abbaia non morde","Il mattino ha l'oro in bocca"],
+["Volare","Azzurro","L'italiano","Albachiara","Felicità","Una lunga storia d'amore","Il cielo in una stanza"]];
+const MIMOT=["un animale o un personaggio","un mestiere","il titolo di un film","un proverbio","il titolo di una canzone"];
+const REV=[["ANNO","FESTA","LUNA","VINO","NEVE"],["BRINDISI","REGALO","CENONE","PRANZO","ZAMPONE"],["MEZZANOTTE","PANETTONE","LENTICCHIE"],["CAPODANNO","SPUMANTE","FUOCHI D'ARTIFICIO"],["PRECIPITEVOLISSIMEVOLMENTE","TOMBOLA DI CAPODANNO"]];
+const RIME=["anno","festa","notte","vino","cuore","mare","sole","neve","luna","amore"];
+const TEMI=["il tuo piatto preferito","l'anno appena finito","i tuoi buoni propositi","il tuo viaggio dei sogni","il cenone di stasera","la persona alla tua destra","il tuo primo ricordo","perché i calzini spariscono"];
+const SCIO=["Trentatré trentini entrarono a Trento tutti e trentatré trotterellando","Sopra la panca la capra campa, sotto la panca la capra crepa","Apelle figlio di Apollo fece una palla di pelle di pollo","Tigre contro tigre","Il papà di Pippo pippa la pipa"];
+
+const TPL=[
+lv=>{const n=[3,5,6,8,10][lv],l=R(LET);return["Gioco lampo",`Di' ${n} parole che iniziano con la ${l} in 20 secondi.`]},
+lv=>{const n=[3,4,5,6,8][lv],c=R(CAT[lv]),s=[15,15,20,20,25][lv];return["Gioco lampo",`Elenca ${n} ${c} in ${s} secondi.`]},
+lv=>{let q,a;
+  if(lv===0){const x=RI(11,49),y=RI(11,49);q=`${x} + ${y}`;a=x+y}
+  else if(lv===1){const x=RI(3,9),y=RI(3,9),z=RI(2,20);q=`${x} × ${y} + ${z}`;a=x*y+z}
+  else if(lv===2){const x=RI(12,29),y=RI(3,9);q=`${x} × ${y}`;a=x*y}
+  else if(lv===3){const x=RI(11,19),y=RI(11,19);q=`${x} × ${y}`;a=x*y}
+  else{const x=RI(12,25),y=RI(12,25),z=RI(17,99);q=`${x} × ${y} − ${z}`;a=x*y-z}
+  return["Calcolo",`Calcola a mente in 10 secondi: ${q}`,String(a)]},
+lv=>{const w=R(REV[lv]);return["Gioco lampo",`Di' «${w}» al contrario, lettera per lettera, senza scriverla.`,[...w].reverse().join('')]},
+lv=>{const w=R(RIME),n=[2,3,4,5,6][lv];return["Gioco lampo",`Trova ${n} parole che fanno rima con «${w}» in 20 secondi.`]},
+lv=>{const s=[15,20,30,45,60][lv];return["Prova",`Parla per ${s} secondi di ${R(TEMI)} senza fermarti e senza dire «ehm».`]},
+lv=>{const k=[1,2,3,3,5][lv];return["Scioglilingua",`Ripeti ${k===1?'una volta':k+' volte di fila'}, veloce e senza sbagliare: «${R(SCIO)}».`]},
+lv=>{const s=[30,30,45,60,60][lv],o=MIMO[lv].slice().sort(()=>Math.random()-.5);return["Mimo",`Mima ${MIMOT[lv]} che il presentatore ti dice all'orecchio. Il tavolo ha ${s} secondi per indovinare, e tu non parli.`,`Da sussurrare: ${o[0]} (oppure ${o[1]})`]},
+lv=>{const s=[15,20,30,45,60][lv];return["Prova",`Resta serio per ${s} secondi mentre il tavolo prova a farti ridere.`]},
+lv=>{const s=[20,30,40,50,60][lv];return["Gioco di gruppo",`Per ${s} secondi il tavolo ti fa domande: non puoi rispondere né «sì» né «no».`]},
+lv=>{const m=[20,40,60,90,90][lv],t=[5,6,6,7,6][lv];return["Gioco di gruppo",`Il presentatore pensa un numero da 1 a ${m}. Hai ${t} tentativi: ti dirà solo «più alto» o «più basso».`]},
+lv=>{const n=[21,28,35,49,70][lv];return["Gioco di gruppo",`Gioco del Bum: il tavolo conta a giro e sui multipli di 7 e sui numeri con il 7 si dice «Bum». Arrivate fino a ${n}: se sbagli tu, la sfida è persa.`]},
+lv=>{const n=[25,20,15,12,10][lv];return["Gioco di gruppo",`Il tavolo sceglie un personaggio famoso. Hai ${n} domande sì/no per indovinarlo.`]},
+lv=>{if(lv===0){const n=RI(1,90);return["Smorfia",`Indovina: che cosa vuol dire il ${n} nella smorfia? Il tavolo ti dà un indizio.`,`${S[n][0]} (${S[n][1]})`]}
+  if(lv<3){const n=RI(1,90);return["Smorfia",`Nella smorfia napoletana, che cosa vuol dire il ${n}?`,`${S[n][0]} (${S[n][1]})`]}
+  if(lv===3){const n=RI(1,90);return["Smorfia",`Nella smorfia, che numero è «${S[n][1]}»?`,String(n)]}
+  const ns=[RI(1,30),RI(31,60),RI(61,90)];return["Smorfia",`Di' il significato nella smorfia di ${ns.join(', ')}. Tutti e tre giusti.`,ns.map(n=>`${n}: ${S[n][1]}`).join(' · ')]}
+];
+
+// Penitenze per livello
+const PEN={
+ sorsi:{lose:["1 sorso","2 sorsi","3 sorsi","mezzo bicchiere","un bicchiere intero"],win:["Fai bere 1 sorso a chi vuoi","Fai bere 2 sorsi a chi vuoi","Fai bere 3 sorsi a chi vuoi","Fai bere mezzo bicchiere a chi vuoi","Tutti bevono un sorso, tranne te"]},
+ pegni:{lose:["fai 10 saltelli","parla in rima fino al prossimo numero","indossa un oggetto scelto dal tavolo per 5 estrazioni","canta una strofa scelta dal tavolo","balla da solo per 20 secondi"],win:["Dai un pegno facile a chi vuoi","Dai un pegno a chi vuoi","Scegli chi canta una strofa","Scegli chi balla 20 secondi","Tutti ti fanno un inchino"]}
+};
+
+// Algoritmo: 35% banca fissa, 65% generatore; nessuna sfida ripetuta nella stessa partita.
+function makeChallenge(lv,used){
+  for(let k=0;k<40;k++){
+    let c;
+    if(Math.random()<.35){const b=R(SB[lv]);c={t:b[0],q:b[1],a:b[2]||''}}
+    else{const x=R(TPL)(lv);c={t:x[0],q:x[1],a:x[2]||''}}
+    if(!used.includes(c.q))return c;
+  }
+  const b=R(SB[lv]);return{t:b[0],q:b[1],a:b[2]||''};
+}
+
+
+const P=[["ambo","Ambo",2,30,"Facile"],["terno","Terno",3,45,"Media"],["quaterna","Quaterna",4,60,"Impegnativa"],["cinquina","Cinquina",5,75,"Difficile"],["tombola","Tombola",15,90,"Estrema"]];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='tombola-capodanno-v1';
+const empty=()=>({gid:Date.now(),drawn:[],prizes:{},ch:null,used:[],log:[],pen:'sorsi'});
+let synced=false,G=empty(),loaded=false,ref=null,canWrite=true,view='',voice=true,lastSeen=null,lastCh=null;
+let me={name:'',cards:[],marks:{gid:0,m:[]}};
+let saving=Promise.resolve();
+
+let nCards=1;
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s){me.name=s.name||'';nCards=Math.min(6,Math.max(1,s.n|0||1));voice=s.voice!==false}}catch(e){}
+// Le cartelle NON si salvano: a ogni apertura del sito sono nuove e casuali.
+for(let k=0;k<nCards;k++)me.cards.push(genCard());
+function keep(){try{localStorage.setItem(KEY,JSON.stringify({name:me.name,n:me.cards.length,voice}))}catch(e){}}
+
+$('levels').innerHTML=P.map((p,i)=>`<div><b>${p[1]}</b><span class="dots">${'●'.repeat(i+1)}${'○'.repeat(4-i)}</span><br><small>Sfida ${p[4].toLowerCase()} · ${p[3]} secondi<br>Se fallisci: ${PEN.sorsi.lose[i]} o un pegno</small></div>`).join('')+'<div><b>Migliaia di sfide</b><small>Indovinelli, quiz, calcoli, mimi, scioglilingua e giochi di gruppo, generati ogni volta: mai la stessa sfida due volte in una partita.</small></div>';
+
+/* ---------- cartelle ---------- */
+function genCard(){
+  for(;;){
+    const cnt=Array(9).fill(1);let extra=6;
+    while(extra){const c=Math.floor(Math.random()*9);if(cnt[c]<3){cnt[c]++;extra--}}
+    const g=[0,1,2].map(()=>Array(9).fill(0)),rows=[0,0,0];let ok=true;
+    const order=[...cnt.keys()].sort((a,b)=>cnt[b]-cnt[a]);
+    for(const c of order){
+      const free=[0,1,2].filter(r=>rows[r]<5).sort((a,b)=>rows[a]-rows[b]||Math.random()-.5);
+      if(free.length<cnt[c]){ok=false;break}
+      free.slice(0,cnt[c]).forEach(r=>{g[r][c]=1;rows[r]++});
+    }
+    if(!ok||rows.some(r=>r!==5))continue;
+    for(let c=0;c<9;c++){
+      const lo=c?c*10:1,hi=c===8?90:c*10+9,pool=[];
+      for(let n=lo;n<=hi;n++)pool.push(n);
+      pool.sort(()=>Math.random()-.5);
+      const pick=pool.slice(0,cnt[c]).sort((a,b)=>a-b);let k=0;
+      for(let r=0;r<3;r++)if(g[r][c])g[r][c]=pick[k++];
+    }
+    return g.flat();
+  }
+}
+// livello raggiunto da una cartella: indice in P, -1 se niente
+function level(card,set){
+  let tot=0,m=0;
+  for(let r=0;r<3;r++){const k=card.slice(r*9,r*9+9).filter(n=>n&&set.has(n)).length;tot+=k;m=Math.max(m,k)}
+  if(tot===15)return 4;
+  return m>=2?m-2:-1;
+}
+
+/* ---------- collegamento diretto tra dispositivi (PeerJS, senza account) ---------- */
+// Il computer del presentatore fa da centrale: tiene la partita e la manda a ogni telefono collegato.
+const PFX='tombola-capodanno-2027-';
+const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ';
+const newCode=()=>Array.from({length:4},()=>ABC[Math.floor(Math.random()*ABC.length)]).join('');
+const cleanCode=v=>String(v||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
+let peer=null,conns=[],hostConn=null,code='',retryT=null,players={},claims=[],fresh=new Set(),attempt=0;
+function setLive(k){const e=$('live');e.dataset.k=k;e.textContent={wait:'Collegamento…',on:view==='presentatore'?'Partita aperta: i giocatori possono entrare':view==='giocatore'?'Collegato al tabellone':'Pronto',off:'Non collegato'}[k]}
+function setConn(msg){const c=$('conn');c.hidden=!msg;c.textContent=msg||''}
+function normalize(g){g=JSON.parse(JSON.stringify(g||{}));if(!Array.isArray(g.used))g.used=[];if(!g.pen)g.pen='sorsi';if(!g.log)g.log=[];if(!g.prizes)g.prizes={};if(!Array.isArray(g.drawn))g.drawn=[];if(!g.gid)g.gid=Date.now();return g}
+const netErr=t=>['network','server-error','socket-error','socket-closed','browser-incompatible'].includes(t);
+
+function persistHost(){try{localStorage.setItem(KEY+'-g-'+code,JSON.stringify(G));localStorage.setItem(KEY+'-host',code)}catch(e){}}
+function playerList(){return Object.values(players).map(p=>p.name)}
+function broadcast(){const msg={type:'state',G,players:playerList()};conns.forEach(c=>{if(c.open)try{c.send(msg)}catch(e){}})}
+function save(){if(view!=='presentatore')return;persistHost();broadcast()}
+
+function leave(){
+  clearTimeout(retryT);
+  if(peer){try{peer.destroy()}catch(e){}}
+  peer=null;conns=[];hostConn=null;players={};claims=[];code='';loaded=false;synced=false;ref=null;G=empty();
+}
+
+/* presentatore */
+function startHost(c){
+  const isNew=fresh.has(c);
+  leave();code=c;
+  if(!window.Peer){setLive('off');setConn('Non riesco a caricare il collegamento: controlla la connessione a internet e ricarica la pagina.');return}
+  G={...empty(),code:c};
+  if(!isNew){try{const g=JSON.parse(localStorage.getItem(KEY+'-g-'+c));if(g)G=normalize(g)}catch(e){}}
+  loaded=true;canWrite=true;setLive('wait');setConn('');
+  const p=peer=new Peer(PFX+c,{debug:0});
+  p.on('open',()=>{if(peer!==p)return;attempt=0;synced=true;ref=true;fresh.delete(c);setLive('on');setConn('');persistHost();render()});
+  p.on('connection',conn=>{
+    conns.push(conn);
+    conn.on('open',()=>{try{conn.send({type:'state',G,players:playerList()})}catch(e){}});
+    conn.on('data',d=>onPlayerMsg(conn,d));
+    conn.on('close',()=>{conns=conns.filter(x=>x!==conn);if(players[conn.peer]){delete players[conn.peer];broadcast();render()}});
+    conn.on('error',()=>{});
+  });
+  p.on('disconnected',()=>{if(peer!==p||p.destroyed)return;setLive('wait');setTimeout(()=>{try{if(peer===p&&!p.destroyed)p.reconnect()}catch(e){}},1500)});
+  p.on('error',e=>{
+    if(peer!==p)return;
+    if(e.type==='unavailable-id'){
+      if(isNew){const n=newCode();fresh.add(n);location.hash='host-'+n;return}
+      // ricarica: il codice è ancora tenuto dal server per qualche secondo
+      setLive('wait');setConn('Riapro la partita '+c+'…');retryT=setTimeout(()=>startHost(c),3000);return;
+    }
+    if(netErr(e.type)){setLive('off');setConn('Problema di rete: riprovo tra poco. Controlla che il computer sia connesso a internet.');retryT=setTimeout(()=>startHost(c),Math.min(15000,3000*++attempt));}
+  });
+  render();
+}
+function onPlayerMsg(conn,d){
+  if(!d||typeof d!=='object')return;
+  const name=String(d.name||'Senza nome').slice(0,30);
+  if(d.type==='hello'){players[conn.peer]={name};broadcast();render();return}
+  if(d.type==='claim'){
+    const lv=+d.lv;if(!(lv>=0&&lv<5)||G.prizes[P[lv][0]])return;
+    // verifica: numeri coperti che sono davvero usciti
+    const set=new Set(G.drawn);let best=-1;
+    (Array.isArray(d.cards)?d.cards:[]).slice(0,6).forEach((card,i)=>{
+      if(!Array.isArray(card)||card.length!==27)return;
+      const m=new Set(((d.marks||[])[i]||[]).map(Number).filter(n=>set.has(n)&&card.includes(n)));
+      best=Math.max(best,level(card.map(Number),m));
+    });
+    if(best<lv)return; // numeri non validi: ignorata
+    if(!claims.some(x=>x.peer===conn.peer&&x.lv===lv))claims.push({peer:conn.peer,name,lv,at:Date.now()});
+    processQueue();
+  }
+}
+
+/* giocatore */
+function startPlayer(c){
+  leave();code=c;
+  if(!window.Peer){setLive('off');setConn('Non riesco a caricare il collegamento: controlla la connessione a internet e ricarica la pagina.');return}
+  setLive('wait');setConn('');
+  const p=peer=new Peer({debug:0});
+  p.on('open',()=>{if(peer===p)connectHost()});
+  p.on('disconnected',()=>{if(peer!==p||p.destroyed)return;setTimeout(()=>{try{if(peer===p&&!p.destroyed)p.reconnect()}catch(e){}},1500)});
+  p.on('error',e=>{
+    if(peer!==p)return;
+    if(e.type==='peer-unavailable'){synced=false;setLive('wait');setConn(`Nessuna partita aperta con il codice ${c}. Controlla il codice con il presentatore: intanto riprovo da solo.`);clearTimeout(retryT);retryT=setTimeout(connectHost,4000);return}
+    if(netErr(e.type)){setLive('off');setConn('Problema di rete: riprovo tra poco.');clearTimeout(retryT);retryT=setTimeout(()=>startPlayer(c),Math.min(15000,3000*++attempt))}
+  });
+  render();
+}
+function connectHost(){
+  if(!peer||peer.destroyed||view!=='giocatore')return;
+  const conn=peer.connect(PFX+code,{reliable:true});hostConn=conn;
+  conn.on('open',()=>{if(hostConn!==conn)return;attempt=0;synced=true;ref=true;setLive('on');setConn('');sendHello()});
+  conn.on('data',d=>{if(hostConn!==conn||!d||d.type!=='state')return;G=normalize(d.G);roster=Array.isArray(d.players)?d.players.map(String):[];loaded=true;render()});
+  conn.on('close',()=>{if(hostConn!==conn)return;synced=false;setLive('wait');setConn('Il presentatore si è scollegato: riprovo…');clearTimeout(retryT);retryT=setTimeout(connectHost,3000)});
+  conn.on('error',()=>{});
+}
+let roster=[];
+function sendToHost(m){if(hostConn&&hostConn.open)try{hostConn.send(m)}catch(e){}}
+function sendHello(){sendToHost({type:'hello',name:me.name||'Senza nome'})}
+function claim(lv){sendToHost({type:'claim',lv,name:me.name||'Senza nome',cards:me.cards,marks:me.cards.map((_,i)=>me.marks.m[i]||[])});claimed[G.gid+':'+lv]=1;render()}
+let claimed={};
+
+/* ---------- viste ---------- */
+function route(){
+  const h=location.hash.slice(1),m=/^(host|gioca)-([A-Z]{4})$/.exec(h);
+  let nv=m?(m[1]==='host'?'presentatore':'giocatore'):'',nc=m?m[2]:'';
+  if(nv==='giocatore'&&!me.name.trim()){$('jcode').value=nc;nv='';nc='';$('pErr').hidden=false;$('pErr').textContent='Scrivi il tuo nome e tocca Entra.'}
+  document.body.classList.toggle('play',nv==='giocatore');
+  if(nc!==code||nv!==view){view=nv;if(nv==='presentatore')startHost(nc);else if(nv==='giocatore')startPlayer(nc);else{leave();setConn('');setLive('on')}}
+  view=nv;
+  setLive($('live').dataset.k);
+  if(!view&&!$('jname').value)$('jname').value=me.name;
+  $('vChoose').hidden=!!view;$('vHost').hidden=view!=='presentatore';$('vPlay').hidden=view!=='giocatore';
+  $('sub').innerHTML=view?`Partita <b class="code">${esc(code)}</b> · <a href="#">Esci</a>`:'Ogni vincita è una sfida';
+  $('hCode').textContent=code;$('hCode2').textContent=code;
+  if(view==='presentatore')drawInvite();
+  $('note').textContent=view==='presentatore'?'Tieni questa pagina aperta per tutta la partita: è lei a collegare i telefoni.':view==='giocatore'?'Tieni il telefono in orizzontale. Se chiudi o ricarichi la pagina ricevi cartelle nuove.':'';
+  try{const l=localStorage.getItem(KEY+'-host');$('resume').hidden=!l;$('resume').dataset.c=l||'';$('resume').textContent=l?`Riprendi la tua partita ${l}`:''}catch(e){$('resume').hidden=true}
+  render();
+}
+function joinLink(){return location.href.split('#')[0]+'#gioca-'+code}
+function drawInvite(){
+  const link=joinLink();$('jLink').textContent=link;
+  const q=$('qr');q.innerHTML='';
+  if(window.QRCode&&/^https?:/.test(location.href)){try{new QRCode(q,{text:link,width:168,height:168,colorDark:'#3a2400',colorLight:'#ffffff'})}catch(e){}}
+  q.hidden=!q.firstChild;
+}
+addEventListener('hashchange',route);
+$('goHost').onclick=()=>{const c=newCode();fresh.add(c);$('hErr').hidden=true;location.hash='host-'+c};
+function join(){
+  const c=cleanCode($('jcode').value),n=$('jname').value.trim();
+  const err=$('pErr');err.hidden=true;
+  if(!n){err.hidden=false;err.textContent='Scrivi il tuo nome.';$('jname').focus();return}
+  if(c.length!==4){err.hidden=false;err.textContent='Il codice ha 4 lettere.';$('jcode').focus();return}
+  me.name=n;keep();
+  if(location.hash==='#gioca-'+c)route();else location.hash='gioca-'+c;
+}
+$('goPlay').onclick=join;
+for(const id of['jcode','jname'])$(id).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();join()}};
+$('jcode').oninput=e=>{const v=cleanCode(e.target.value);if(v!==e.target.value)e.target.value=v};
+$('resume').onclick=e=>{const c=e.target.dataset.c;if(c)location.hash='host-'+c};
+$('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(joinLink());$('copyLink').textContent='Link copiato'}catch(e){$('copyLink').textContent='Copia a mano il link qui sopra'}setTimeout(()=>$('copyLink').textContent='Copia il link',2500)};
+
+// Premio automatico: il primo giocatore verificato per il premio in palio riceve subito la sfida, su tutti gli schermi.
+function processQueue(){
+  if(view!=='presentatore'||G.ch)return;
+  const nx=openPrize();
+  claims=claims.filter(x=>x.lv>=nx&&!G.prizes[P[x.lv][0]]);
+  const q=claims.find(x=>x.lv===nx);
+  if(!q)return;
+  claims=claims.filter(x=>x!==q);
+  launchFor(q.name,q.lv);
+}
+
+
+function smorfiaHTML(n){return n?`<b>${esc(S[n][0])}</b><span>${esc(S[n][1])}</span>`:'<b>In attesa</b><span>Il primo numero sta per uscire</span>'}
+function openPrize(){return P.findIndex(p=>!G.prizes[p[0]])}
+
+function render(){
+  if(view==='presentatore')renderHost();
+  if(view==='giocatore')renderPlay();
+  renderCh();
+  const last=G.drawn[G.drawn.length-1];
+  if(last!==lastSeen){
+    if(lastSeen!==null&&last){for(const b of[$('ball'),$('pBall')]){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
+    lastSeen=last??null;
+  }
+}
+
+function boardHTML(){
+  let h='';
+  for(let r=0;r<9;r++){
+    if(r===3||r===6)h+='<div class="sep"></div>';
+    for(let c=0;c<10;c++){
+      if(c===5)h+='<div></div>';
+      const n=r*10+c+1;
+      h+=`<div class="cell" role="button" tabindex="0" data-n="${n}">${n}</div>`;
+    }
+  }
+  return h;
+}
+$('board').innerHTML=boardHTML();
+
+function renderHost(){
+  const set=new Set(G.drawn),last=G.drawn[G.drawn.length-1];
+  document.querySelectorAll('.cell').forEach(e=>{const n=+e.dataset.n;e.classList.toggle('on',set.has(n));e.classList.toggle('last',n===last);e.setAttribute('aria-pressed',set.has(n))});
+  $('big').textContent=last??'–';
+  $('smorfia').innerHTML=smorfiaHTML(last);
+  $('cnt').textContent=G.drawn.length+(G.drawn.length===1?' estratto':' estratti');
+  $('left').textContent=(90-G.drawn.length)+' rimasti';
+  $('hist').innerHTML=G.drawn.slice(-12).reverse().map(n=>`<i>${n}</i>`).join('');
+  const busy=!!G.ch;
+  $('draw').disabled=!canWrite||!loaded||busy||G.drawn.length>=90;
+  $('draw').textContent=busy?'Sfida in corso':'Estrai';
+  for(const id of['undo','reset'])$(id).disabled=!canWrite||!loaded;
+  $('voice').checked=voice;
+  if(document.activeElement!==$('pen'))$('pen').value=G.pen||'sorsi';$('pen').disabled=!canWrite||!loaded;
+  const nx=openPrize();
+  $('hPrizes').innerHTML=P.map((p,i)=>{
+    const w=G.prizes[p[0]];
+    return `<button class="prize${w?' done':''}${i===nx?' next':''}" data-p="${i}" ${w||busy||!canWrite?'disabled':''}><b>${p[1]}</b><small>${w?'Sfida superata da '+esc(w.name):`Sfida ${p[4].toLowerCase()} · parte da sola quando qualcuno lo fa`}</small></button>`;
+  }).join('');
+  const pl=playerList();$('hPlayers').textContent=pl.length?`Collegati (${pl.length}): ${pl.join(', ')}`:'Nessun giocatore collegato per ora.';
+  $('hLog').innerHTML=G.log.slice(-8).reverse().map(l=>`<li>${esc(l)}</li>`).join('');
+}
+
+function renderPlay(){
+  const set=new Set(G.drawn),last=G.drawn[G.drawn.length-1];
+  $('pBig').textContent=last??'–';
+  $('pSmorfia').innerHTML=smorfiaHTML(last);
+  if(document.activeElement!==$('pname'))$('pname').value=me.name;
+  if(!me.cards.length){me.cards.push(genCard());keep()}
+  if(!me.marks)me.marks={gid:0,m:[]};
+  if(loaded&&ref&&me.marks.gid!==G.gid){me.marks={gid:G.gid,m:[]};keep()}
+  const nx=openPrize();
+  let best=-1,todo=0;
+  $('cards').innerHTML=me.cards.map((c,i)=>{
+    const mk=me.marks.m[i]||[];
+    // contano solo i numeri coperti dal giocatore E davvero estratti
+    const cov=new Set(mk.filter(n=>set.has(n)));
+    const lv=level(c,cov);best=Math.max(best,lv);
+    const claim=nx>=0&&lv>=nx;
+    return `<div class="card${claim?' win':''}"><p>Cartella ${i+1}${lv>=0?` · <b>${P[lv][1]}</b>`:''}</p><div class="cg">${c.map(n=>{
+      if(!n)return '<div class="cn x"></div>';
+      const on=cov.has(n),sug=set.has(n)&&!on;if(sug)todo++;
+      return `<div class="cn${on?' on':''}${sug?' sug':''}" role="button" tabindex="0" data-c="${i}" data-n="${n}" aria-pressed="${on}">${n}</div>`;
+    }).join('')}</div></div>`;
+  }).join('');
+  $('todo').textContent=todo?(todo===1?'Hai un numero uscito da coprire: toccalo!':`Hai ${todo} numeri usciti da coprire: toccali!`):'Quando esce un tuo numero, lampeggia: toccalo per coprirlo.';
+  $('del1').disabled=me.cards.length<2;
+  const b=$('pBanner');
+  if(nx>=0&&best>=nx&&loaded){
+    const k=G.gid+':'+nx;
+    if(!claimed[k]&&synced)setTimeout(()=>{if(!claimed[k])claim(nx)},0);
+    b.innerHTML=`<div class="banner"><b>${P[nx][1]}!</b>${synced?'Inviato in automatico: la tua sfida sta per comparire su tutti gli schermi.':'Appena torna il collegamento lo invio al tabellone.'}</div>`;
+  }else b.innerHTML=nx<0?'<div class="banner"><b>Partita finita</b>Tutti i premi sono stati vinti.</div>':'';
+  $('pPrizes').innerHTML=P.map((p,i)=>{const w=G.prizes[p[0]];return `<div class="prize${w?' done':''}${i===nx?' next':''}"><b>${p[1]}</b><small>${w?'Vinto da '+esc(w.name):i===nx?'In palio ora · sfida '+p[4].toLowerCase():'Sfida '+p[4].toLowerCase()}</small></div>`}).join('');
+}
+
+/* ---------- sfida a schermo ---------- */
+let tick=null;
+function renderCh(){
+  const ch=G.ch,ov=$('ov');
+  if(!ch||!view){ov.classList.remove('open');clearInterval(tick);tick=null;lastCh=null;return}
+  const p=P[ch.lv],c={t:ch.t,q:ch.q,a:ch.a},pen=PEN[G.pen];
+  const host=view==='presentatore'&&canWrite;
+  const key=G.gid+':'+ch.at;
+  $('chBox').innerHTML=`
+    <div class="lv">${p[1]} · sfida ${p[4].toLowerCase()} · ${esc(c.t)}</div>
+    <div class="small">Tocca a <b>${esc(ch.name)}</b></div>
+    <div class="chq">${esc(c.q)}</div>
+    ${c.a&&(ch.show||host)?`<div class="ans"${host&&!ch.show?' style="opacity:.35"':''}>Risposta: ${esc(c.a)}</div>`:''}
+    ${host?`<div class="timer" id="tmr">${p[3]}</div>
+      <div class="row">${c.a&&!ch.show?'<button id="chShow">Mostra la risposta a tutti</button>':''}<button id="chTime">Avvia il tempo</button></div>
+      <div class="row"><button id="chNo">Non superata · premio in palio</button><button class="main" id="chOk" style="font-size:18px;min-height:44px">Superata</button></div>`
+     :`<div class="small">Il tavolo giudica, il presentatore decide.</div>`}
+    ${pen?`<div class="small">Se la superi: ${esc(pen.win[ch.lv])}. Se non la superi: ${G.pen==='sorsi'?'bevi '+esc(pen.lose[ch.lv]):esc(pen.lose[ch.lv])}.</div>`:''}`;
+  ov.classList.add('open');
+  if(key!==lastCh){lastCh=key;clearInterval(tick);tick=null;if(host&&voice)speak(`${p[1]} per ${ch.name}. ${c.q}`)}
+  if(host){
+    $('chTime').onclick=()=>{clearInterval(tick);let s=p[3];$('tmr').textContent=s;tick=setInterval(()=>{s--;const t=$('tmr');if(t)t.textContent=Math.max(s,0);if(s<=0){clearInterval(tick);tick=null;if(t)t.textContent='Tempo!'}},1000)};
+    const sh=$('chShow');if(sh)sh.onclick=()=>{G.ch.show=true;render();save()};
+    $('chOk').onclick=()=>endCh(true);
+    $('chNo').onclick=()=>endCh(false);
+  }
+}
+function endCh(ok){
+  const ch=G.ch,p=P[ch.lv];
+  if(ok)G.prizes[p[0]]={name:ch.name};
+  G.log.push(`${p[1]} · ${ch.name}: ${ok?'sfida superata':'sfida non superata, premio ancora in palio'}`);
+  if(G.log.length>40)G.log=G.log.slice(-40);
+  G.ch=null;clearInterval(tick);tick=null;render();save();
+  setTimeout(processQueue,1500);
+}
+
+/* ---------- azioni presentatore ---------- */
+function speak(t){
+  if(!voice||!('speechSynthesis' in window))return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';speechSynthesis.speak(u)}catch(e){}
+}
+function draw(){
+  if(!canWrite||G.ch)return;
+  const left=[];for(let n=1;n<=90;n++)if(!G.drawn.includes(n))left.push(n);
+  if(!left.length)return;
+  const n=left[Math.floor(Math.random()*left.length)];
+  G.drawn=[...G.drawn,n];render();save();speak(`${n}. ${S[n][1]}`);
+}
+$('draw').onclick=draw;
+$('undo').onclick=()=>{if(!G.drawn.length)return;G.drawn=G.drawn.slice(0,-1);render();save()};
+$('reset').onclick=()=>$('dNew').classList.add('open');
+$('dNewNo').onclick=()=>$('dNew').classList.remove('open');
+$('dNewOk').onclick=()=>{claims=[];G={...empty(),pen:G.pen||'sorsi',code};$('dNew').classList.remove('open');render();save()};
+$('voice').onchange=e=>{voice=e.target.checked;keep()};
+$('pen').onchange=e=>{G.pen=e.target.value;render();save()};
+function toggleCell(n){
+  if(!canWrite||!loaded)return;
+  const i=G.drawn.indexOf(n);
+  G.drawn=i>=0?G.drawn.filter(x=>x!==n):[...G.drawn,n];
+  render();save();if(i<0)speak(`${n}. ${S[n][1]}`);
+}
+$('board').onclick=e=>{const c=e.target.closest('.cell');if(c)toggleCell(+c.dataset.n)};
+$('board').onkeydown=e=>{const c=e.target.closest('.cell');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleCell(+c.dataset.n)}};
+let winLv=0;
+$('hPrizes').onclick=e=>{const b=e.target.closest('.prize');if(!b||b.disabled)return;winLv=+b.dataset.p;$('dWinT').textContent=`${P[winLv][1]} · sfida ${P[winLv][4].toLowerCase()}`;$('wname').value='';$('dWin').classList.add('open');$('wname').focus()};
+$('dWinNo').onclick=()=>$('dWin').classList.remove('open');
+function launchFor(name,lv){
+  const c=makeChallenge(lv,G.used);
+  G.used=[...G.used,c.q].slice(-300);
+  G.ch={lv,name,t:c.t,q:c.q,a:c.a,show:false,at:Date.now()};
+  render();save();
+}
+function launch(){$('dWin').classList.remove('open');launchFor($('wname').value.trim()||'Senza nome',winLv)}
+$('dWinOk').onclick=launch;
+$('wname').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();launch()}};
+document.addEventListener('keydown',e=>{if(view==='presentatore'&&e.code==='Space'&&e.target===document.body){e.preventDefault();draw()}});
+
+/* ---------- azioni giocatore ---------- */
+let nameT=null;
+$('pname').oninput=e=>{me.name=e.target.value.slice(0,30);keep();clearTimeout(nameT);nameT=setTimeout(()=>{if(me.name.trim())sendHello()},600)};
+$('add1').onclick=()=>{if(me.cards.length<6){me.cards.push(genCard());keep();render()}};
+$('del1').onclick=()=>{if(me.cards.length>1){me.cards.pop();me.marks.m.length=Math.min(me.marks.m.length,me.cards.length);keep();render()}};
+function cover(t){
+  if(!t||t.classList.contains('x'))return;
+  const i=+t.dataset.c,n=+t.dataset.n,m=me.marks.m[i]||(me.marks.m[i]=[]);
+  const k=m.indexOf(n);
+  if(k>=0)m.splice(k,1);
+  else if(G.drawn.includes(n))m.push(n);
+  else{t.classList.remove('no');void t.offsetWidth;t.classList.add('no');return}
+  keep();render();
+  const c=document.querySelector(`.cn[data-c="${i}"][data-n="${n}"]`);if(c)c.focus();
+}
+$('cards').onclick=e=>cover(e.target.closest('.cn'));
+$('cards').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cover(e.target.closest('.cn'))}};
+
+const h=window.claude?.hot;
+const start=d=>{if(d&&d.me)me=d.me;h?.snapshot?.(()=>({me}));route()};
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>
