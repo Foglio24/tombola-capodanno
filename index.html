@@ -512,13 +512,17 @@ const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ';
 const newCode=()=>Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join('');
 const cleanCode=v=>String(v||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,6);
 let peer=null,conns=[],hostConn=null,code='',retryT=null,players={},claims=[],fresh=new Set(),attempt=0,cardBook={};
-let keepAliveT=null,watchT=null,lastMsgAt=0,connStartedAt=0,wakeLock=null;
+let keepAliveT=null,watchT=null,lastMsgAt=0,connStartedAt=0,wakeLock=null,closedGame=false;
 // Schermo sempre acceso durante la partita: se il telefono si blocca, il collegamento cade.
 async function keepAwake(){try{if('wakeLock' in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>wakeLock=null)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;keepAwake();
   if(view==='presentatore')broadcast();
-  if(view==='giocatore'&&Date.now()-lastMsgAt>10000)connectHost(true);});
-function setLive(k){const e=$('live');e.dataset.k=k;e.textContent={wait:'Collegamento…',on:view==='presentatore'?'Partita aperta: i giocatori possono entrare':view==='giocatore'?'Collegato al tabellone':'Pronto',off:'Non collegato'}[k]}
+  if(view==='giocatore'&&!closedGame&&Date.now()-lastMsgAt>10000)connectHost(true);});
+function setLive(k){const e=$('live');e.dataset.k=k;
+  e.textContent={wait:'Collegamento…',
+    on:view==='presentatore'?(G.started||G.drawn.length?`Partita in corso · ${G.drawn.length} estratti`:'Partita aperta: i giocatori possono entrare')
+      :view==='giocatore'?'Collegato al tabellone':'Pronto',
+    off:'Non collegato'}[k]}
 function setConn(msg){const c=$('conn');c.hidden=!msg;c.textContent=msg||''}
 function normalize(g){g=JSON.parse(JSON.stringify(g||{}));
   g.used=Array.isArray(g.used)?g.used.filter(x=>typeof x==='string'):[];
@@ -589,7 +593,9 @@ function onPlayerMsg(conn,d){
   if(d.type==='ping'){try{conn.send({type:'state',G:sanitizeState(G),players:playerList()})}catch(e){}return}
   const name=String(d.name||'Senza nome').slice(0,30);
   const pid=String(d.pid||'').slice(0,64);
-  if(d.type==='hello'){if(!pid)return;players[conn.peer]={name,pid};assignCards(conn,pid,name,d.n);broadcast();render();return}
+  if(d.type==='hello'){if(!pid)return;
+    if((G.started||G.drawn.length)&&!cardBook[pid]){try{conn.send({type:'closed'})}catch(e){}return}
+    players[conn.peer]={name,pid};assignCards(conn,pid,name,d.n);broadcast();render();return}
   if(d.type==='cards'){ // aggiungere/togliere cartelle solo prima della prima estrazione
     const pl=players[conn.peer];if(!pl||G.started||G.drawn.length||!cardBook[pl.pid])return;
     const k=Math.min(6,Math.max(1,d.n|0||1)),cards=cardBook[pl.pid].cards;
@@ -612,7 +618,7 @@ function onPlayerMsg(conn,d){
 
 /* giocatore */
 function startPlayer(c){
-  leave();code=c;loadMine(c);
+  leave();code=c;closedGame=false;loadMine(c);
   if(!window.Peer){setLive('off');setConn('Non riesco a caricare il collegamento: controlla la connessione a internet e ricarica la pagina.');return}
   setLive('wait');setConn('');startWatchdog();
   const p=peer=new Peer({debug:0});
@@ -634,6 +640,9 @@ function connectHost(force){
   const conn=peer.connect(PFX+code,{reliable:true});hostConn=conn;
   conn.on('open',()=>{if(hostConn!==conn)return;attempt=0;synced=true;ref=true;lastMsgAt=Date.now();setLive('on');setConn('');sendHello()});
   conn.on('data',d=>{if(hostConn!==conn||!d)return;lastMsgAt=Date.now();
+    if(d.type==='closed'){closedGame=true;synced=false;setLive('off');
+      setConn('La partita è già iniziata e le cartelle sono bloccate: non puoi entrare ora. Chiedi al presentatore di azzerare i numeri o creare una nuova partita.');
+      try{conn.close()}catch(e){}return}
     if(d.type==='cards'&&Array.isArray(d.cards)){me.cards=d.cards.filter(x=>Array.isArray(x)&&x.length===27);nCards=me.cards.length||nCards;keep();render();return}
     if(d.type!=='state')return;G=normalize(d.G);loaded=true;render()});
   conn.on('close',()=>{if(hostConn!==conn)return;synced=false;setLive('wait');setConn('Il presentatore si è scollegato: riprovo…');clearTimeout(retryT);retryT=setTimeout(()=>connectHost(true),3000)});
@@ -644,7 +653,7 @@ function connectHost(force){
 function startWatchdog(){
   clearInterval(watchT);keepAwake();
   watchT=setInterval(()=>{
-    if(view!=='giocatore')return;
+    if(view!=='giocatore'||closedGame)return;
     if(synced&&hostConn&&hostConn.open){
       sendToHost({type:'ping',pid});
       if(!me.cards.length)sendHello(); // cartelle mai arrivate: richiedile
@@ -718,7 +727,10 @@ function smorfiaHTML(n){return n?`<b>${esc(S[n][0])}</b><span>${esc(S[n][1])}</s
 function openPrize(){return P.findIndex(p=>!G.prizes[p[0]])}
 
 function render(){
-  if(view==='presentatore')renderHost();
+  if(view==='presentatore'){renderHost();setLive($('live').dataset.k);
+    const inv=document.querySelector('.invite h2');
+    if(inv)inv.textContent=G.started||G.drawn.length?'Partita iniziata: nuovi giocatori non possono entrare':'Fai entrare i giocatori';
+    $('copyLink').disabled=!!(G.started||G.drawn.length);}
   if(view==='giocatore')renderPlay();
   renderCh();
   const last=G.drawn[G.drawn.length-1];
