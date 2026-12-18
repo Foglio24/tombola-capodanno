@@ -21,6 +21,13 @@ presentatore fa da centrale e i telefoni si collegano direttamente a lui
    scorre ovunque. Che la superi o no, il premio è andato e si passa al
    successivo: l'esito decide solo la penitenza. Penitenze a scelta: sorsi, pegni o nessuna.
 
+5. Se più giocatori hanno lo stesso premio, dopo il primo che lo copre gli altri
+   hanno 8 secondi per coprirlo: poi si va allo spareggio, una domanda uguale per
+   tutti, e il premio va a chi risponde giusto per primo.
+6. Il presentatore può cambiare una sfida che non va bene e, dalle impostazioni,
+   spegnere suoni, voce e tipi di sfida. La classifica somma premi e sfide
+   superate di tutte le partite giocate con lo stesso codice.
+
 ## Note tecniche
 
 - Un solo file, nessuna build: HTML, CSS e JavaScript in `index.html`.

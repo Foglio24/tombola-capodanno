@@ -75,8 +75,8 @@ test('i numeri escono sulle cartelle con la stessa frequenza', () => {
 });
 
 // Sfide: dalla banca dati fino a makeChallenge
-const { makeChallenge, chKey } = new Function(
-  script.slice(script.indexOf('const S=['), script.indexOf('const P=[["ambo"')) + '\nreturn {makeChallenge, chKey};'
+const { makeChallenge, chKey, SB, TPL, gruppoDi, GRUPPI, daSpareggio } = new Function(
+  script.slice(script.indexOf('const S=['), script.indexOf('const P=[["ambo"')) + '\nreturn {makeChallenge, chKey, SB, TPL, gruppoDi, GRUPPI, daSpareggio};'
 )();
 
 test('300 sfide per livello senza ripetizioni e senza testi rotti', () => {
@@ -126,8 +126,26 @@ test('date, anno e periodo vengono dall\'orologio', () => {
 
 test('con pochi giocatori o senza telefono niente sfide impossibili', () => {
   for (let i = 0; i < 8000; i++) {
-    const c = makeChallenge(i % 5, [], 2, false);
+    const c = makeChallenge(i % 5, [], { n: 2, tel: false });
     assert.doesNotMatch(c.q, /Telefono senza fili|Mimo a catena|Tre persone del tavolo|segno zodiacale di 3|due vicini|Simone dice/);
     assert.doesNotMatch(c.q, /leggi solo tu|leggi solo|lo leggi/);
   }
+});
+
+test('gruppi spenti, spareggi e banca senza doppioni', () => {
+  const tipi = new Set(SB.flat().map(b => b[0]));
+  for (let i = 0; i < 4000; i++) TPL.forEach(t => i < 60 && tipi.add(t(i % 5)[0]));
+  for (const t of tipi) assert.ok(gruppoDi(t), `tipo senza gruppo: ${t}`);
+  const G = Object.keys(GRUPPI);
+  for (const solo of G) for (let i = 0; i < 100; i++)
+    assert.equal(gruppoDi(makeChallenge(i % 5, [], { off: G.filter(g => g !== solo) }).t), solo);
+  for (let i = 0; i < 3000; i++) { const c = makeChallenge(i % 5, [], { duel: true }); assert.ok(daSpareggio(c) && c.a, c.q); }
+  assert.equal(makeChallenge(0, [], { duel: true, off: G.filter(g => g !== 'Mimi') }).t, 'Spareggio');
+  const viste = new Set();
+  for (const b of SB.flat()) { assert.ok(!viste.has(b[1]), `doppione: ${b[1]}`); viste.add(b[1]); }
+});
+
+test('gli id dei telefoni non escono dal presentatore', () => {
+  const out = JSON.stringify(sanitizeState({ tab: { segreto1: { name: 'Anna', p: 1, s: 1 } }, ch: { lv: 0, pid: 'segreto2', duel: [{ name: 'A', pid: 'segreto3' }, { name: 'B', pid: 'segreto4' }] } }));
+  assert.doesNotMatch(out, /segreto/);
 });
