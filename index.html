@@ -1300,11 +1300,22 @@ function level(card,set){
 /* ---------- collegamento diretto tra dispositivi (PeerJS, senza account) ---------- */
 // Il computer del presentatore fa da centrale: tiene la partita e la manda a ogni telefono collegato.
 const PFX='tombola-capodanno-2027-';
-const ICE={iceServers:[
-  {urls:'stun:stun.l.google.com:19302'},
-  {urls:'stun:stun1.l.google.com:19302'},
-  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}
-]};
+// Relè TURN pubblico (Open Relay, static auth): credenziale a scadenza calcolata
+// nel browser dal segreto pubblico del servizio. Serve quando presentatore e
+// telefoni sono su reti diverse e il collegamento diretto fallisce.
+let iceCache=null;
+async function iceConfig(){
+  if(iceCache)return iceCache;
+  const base={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
+  try{
+    const user=String(Math.floor(Date.now()/1000)+86400);
+    const key=await crypto.subtle.importKey('raw',new TextEncoder().encode('openrelayprojectsecret'),{name:'HMAC',hash:'SHA-1'},false,['sign']);
+    const sig=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(user));
+    const cred=btoa(String.fromCharCode(...new Uint8Array(sig)));
+    base.iceServers.push({urls:['turn:staticauth.openrelay.metered.ca:80','turn:staticauth.openrelay.metered.ca:443','turn:staticauth.openrelay.metered.ca:443?transport=tcp'],username:user,credential:cred});
+  }catch(e){}
+  return iceCache=base;
+}
 
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ';
 const newCode=()=>Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join('');
@@ -1376,7 +1387,7 @@ function reopen(p,restart){if(peer!==p)return;
   if(p.destroyed)return restart();try{if(p.disconnected)p.reconnect()}catch(e){}}
 
 /* presentatore */
-function startHost(c){
+async function startHost(c){
   const isNew=fresh.has(c);
   leave();code=c;
   if(!window.Peer){setLive('off');setConn('Non riesco a caricare il collegamento: controlla la connessione a internet e ricarica la pagina.');return}
@@ -1385,7 +1396,8 @@ function startHost(c){
   if(!isNew){try{const g=JSON.parse(localStorage.getItem(KEY+'-g-'+c));if(g){G=normalize(g);G.att=null}
     const b=JSON.parse(localStorage.getItem(KEY+'-cards-'+c));if(b&&typeof b==='object')cardBook=b}catch(e){}}
   loaded=true;canWrite=true;setLive('wait');setConn('');
-  const p=peer=new Peer(PFX+c,{debug:0,config:ICE});
+  const p=peer=new Peer(PFX+c,{debug:0,config:await iceConfig()});
+  if(view!=='presentatore'||code!==c){try{p.destroy()}catch(e){}return}
   p.on('open',()=>{if(peer!==p)return;attempt=0;synced=true;ref=true;fresh.delete(c);setLive('on');setConn('');persistHost();render();keepAwake();
     clearInterval(keepAliveT);keepAliveT=setInterval(()=>{conns=conns.filter(x=>x.open);
       conns.filter(x=>Date.now()-x.seen>75000).forEach(x=>{try{x.close()}catch(e){}}); // telefono sparito senza salutare
@@ -1446,12 +1458,13 @@ function onPlayerMsg(conn,d){
 }
 
 /* giocatore */
-function startPlayer(c){
+async function startPlayer(c){
   const old=code===c&&loaded?G:null; // stesso tavolo: durante il ricollegamento restano a schermo gli ultimi numeri
   leave();code=c;closedGame=false;loadMine(c);if(old){G=old;loaded=true}
   if(!window.Peer){setLive('off');setConn('Non riesco a caricare il collegamento: controlla la connessione a internet e ricarica la pagina.');return}
   setLive('wait');setConn('');startWatchdog();
-  const p=peer=new Peer({debug:0,config:ICE});
+  const p=peer=new Peer({debug:0,config:await iceConfig()});
+  if(view!=='giocatore'||code!==c){try{p.destroy()}catch(e){}return}
   p.on('open',()=>{if(peer===p&&!(hostConn&&hostConn.open))connectHost(true)});
   p.on('disconnected',()=>{if(peer!==p||p.destroyed)return;setTimeout(()=>reopen(p,()=>startPlayer(c)),1500)});
   p.on('error',e=>{
