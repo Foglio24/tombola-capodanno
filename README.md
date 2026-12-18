@@ -1,9 +1,11 @@
 # Tombola di Capodanno
 
 Tombola a più giocatori senza account e senza server proprio: il computer del
-presentatore fa da centrale e i telefoni gli parlano tramite un broker MQTT
-pubblico su WebSocket sicuro, quindi funziona anche su reti diverse (Wi-Fi di
-casa, dati mobili, altre case), con un codice di 6 lettere o un QR.
+presentatore fa da centrale e i telefoni si collegano a lui (WebRTC tramite
+PeerJS) con un codice di 6 lettere o un QR. Se presentatore e telefoni sono su
+reti diverse e il collegamento diretto fallisce, il traffico passa da un relè
+TURN pubblico (OpenRelay), quindi funziona anche tra Wi-Fi di casa, dati mobili
+e altre case.
 
 ## Come si gioca
 
@@ -23,16 +25,15 @@ casa, dati mobili, altre case), con un codice di 6 lettere o un QR.
 ## Note tecniche
 
 - Un solo file, nessuna build: HTML, CSS e JavaScript in `index.html`.
-  Dipendenze da CDN: MQTT.js (collegamento tramite broker pubblico EMQX/HiveMQ), QRCode.js (QR), Google Fonts.
+  Dipendenze da CDN: PeerJS (collegamento, con relè TURN pubblico OpenRelay per reti diverse), QRCode.js (QR), Google Fonts.
 - Lo stato della partita e le cartelle assegnate vivono nel `localStorage` del
   presentatore: ricaricando la sua pagina la partita riprende da dove era.
   Se il presentatore chiude la pagina, i telefoni restano in attesa.
 - Le vincite sono verificate dal presentatore sulle cartelle che ha assegnato
   lui, non su quelle dichiarate dal telefono. La risposta di una sfida viene
   inviata ai telefoni solo quando il presentatore la mostra.
-- Il codice partita non è una password: chi lo conosce può entrare, e i messaggi
-  passano da un broker pubblico. È pensato per una serata tra amici, non per
-  partite pubbliche, e non vanno scritti dati sensibili nei nomi.
+- Il codice partita non è una password: chi lo conosce può entrare. È pensato
+  per una serata tra amici, non per partite pubbliche.
 
 ## Test
 
