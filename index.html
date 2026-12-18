@@ -485,6 +485,12 @@ const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ';
 const newCode=()=>Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join('');
 const cleanCode=v=>String(v||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,6);
 let peer=null,conns=[],hostConn=null,code='',retryT=null,players={},claims=[],fresh=new Set(),attempt=0,cardBook={};
+let keepAliveT=null,watchT=null,lastMsgAt=0,connStartedAt=0,wakeLock=null;
+// Schermo sempre acceso durante la partita: se il telefono si blocca, il collegamento cade.
+async function keepAwake(){try{if('wakeLock' in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>wakeLock=null)}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;keepAwake();
+  if(view==='presentatore')broadcast();
+  if(view==='giocatore'&&Date.now()-lastMsgAt>10000)connectHost(true);});
 function setLive(k){const e=$('live');e.dataset.k=k;e.textContent={wait:'Collegamento…',on:view==='presentatore'?'Partita aperta: i giocatori possono entrare':view==='giocatore'?'Collegato al tabellone':'Pronto',off:'Non collegato'}[k]}
 function setConn(msg){const c=$('conn');c.hidden=!msg;c.textContent=msg||''}
 function normalize(g){g=JSON.parse(JSON.stringify(g||{}));
@@ -512,7 +518,7 @@ function broadcast(){const msg={type:'state',G:sanitizeState(G),players:playerLi
 function save(){if(view!=='presentatore')return;persistHost();broadcast()}
 
 function leave(){
-  clearTimeout(retryT);
+  clearTimeout(retryT);clearInterval(keepAliveT);clearInterval(watchT);keepAliveT=watchT=null;lastMsgAt=0;
   if(peer){try{peer.destroy()}catch(e){}}
   peer=null;conns=[];hostConn=null;players={};claims=[];code='';loaded=false;synced=false;ref=null;G=empty();
 }
@@ -528,12 +534,14 @@ function startHost(c){
     const b=JSON.parse(localStorage.getItem(KEY+'-cards-'+c));if(b&&typeof b==='object')cardBook=b}catch(e){}}
   loaded=true;canWrite=true;setLive('wait');setConn('');
   const p=peer=new Peer(PFX+c,{debug:0});
-  p.on('open',()=>{if(peer!==p)return;attempt=0;synced=true;ref=true;fresh.delete(c);setLive('on');setConn('');persistHost();render()});
+  p.on('open',()=>{if(peer!==p)return;attempt=0;synced=true;ref=true;fresh.delete(c);setLive('on');setConn('');persistHost();render();keepAwake();
+    clearInterval(keepAliveT);keepAliveT=setInterval(()=>{conns=conns.filter(x=>x.open);broadcast()},8000)});
   p.on('connection',conn=>{
     conns.push(conn);
     conn.on('open',()=>{try{conn.send({type:'state',G:sanitizeState(G),players:playerList()})}catch(e){}});
     conn.on('data',d=>onPlayerMsg(conn,d));
     conn.on('close',()=>{conns=conns.filter(x=>x!==conn);if(players[conn.peer]){delete players[conn.peer];broadcast();render()}});
+    conn.on('iceStateChanged',st=>{if(st==='failed'||st==='closed'){try{conn.close()}catch(e){}}});
     conn.on('error',()=>{});
   });
   p.on('disconnected',()=>{if(peer!==p||p.destroyed)return;setLive('wait');setTimeout(()=>{try{if(peer===p&&!p.destroyed)p.reconnect()}catch(e){}},1500)});
@@ -545,11 +553,13 @@ function startHost(c){
       setLive('wait');setConn('Riapro la partita '+c+'…');retryT=setTimeout(()=>startHost(c),3000);return;
     }
     if(netErr(e.type)){setLive('off');setConn('Problema di rete: riprovo tra poco. Controlla che il computer sia connesso a internet.');retryT=setTimeout(()=>startHost(c),Math.min(15000,3000*++attempt));}
+    else{setLive('off');setConn('Errore di collegamento ('+e.type+'): ricarica la pagina.')}
   });
   render();
 }
 function onPlayerMsg(conn,d){
   if(!d||typeof d!=='object')return;
+  if(d.type==='ping'){try{conn.send({type:'state',G:sanitizeState(G),players:playerList()})}catch(e){}return}
   const name=String(d.name||'Senza nome').slice(0,30);
   const pid=String(d.pid||'').slice(0,64);
   if(d.type==='hello'){if(!pid)return;players[conn.peer]={name,pid};assignCards(conn,pid,name,d.n);broadcast();render();return}
@@ -577,7 +587,7 @@ function onPlayerMsg(conn,d){
 function startPlayer(c){
   leave();code=c;loadMine(c);
   if(!window.Peer){setLive('off');setConn('Non riesco a caricare il collegamento: controlla la connessione a internet e ricarica la pagina.');return}
-  setLive('wait');setConn('');
+  setLive('wait');setConn('');startWatchdog();
   const p=peer=new Peer({debug:0});
   p.on('open',()=>{if(peer===p)connectHost()});
   p.on('disconnected',()=>{if(peer!==p||p.destroyed)return;setTimeout(()=>{try{if(peer===p&&!p.destroyed)p.reconnect()}catch(e){}},1500)});
@@ -585,18 +595,37 @@ function startPlayer(c){
     if(peer!==p)return;
     if(e.type==='peer-unavailable'){synced=false;setLive('wait');setConn(`Nessuna partita aperta con il codice ${c}. Controlla il codice con il presentatore: intanto riprovo da solo.`);clearTimeout(retryT);retryT=setTimeout(connectHost,4000);return}
     if(netErr(e.type)){setLive('off');setConn('Problema di rete: riprovo tra poco.');clearTimeout(retryT);retryT=setTimeout(()=>startPlayer(c),Math.min(15000,3000*++attempt))}
+    else{setLive('off');setConn('Errore di collegamento ('+e.type+'): ricarica la pagina.')}
   });
   render();
 }
-function connectHost(){
-  if(!peer||peer.destroyed||view!=='giocatore')return;
+function connectHost(force){
+  if(!peer||peer.destroyed||!peer.open||view!=='giocatore')return;
+  if(hostConn&&!force&&Date.now()-connStartedAt<12000)return; // tentativo già in corso
+  if(hostConn){try{hostConn.close()}catch(e){}}
+  connStartedAt=Date.now();
   const conn=peer.connect(PFX+code,{reliable:true});hostConn=conn;
-  conn.on('open',()=>{if(hostConn!==conn)return;attempt=0;synced=true;ref=true;setLive('on');setConn('');sendHello()});
-  conn.on('data',d=>{if(hostConn!==conn||!d)return;
+  conn.on('open',()=>{if(hostConn!==conn)return;attempt=0;synced=true;ref=true;lastMsgAt=Date.now();setLive('on');setConn('');sendHello()});
+  conn.on('data',d=>{if(hostConn!==conn||!d)return;lastMsgAt=Date.now();
     if(d.type==='cards'&&Array.isArray(d.cards)){me.cards=d.cards.filter(x=>Array.isArray(x)&&x.length===27);nCards=me.cards.length||nCards;keep();render();return}
     if(d.type!=='state')return;G=normalize(d.G);loaded=true;render()});
-  conn.on('close',()=>{if(hostConn!==conn)return;synced=false;setLive('wait');setConn('Il presentatore si è scollegato: riprovo…');clearTimeout(retryT);retryT=setTimeout(connectHost,3000)});
+  conn.on('close',()=>{if(hostConn!==conn)return;synced=false;setLive('wait');setConn('Il presentatore si è scollegato: riprovo…');clearTimeout(retryT);retryT=setTimeout(()=>connectHost(true),3000)});
+  conn.on('iceStateChanged',st=>{if(hostConn!==conn)return;
+    if(st==='failed'||st==='closed'){synced=false;setLive('wait');setConn('Collegamento caduto: riprovo…');clearTimeout(retryT);retryT=setTimeout(()=>connectHost(true),1500)}});
   conn.on('error',()=>{});
+}
+function startWatchdog(){
+  clearInterval(watchT);keepAwake();
+  watchT=setInterval(()=>{
+    if(view!=='giocatore')return;
+    if(synced&&hostConn&&hostConn.open){
+      sendToHost({type:'ping',pid});
+      if(!me.cards.length)sendHello(); // cartelle mai arrivate: richiedile
+      if(Date.now()-lastMsgAt>20000){synced=false;setLive('wait');setConn('Il tabellone non risponde: mi ricollego…');connectHost(true)}
+    }else if(peer&&!peer.destroyed&&peer.open&&Date.now()-connStartedAt>12000){
+      connectHost(true); // tentativo rimasto appeso senza errore: riprova
+    }
+  },8000);
 }
 function sendToHost(m){if(hostConn&&hostConn.open)try{hostConn.send(m)}catch(e){}}
 function sendHello(){sendToHost({type:'hello',name:me.name||'Senza nome',pid,n:me.cards.length||nCards})}
