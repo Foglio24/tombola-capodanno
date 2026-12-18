@@ -374,7 +374,7 @@ body.play #todo{font-size:15px;color:var(--ink);line-height:1.35}
   </div>
 </div>
 <p class="note" id="note"></p>
-<p class="note">Versione 18 dicembre (10) · spareggi, classifica, suoni e collegamento tra reti diverse</p>
+<p class="note">Versione 18 dicembre (11) · spareggi, classifica, suoni e collegamento tra reti diverse</p>
 </main>
 
 <div class="rot" role="alert"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="30" y="10" width="40" height="80" rx="8" fill="none" stroke="#f5c13b" stroke-width="6"/><circle cx="50" cy="80" r="4" fill="#f5c13b"/></svg><b>Gira il telefono<br>in orizzontale</b><span>Le cartelle si giocano con il telefono di lato.</span></div>
@@ -1345,7 +1345,7 @@ const topicHost=()=>`${PFX}/${code}/host`;
 const topicPlayer=pid=>`${PFX}/${code}/p/${pid}`;
 function pub(topic,msg,retain){msg._id=Math.random().toString(36).slice(2)+Date.now().toString(36);
   const body=JSON.stringify(msg);
-  mqs.forEach(c=>{if(c.isConnected())try{const m=new Paho.MQTT.Message(body);m.destinationName=topic;m.qos=1;m.retained=!!retain;c.send(m)}catch(e){}})}
+  mqs.forEach(c=>{if(c.isConnected())try{const m=new Paho.Message(body);m.destinationName=topic;m.qos=1;m.retained=!!retain;c.send(m)}catch(e){}})}
 function stateFor(pid){const g=sanitizeState(G),ch=G.ch,pl=players[pid];
   if(ch){if(ch.endsAt)g.ch.left=ch.endsAt-Date.now();
     g.ch.mine=!!pl&&(ch.duel?ch.duel.some(d=>d.pid===pl.pid):!!ch.pid&&pl.pid===ch.pid);
@@ -1381,7 +1381,7 @@ function leave(){
 function connectBrokers(topics,onConnect,onMessage){
   if(!window.Paho){setLive('off');setConn('Non riesco a caricare il collegamento: controlla la connessione a internet e ricarica la pagina.');return}
   BROKERS.forEach(([host,port])=>{try{
-    const client=new Paho.MQTT.Client(host,port,'/mqtt','tombola-'+Math.random().toString(36).slice(2,12));
+    const client=new Paho.Client(host,port,'/mqtt','tombola-'+Math.random().toString(36).slice(2,12));
     mqs.push(client);
     client.onMessageArrived=m=>{
       let d;try{d=JSON.parse(m.payloadString)}catch(e){return}
