@@ -25,6 +25,7 @@ p{margin:0}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:14px}
 .hd p{color:var(--soft);white-space:nowrap}
 .hd a{color:var(--ink)}
+@media(max-width:760px) and (orientation:portrait){.hd{flex-wrap:wrap}.hd p{white-space:normal}}
 .live{display:inline-block;border-radius:99px;padding:3px 12px;font-size:14px;font-weight:700;margin-right:8px;background:var(--well);color:var(--soft)}
 .live[data-k=on]::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#59d38c;margin-right:7px}
 .live[data-k=off]{background:var(--gold);color:var(--goldink)}
@@ -43,11 +44,12 @@ button.main:active{transform:translateY(4px);box-shadow:0 1px 0 #7d0f18}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,.cell:focus-visible,.cn:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 input[type=text],select{font:16px Rubik,system-ui,sans-serif;min-height:48px;border-radius:12px;border:2px solid #0000;padding:0 14px;background:var(--paper);color:var(--brown);width:100%}
+select{appearance:none;-webkit-appearance:none;padding-right:38px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234a3424' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center/12px}
 input::placeholder{color:#9a8268}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 .row>*{flex:1}
 label.t{display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer}
-label.t input{width:22px;height:22px;accent-color:var(--red)}
+label.t input{width:22px;height:22px;accent-color:var(--red);color-scheme:light}
 .err{background:var(--gold);color:var(--goldink);border-radius:12px;padding:10px 12px;font-size:15px}
 
 /* numero di legno */
@@ -96,7 +98,7 @@ body.home .hd{display:none}
 .top{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .side{display:flex;flex-direction:column;gap:12px}
 .side h2{margin:0}
-.stage{display:flex;flex-direction:column;gap:8px}
+.stage{container-type:inline-size;display:flex;flex-direction:column;gap:8px}
 .board{background:var(--deep);border-radius:18px;padding:12px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 10px repeat(5,minmax(0,1fr));gap:5px;flex:1}
 .sep{grid-column:1/-1;height:6px}
 .cell{aspect-ratio:1.15;display:grid;place-items:center;background:var(--well);color:#76a899;border-radius:10px;font-size:clamp(15px,2.6vw,30px);cursor:pointer;user-select:none}
@@ -121,20 +123,28 @@ button.prize.next:hover{background:#ffc94f}
 .invite>div:last-child{flex:0 1 420px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 .invite h2{font-size:clamp(26px,3vw,42px);margin:0}
 .invite p{font-size:18px}
-#hCode{display:block;font-family:var(--slab);font-weight:400;font-size:clamp(44px,5.6vw,84px);line-height:1;letter-spacing:.04em;color:var(--red)}
+#hCode{display:block;font-family:var(--slab);font-weight:400;font-size:clamp(38px,11cqw,84px);line-height:1;letter-spacing:.04em;color:var(--red)}
 #qr{flex:none;background:#fff;padding:14px;border-radius:14px;line-height:0}
 #qr img,#qr canvas{width:min(40vh,300px);height:auto}
 .invite .link{font-size:14px;overflow-wrap:anywhere;color:var(--brownsoft)}
 .invite button{background:var(--paper2);color:var(--brown)}
+/* misure legate allo spazio della colonna centrale (cqw), non allo schermo */
+@container (min-width:640px){
+ .invite{flex-wrap:nowrap;padding:24px 4cqw;gap:4cqw}
+ .invite>div:last-child{flex:0 1 auto;max-width:54cqw}
+ #qr img,#qr canvas{width:min(52vh,36cqw)}
+ .invite h2{font-size:min(5cqw,10vh)}.invite p{font-size:clamp(17px,2.2cqw,32px)}.invite .link{font-size:clamp(13px,1.5cqw,22px)}
+ #hCode{font-size:min(6.5cqw,15vh)}
+}
 #vHost.lobby .board,#vHost.lobby .stage>.hint,#vHost.lobby .ball,#vHost.lobby .smorfia,#vHost.lobby .draws,#vHost:not(.lobby) .invite,#vHost:not(.lobby) .wait{display:none}
 .wait{color:var(--soft)}
 @media(min-width:760px){.top{grid-template-columns:minmax(220px,280px) minmax(0,1fr)}.top>.side:last-child{grid-column:1/-1}}
 @media(min-width:1080px){
- body.host main{max-width:1900px;padding:14px 22px}
- .top{grid-template-columns:minmax(220px,19vw) minmax(0,1fr) minmax(220px,19vw);gap:22px}
+ body.host main{max-width:max(1080px,210dvh);padding:14px 22px}
+ .top{grid-template-columns:clamp(220px,19vw,440px) minmax(0,1fr) clamp(220px,19vw,440px);gap:22px}
+ .side h2{font-size:clamp(20px,1.3vw,32px)}.side .prize b{font-size:clamp(19px,1.25vw,30px)}.side .prize small,.side .hint,.side .log,.side .wait,.side .count{font-size:clamp(14px,.9vw,21px)}.side .who-in i,.side .hist i{font-size:clamp(15px,.95vw,22px)}
  .top>.side:last-child{grid-column:auto}
  body.host .note{display:none}
- .invite{flex-wrap:nowrap;padding:24px}#qr img,#qr canvas{width:min(44vh,21vw)}#hCode{font-size:min(4.4vw,84px)}
 }
 @media(min-width:1080px) and (min-height:640px){
  body.host main{height:100dvh;display:flex;flex-direction:column}
@@ -143,9 +153,9 @@ button.prize.next:hover{background:#ffc94f}
  .top{height:100%}
  .side{overflow-y:auto;scrollbar-width:thin;padding:2px 4px 8px}
  .board{grid-template-rows:repeat(3,minmax(0,1fr)) 6px repeat(3,minmax(0,1fr)) 6px repeat(3,minmax(0,1fr))}
- .board .cell{aspect-ratio:auto;font-size:min(4.6vh,2.7vw)}
+ .board .cell{aspect-ratio:auto;font-size:min(4.8vh,4.9cqw)}
  .sep{height:auto}
- .ball{width:min(27vh,15vw);height:min(27vh,15vw)}.ball:not(.sm) .big{font-size:min(13vh,7.2vw)}
+ .side .ball{--b:min(27vh,15vw,340px);width:var(--b);height:var(--b)}.side .ball .big{font-size:calc(var(--b)*.46)}
  .smorfia b{font-size:min(3vh,24px)}
 }
 
@@ -215,6 +225,8 @@ body.play #todo{font-size:15px;color:var(--ink);line-height:1.35}
 .timer>i{flex:1;height:14px;border-radius:99px;background:var(--paper2);overflow:hidden}
 .timer>i>i{display:block;height:100%;border-radius:99px;background:var(--red);transition:width .25s linear}
 .lv{font-family:var(--slab);font-size:22px;color:var(--red)}
+
+@media(min-width:1600px){#ov .box{max-width:min(62vw,1500px)}.chq{font-size:min(3vw,66px)}}
 
 /* fine partita */
 #dEnd .box{max-width:620px;text-align:center;position:relative}
@@ -357,7 +369,7 @@ body.play #todo{font-size:15px;color:var(--ink);line-height:1.35}
   </div>
 </div>
 <p class="note" id="note"></p>
-<p class="note">Versione 18 dicembre (3) · nuova partita e nuova grafica</p>
+<p class="note">Versione 18 dicembre (4) · layout per schermi grandi</p>
 </main>
 
 <div class="rot" role="alert"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="30" y="10" width="40" height="80" rx="8" fill="none" stroke="#f5c13b" stroke-width="6"/><circle cx="50" cy="80" r="4" fill="#f5c13b"/></svg><b>Gira il telefono<br>in orizzontale</b><span>Le cartelle si giocano con il telefono di lato.</span></div>
