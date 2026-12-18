@@ -1302,7 +1302,7 @@ function level(card,set){
 // Presentatore e telefoni non si collegano direttamente (tra reti diverse spesso fallisce):
 // si scambiano messaggi tramite un broker MQTT pubblico su WebSocket sicuro.
 const PFX='tombola-capodanno-2027';
-const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const BROKERS=['wss://broker.hivemq.com:8884/mqtt'];
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ';
 const newCode=()=>Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join('');
 const cleanCode=v=>String(v||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,6);
@@ -1374,7 +1374,7 @@ function leave(){
 // Si collega al primo broker che risponde; se cade, la libreria riprova da sola.
 function connectBroker(onConnect,onMessage){
   if(!window.mqtt){setLive('off');setConn('Non riesco a caricare il collegamento: controlla la connessione a internet e ricarica la pagina.');return}
-  const client=mq=mqtt.connect(BROKERS[brokerIdx%BROKERS.length],{clean:true,reconnectPeriod:2000,connectTimeout:9000,keepalive:30,
+  const client=mq=mqtt.connect(BROKERS[brokerIdx%BROKERS.length],{clean:true,protocolVersion:4,reconnectPeriod:2000,connectTimeout:9000,keepalive:30,
     clientId:'tombola-'+Math.random().toString(36).slice(2,12)});
   let opened=false;
   client.on('connect',()=>{if(mq!==client)return;opened=true;onConnect()});
