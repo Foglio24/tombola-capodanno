@@ -429,7 +429,7 @@ const P=[["ambo","Ambo",2,30,"Facile"],["terno","Terno",3,45,"Media"],["quaterna
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='tombola-capodanno-v1';
-const empty=()=>({gid:Date.now(),drawn:[],prizes:{},ch:null,used:[],log:[],pen:'sorsi'});
+const empty=()=>({gid:Date.now(),drawn:[],prizes:{},ch:null,used:[],log:[],pen:'sorsi',started:false});
 let synced=false,G=empty(),loaded=false,ref=null,canWrite=true,view='',voice=true,lastSeen=null,lastCh=null;
 let me={name:'',cards:[],marks:{gid:0,m:[]}};
 // identità stabile del telefono: il presentatore assegna le cartelle a questo id,
@@ -495,6 +495,7 @@ function normalize(g){g=JSON.parse(JSON.stringify(g||{}));
   g.drawn=Array.isArray(g.drawn)?[...new Set(g.drawn.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=90))]:[];
   if(!g.gid)g.gid=Date.now();
   if(g.ch&&!(g.ch.lv>=0&&g.ch.lv<5))g.ch=null;
+  g.started=!!g.started||g.drawn.length>0;
   return g}
 // Ai telefoni la risposta della sfida arriva solo quando il presentatore la mostra.
 function sanitizeState(g){const c=JSON.parse(JSON.stringify(g));if(c.ch&&!c.ch.show)c.ch.a='';return c}
@@ -553,7 +554,7 @@ function onPlayerMsg(conn,d){
   const pid=String(d.pid||'').slice(0,64);
   if(d.type==='hello'){if(!pid)return;players[conn.peer]={name,pid};assignCards(conn,pid,name,d.n);broadcast();render();return}
   if(d.type==='cards'){ // aggiungere/togliere cartelle solo prima della prima estrazione
-    const pl=players[conn.peer];if(!pl||G.drawn.length||!cardBook[pl.pid])return;
+    const pl=players[conn.peer];if(!pl||G.started||G.drawn.length||!cardBook[pl.pid])return;
     const k=Math.min(6,Math.max(1,d.n|0||1)),cards=cardBook[pl.pid].cards;
     while(cards.length<k)cards.push(genCard());
     cards.length=k;persistHost();sendCards(conn,pl.pid);return}
@@ -728,9 +729,10 @@ function renderPlay(){
     }).join('')}</div></div>`;
   }).join('');
   $('todo').textContent=!me.cards.length?'In attesa delle tue cartelle dal presentatore…':todo?(todo===1?'Hai un numero uscito da coprire: toccalo!':`Hai ${todo} numeri usciti da coprire: toccali!`):'Quando esce un tuo numero, lampeggia: toccalo per coprirlo.';
-  const locked=G.drawn.length>0;
+  const locked=!loaded||G.started||G.drawn.length>0;
   $('add1').disabled=locked||me.cards.length>=6;
   $('del1').disabled=locked||me.cards.length<2;
+  if(locked&&loaded&&me.cards.length)$('todo').textContent+=' Cartelle bloccate: la partita è iniziata.';
   const b=$('pBanner');
   if(nx>=0&&best>=nx&&loaded){
     const k=G.gid+':'+nx;
@@ -788,7 +790,7 @@ function draw(){
   const left=[];for(let n=1;n<=90;n++)if(!G.drawn.includes(n))left.push(n);
   if(!left.length)return;
   const n=left[Math.floor(Math.random()*left.length)];
-  G.drawn=[...G.drawn,n];render();save();speak(`${n}. ${S[n][1]}`);
+  G.drawn=[...G.drawn,n];G.started=true;render();save();speak(`${n}. ${S[n][1]}`);
 }
 $('draw').onclick=draw;
 const prizesAwarded=()=>Object.keys(G.prizes).length>0;
@@ -804,7 +806,7 @@ function toggleCell(n){
   if(!canWrite||!loaded||G.ch)return;
   const i=G.drawn.indexOf(n);
   if(i>=0&&prizesAwarded()&&!confirm('Un premio è già stato assegnato: togliere questo numero non lo revoca. Continuare?'))return;
-  G.drawn=i>=0?G.drawn.filter(x=>x!==n):[...G.drawn,n];
+  G.drawn=i>=0?G.drawn.filter(x=>x!==n):[...G.drawn,n];if(i<0)G.started=true;
   render();save();if(i<0)speak(`${n}. ${S[n][1]}`);
 }
 $('board').onclick=e=>{const c=e.target.closest('.cell');if(c)toggleCell(+c.dataset.n)};
@@ -826,8 +828,8 @@ document.addEventListener('keydown',e=>{if(view==='presentatore'&&e.code==='Spac
 /* ---------- azioni giocatore ---------- */
 let nameT=null;
 $('pname').oninput=e=>{me.name=e.target.value.slice(0,30);keep();clearTimeout(nameT);nameT=setTimeout(()=>{if(me.name.trim())sendHello()},600)};
-$('add1').onclick=()=>{if(!G.drawn.length&&me.cards.length<6)sendToHost({type:'cards',n:me.cards.length+1})};
-$('del1').onclick=()=>{if(!G.drawn.length&&me.cards.length>1)sendToHost({type:'cards',n:me.cards.length-1})};
+$('add1').onclick=()=>{if(loaded&&!G.started&&!G.drawn.length&&me.cards.length<6)sendToHost({type:'cards',n:me.cards.length+1})};
+$('del1').onclick=()=>{if(loaded&&!G.started&&!G.drawn.length&&me.cards.length>1)sendToHost({type:'cards',n:me.cards.length-1})};
 function cover(t){
   if(!t||t.classList.contains('x'))return;
   const i=+t.dataset.c,n=+t.dataset.n,m=me.marks.m[i]||(me.marks.m[i]=[]);
