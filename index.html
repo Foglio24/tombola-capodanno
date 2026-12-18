@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tombola</title>
-<meta name="claude:search" content="Tombola di Capodanno a più giocatori senza account, con lobby a codice e collegamento diretto tra computer del presentatore e telefoni: il presentatore estrae i numeri da 1 a 90 sul tabellone e ognuno segue la partita dal telefono in orizzontale con cartelle casuali nuove a ogni apertura: i numeri usciti lampeggiano e il giocatore li copre toccandoli. Al posto dei premi, chi fa ambo, terno, quaterna, cinquina o tombola riceve una sfida generata sempre più difficile, con sorsi o pegni come penitenza: indovinelli, quiz, calcoli, mimi, scioglilingua e giochi di gruppo. Rosso con numeri dorati e smorfia napoletana, simile a un bingo da 90 numeri con penitenze.">
+<meta name="claude:search" content="Tombola di Capodanno a più giocatori senza account, con lobby a codice e collegamento diretto tra computer del presentatore e telefoni: il presentatore estrae i numeri da 1 a 90 sul tabellone e ognuno segue la partita dal telefono in orizzontale con cartelle assegnate dal presentatore e salvate sul telefono: i numeri usciti lampeggiano e il giocatore li copre toccandoli. Al posto dei premi, chi fa ambo, terno, quaterna, cinquina o tombola riceve una sfida generata sempre più difficile, con sorsi o pegni come penitenza: indovinelli, quiz, calcoli, mimi, scioglilingua e giochi di gruppo. Rosso con numeri dorati e smorfia napoletana, simile a un bingo da 90 numeri con penitenze.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -35,7 +35,7 @@ h2{font-size:26px;margin:0 0 12px}
 .code{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;letter-spacing:.1em;color:var(--gold)}
 .hcode{text-align:center;background:#0003;border-radius:14px;padding:8px}
 .hcode small{display:block;color:var(--soft)}
-.hcode b{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:44px;letter-spacing:.15em;color:var(--gold)}
+.hcode b{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:40px;letter-spacing:.08em;color:var(--gold)}
 .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:28px}
 .levels div{background:var(--panel);border-radius:14px;padding:12px 14px}
 .levels b{display:block;font-size:18px}
@@ -150,7 +150,7 @@ section{margin-top:28px}
       <label for="jname" class="small">Il tuo nome</label>
       <input type="text" id="jname" placeholder="Come ti chiami?" maxlength="30" autocomplete="nickname">
       <label for="jcode" class="small">Codice della partita</label>
-      <input type="text" id="jcode" placeholder="ABCD" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <input type="text" id="jcode" placeholder="ABCDEF" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false">
       <button class="main" id="goPlay">Entra</button>
       <p class="err" id="pErr" role="alert" hidden></p>
     </div>
@@ -432,13 +432,18 @@ const KEY='tombola-capodanno-v1';
 const empty=()=>({gid:Date.now(),drawn:[],prizes:{},ch:null,used:[],log:[],pen:'sorsi'});
 let synced=false,G=empty(),loaded=false,ref=null,canWrite=true,view='',voice=true,lastSeen=null,lastCh=null;
 let me={name:'',cards:[],marks:{gid:0,m:[]}};
-let saving=Promise.resolve();
+// identità stabile del telefono: il presentatore assegna le cartelle a questo id,
+// così ricaricare la pagina non cambia cartelle e non si possono rigenerare a piacere.
+let pid='';
+try{pid=localStorage.getItem(KEY+'-pid')||'';if(!pid){pid=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));localStorage.setItem(KEY+'-pid',pid)}}catch(e){pid='anon-'+Math.random().toString(36).slice(2)}
 
 let nCards=1;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s){me.name=s.name||'';nCards=Math.min(6,Math.max(1,s.n|0||1));voice=s.voice!==false}}catch(e){}
-// Le cartelle NON si salvano: a ogni apertura del sito sono nuove e casuali.
-for(let k=0;k<nCards;k++)me.cards.push(genCard());
-function keep(){try{localStorage.setItem(KEY,JSON.stringify({name:me.name,n:me.cards.length,voice}))}catch(e){}}
+// Le cartelle le assegna il presentatore e restano salvate sul telefono per questa partita.
+function keep(){try{localStorage.setItem(KEY,JSON.stringify({name:me.name,n:me.cards.length||nCards,voice}));
+  if(code)localStorage.setItem(KEY+'-me-'+code,JSON.stringify({cards:me.cards,marks:me.marks}))}catch(e){}}
+function loadMine(c){me.cards=[];me.marks={gid:0,m:[]};
+  try{const d=JSON.parse(localStorage.getItem(KEY+'-me-'+c));if(d&&Array.isArray(d.cards)){me.cards=d.cards.filter(x=>Array.isArray(x)&&x.length===27);if(d.marks)me.marks=d.marks}}catch(e){}}
 
 $('levels').innerHTML=P.map((p,i)=>`<div><b>${p[1]}</b><span class="dots">${'●'.repeat(i+1)}${'○'.repeat(4-i)}</span><br><small>Sfida ${p[4].toLowerCase()} · ${p[3]} secondi<br>Se fallisci: ${PEN.sorsi.lose[i]} o un pegno</small></div>`).join('')+'<div><b>Migliaia di sfide</b><small>Indovinelli, quiz, calcoli, mimi, scioglilingua e giochi di gruppo, generati ogni volta: mai la stessa sfida due volte in una partita.</small></div>';
 
@@ -477,17 +482,32 @@ function level(card,set){
 // Il computer del presentatore fa da centrale: tiene la partita e la manda a ogni telefono collegato.
 const PFX='tombola-capodanno-2027-';
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ';
-const newCode=()=>Array.from({length:4},()=>ABC[Math.floor(Math.random()*ABC.length)]).join('');
-const cleanCode=v=>String(v||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
-let peer=null,conns=[],hostConn=null,code='',retryT=null,players={},claims=[],fresh=new Set(),attempt=0;
+const newCode=()=>Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join('');
+const cleanCode=v=>String(v||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,6);
+let peer=null,conns=[],hostConn=null,code='',retryT=null,players={},claims=[],fresh=new Set(),attempt=0,cardBook={};
 function setLive(k){const e=$('live');e.dataset.k=k;e.textContent={wait:'Collegamento…',on:view==='presentatore'?'Partita aperta: i giocatori possono entrare':view==='giocatore'?'Collegato al tabellone':'Pronto',off:'Non collegato'}[k]}
 function setConn(msg){const c=$('conn');c.hidden=!msg;c.textContent=msg||''}
-function normalize(g){g=JSON.parse(JSON.stringify(g||{}));if(!Array.isArray(g.used))g.used=[];if(!g.pen)g.pen='sorsi';if(!g.log)g.log=[];if(!g.prizes)g.prizes={};if(!Array.isArray(g.drawn))g.drawn=[];if(!g.gid)g.gid=Date.now();return g}
+function normalize(g){g=JSON.parse(JSON.stringify(g||{}));
+  g.used=Array.isArray(g.used)?g.used.filter(x=>typeof x==='string'):[];
+  if(!['sorsi','pegni','no'].includes(g.pen))g.pen='sorsi';
+  g.log=Array.isArray(g.log)?g.log.filter(x=>typeof x==='string'):[];
+  if(!g.prizes||typeof g.prizes!=='object'||Array.isArray(g.prizes))g.prizes={};
+  g.drawn=Array.isArray(g.drawn)?[...new Set(g.drawn.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=90))]:[];
+  if(!g.gid)g.gid=Date.now();
+  if(g.ch&&!(g.ch.lv>=0&&g.ch.lv<5))g.ch=null;
+  return g}
+// Ai telefoni la risposta della sfida arriva solo quando il presentatore la mostra.
+function sanitizeState(g){const c=JSON.parse(JSON.stringify(g));if(c.ch&&!c.ch.show)c.ch.a='';return c}
 const netErr=t=>['network','server-error','socket-error','socket-closed','browser-incompatible'].includes(t);
 
-function persistHost(){try{localStorage.setItem(KEY+'-g-'+code,JSON.stringify(G));localStorage.setItem(KEY+'-host',code)}catch(e){}}
+function persistHost(){try{localStorage.setItem(KEY+'-g-'+code,JSON.stringify(G));localStorage.setItem(KEY+'-cards-'+code,JSON.stringify(cardBook));localStorage.setItem(KEY+'-host',code)}catch(e){}}
+function sendCards(conn,pid){try{conn.send({type:'cards',cards:cardBook[pid].cards})}catch(e){}}
+function assignCards(conn,pid,name,n){
+  if(!cardBook[pid]){const k=Math.min(6,Math.max(1,n|0||1));cardBook[pid]={name,cards:Array.from({length:k},()=>genCard())}}
+  cardBook[pid].name=name;persistHost();sendCards(conn,pid);
+}
 function playerList(){return Object.values(players).map(p=>p.name)}
-function broadcast(){const msg={type:'state',G,players:playerList()};conns.forEach(c=>{if(c.open)try{c.send(msg)}catch(e){}})}
+function broadcast(){const msg={type:'state',G:sanitizeState(G),players:playerList()};conns.forEach(c=>{if(c.open)try{c.send(msg)}catch(e){}})}
 function save(){if(view!=='presentatore')return;persistHost();broadcast()}
 
 function leave(){
@@ -502,13 +522,15 @@ function startHost(c){
   leave();code=c;
   if(!window.Peer){setLive('off');setConn('Non riesco a caricare il collegamento: controlla la connessione a internet e ricarica la pagina.');return}
   G={...empty(),code:c};
-  if(!isNew){try{const g=JSON.parse(localStorage.getItem(KEY+'-g-'+c));if(g)G=normalize(g)}catch(e){}}
+  cardBook={};
+  if(!isNew){try{const g=JSON.parse(localStorage.getItem(KEY+'-g-'+c));if(g)G=normalize(g);
+    const b=JSON.parse(localStorage.getItem(KEY+'-cards-'+c));if(b&&typeof b==='object')cardBook=b}catch(e){}}
   loaded=true;canWrite=true;setLive('wait');setConn('');
   const p=peer=new Peer(PFX+c,{debug:0});
   p.on('open',()=>{if(peer!==p)return;attempt=0;synced=true;ref=true;fresh.delete(c);setLive('on');setConn('');persistHost();render()});
   p.on('connection',conn=>{
     conns.push(conn);
-    conn.on('open',()=>{try{conn.send({type:'state',G,players:playerList()})}catch(e){}});
+    conn.on('open',()=>{try{conn.send({type:'state',G:sanitizeState(G),players:playerList()})}catch(e){}});
     conn.on('data',d=>onPlayerMsg(conn,d));
     conn.on('close',()=>{conns=conns.filter(x=>x!==conn);if(players[conn.peer]){delete players[conn.peer];broadcast();render()}});
     conn.on('error',()=>{});
@@ -528,15 +550,21 @@ function startHost(c){
 function onPlayerMsg(conn,d){
   if(!d||typeof d!=='object')return;
   const name=String(d.name||'Senza nome').slice(0,30);
-  if(d.type==='hello'){players[conn.peer]={name};broadcast();render();return}
+  const pid=String(d.pid||'').slice(0,64);
+  if(d.type==='hello'){if(!pid)return;players[conn.peer]={name,pid};assignCards(conn,pid,name,d.n);broadcast();render();return}
+  if(d.type==='cards'){ // aggiungere/togliere cartelle solo prima della prima estrazione
+    const pl=players[conn.peer];if(!pl||G.drawn.length||!cardBook[pl.pid])return;
+    const k=Math.min(6,Math.max(1,d.n|0||1)),cards=cardBook[pl.pid].cards;
+    while(cards.length<k)cards.push(genCard());
+    cards.length=k;persistHost();sendCards(conn,pl.pid);return}
   if(d.type==='claim'){
     const lv=+d.lv;if(!(lv>=0&&lv<5)||G.prizes[P[lv][0]])return;
-    // verifica: numeri coperti che sono davvero usciti
+    const pl=players[conn.peer];if(!pl||!cardBook[pl.pid])return;
+    // verifica sulle cartelle assegnate dal presentatore, non su quelle dichiarate dal telefono
     const set=new Set(G.drawn);let best=-1;
-    (Array.isArray(d.cards)?d.cards:[]).slice(0,6).forEach((card,i)=>{
-      if(!Array.isArray(card)||card.length!==27)return;
+    cardBook[pl.pid].cards.forEach((card,i)=>{
       const m=new Set(((d.marks||[])[i]||[]).map(Number).filter(n=>set.has(n)&&card.includes(n)));
-      best=Math.max(best,level(card.map(Number),m));
+      best=Math.max(best,level(card,m));
     });
     if(best<lv)return; // numeri non validi: ignorata
     if(!claims.some(x=>x.peer===conn.peer&&x.lv===lv))claims.push({peer:conn.peer,name,lv,at:Date.now()});
@@ -546,7 +574,7 @@ function onPlayerMsg(conn,d){
 
 /* giocatore */
 function startPlayer(c){
-  leave();code=c;
+  leave();code=c;loadMine(c);
   if(!window.Peer){setLive('off');setConn('Non riesco a caricare il collegamento: controlla la connessione a internet e ricarica la pagina.');return}
   setLive('wait');setConn('');
   const p=peer=new Peer({debug:0});
@@ -563,19 +591,20 @@ function connectHost(){
   if(!peer||peer.destroyed||view!=='giocatore')return;
   const conn=peer.connect(PFX+code,{reliable:true});hostConn=conn;
   conn.on('open',()=>{if(hostConn!==conn)return;attempt=0;synced=true;ref=true;setLive('on');setConn('');sendHello()});
-  conn.on('data',d=>{if(hostConn!==conn||!d||d.type!=='state')return;G=normalize(d.G);roster=Array.isArray(d.players)?d.players.map(String):[];loaded=true;render()});
+  conn.on('data',d=>{if(hostConn!==conn||!d)return;
+    if(d.type==='cards'&&Array.isArray(d.cards)){me.cards=d.cards.filter(x=>Array.isArray(x)&&x.length===27);nCards=me.cards.length||nCards;keep();render();return}
+    if(d.type!=='state')return;G=normalize(d.G);loaded=true;render()});
   conn.on('close',()=>{if(hostConn!==conn)return;synced=false;setLive('wait');setConn('Il presentatore si è scollegato: riprovo…');clearTimeout(retryT);retryT=setTimeout(connectHost,3000)});
   conn.on('error',()=>{});
 }
-let roster=[];
 function sendToHost(m){if(hostConn&&hostConn.open)try{hostConn.send(m)}catch(e){}}
-function sendHello(){sendToHost({type:'hello',name:me.name||'Senza nome'})}
-function claim(lv){sendToHost({type:'claim',lv,name:me.name||'Senza nome',cards:me.cards,marks:me.cards.map((_,i)=>me.marks.m[i]||[])});claimed[G.gid+':'+lv]=1;render()}
+function sendHello(){sendToHost({type:'hello',name:me.name||'Senza nome',pid,n:me.cards.length||nCards})}
+function claim(lv){sendToHost({type:'claim',lv,name:me.name||'Senza nome',pid,marks:me.cards.map((_,i)=>me.marks.m[i]||[])});claimed[G.gid+':'+lv]=1;render()}
 let claimed={};
 
 /* ---------- viste ---------- */
 function route(){
-  const h=location.hash.slice(1),m=/^(host|gioca)-([A-Z]{4})$/.exec(h);
+  const h=location.hash.slice(1),m=/^(host|gioca)-([A-Z]{4,6})$/.exec(h);
   let nv=m?(m[1]==='host'?'presentatore':'giocatore'):'',nc=m?m[2]:'';
   if(nv==='giocatore'&&!me.name.trim()){$('jcode').value=nc;nv='';nc='';$('pErr').hidden=false;$('pErr').textContent='Scrivi il tuo nome e tocca Entra.'}
   document.body.classList.toggle('play',nv==='giocatore');
@@ -587,7 +616,7 @@ function route(){
   $('sub').innerHTML=view?`Partita <b class="code">${esc(code)}</b> · <a href="#">Esci</a>`:'Ogni vincita è una sfida';
   $('hCode').textContent=code;$('hCode2').textContent=code;
   if(view==='presentatore')drawInvite();
-  $('note').textContent=view==='presentatore'?'Tieni questa pagina aperta per tutta la partita: è lei a collegare i telefoni.':view==='giocatore'?'Tieni il telefono in orizzontale. Se chiudi o ricarichi la pagina ricevi cartelle nuove.':'';
+  $('note').textContent=view==='presentatore'?'Tieni questa pagina aperta per tutta la partita: è lei a collegare i telefoni.':view==='giocatore'?'Tieni il telefono in orizzontale. Le tue cartelle restano le stesse anche se ricarichi la pagina.':'';
   try{const l=localStorage.getItem(KEY+'-host');$('resume').hidden=!l;$('resume').dataset.c=l||'';$('resume').textContent=l?`Riprendi la tua partita ${l}`:''}catch(e){$('resume').hidden=true}
   render();
 }
@@ -604,7 +633,7 @@ function join(){
   const c=cleanCode($('jcode').value),n=$('jname').value.trim();
   const err=$('pErr');err.hidden=true;
   if(!n){err.hidden=false;err.textContent='Scrivi il tuo nome.';$('jname').focus();return}
-  if(c.length!==4){err.hidden=false;err.textContent='Il codice ha 4 lettere.';$('jcode').focus();return}
+  if(c.length<4){err.hidden=false;err.textContent='Il codice ha 6 lettere.';$('jcode').focus();return}
   me.name=n;keep();
   if(location.hash==='#gioca-'+c)route();else location.hash='gioca-'+c;
 }
@@ -665,7 +694,7 @@ function renderHost(){
   const busy=!!G.ch;
   $('draw').disabled=!canWrite||!loaded||busy||G.drawn.length>=90;
   $('draw').textContent=busy?'Sfida in corso':'Estrai';
-  for(const id of['undo','reset'])$(id).disabled=!canWrite||!loaded;
+  for(const id of['undo','reset'])$(id).disabled=!canWrite||!loaded||busy;
   $('voice').checked=voice;
   if(document.activeElement!==$('pen'))$('pen').value=G.pen||'sorsi';$('pen').disabled=!canWrite||!loaded;
   const nx=openPrize();
@@ -682,7 +711,6 @@ function renderPlay(){
   $('pBig').textContent=last??'–';
   $('pSmorfia').innerHTML=smorfiaHTML(last);
   if(document.activeElement!==$('pname'))$('pname').value=me.name;
-  if(!me.cards.length){me.cards.push(genCard());keep()}
   if(!me.marks)me.marks={gid:0,m:[]};
   if(loaded&&ref&&me.marks.gid!==G.gid){me.marks={gid:G.gid,m:[]};keep()}
   const nx=openPrize();
@@ -699,8 +727,10 @@ function renderPlay(){
       return `<div class="cn${on?' on':''}${sug?' sug':''}" role="button" tabindex="0" data-c="${i}" data-n="${n}" aria-pressed="${on}">${n}</div>`;
     }).join('')}</div></div>`;
   }).join('');
-  $('todo').textContent=todo?(todo===1?'Hai un numero uscito da coprire: toccalo!':`Hai ${todo} numeri usciti da coprire: toccali!`):'Quando esce un tuo numero, lampeggia: toccalo per coprirlo.';
-  $('del1').disabled=me.cards.length<2;
+  $('todo').textContent=!me.cards.length?'In attesa delle tue cartelle dal presentatore…':todo?(todo===1?'Hai un numero uscito da coprire: toccalo!':`Hai ${todo} numeri usciti da coprire: toccali!`):'Quando esce un tuo numero, lampeggia: toccalo per coprirlo.';
+  const locked=G.drawn.length>0;
+  $('add1').disabled=locked||me.cards.length>=6;
+  $('del1').disabled=locked||me.cards.length<2;
   const b=$('pBanner');
   if(nx>=0&&best>=nx&&loaded){
     const k=G.gid+':'+nx;
@@ -723,15 +753,17 @@ function renderCh(){
     <div class="small">Tocca a <b>${esc(ch.name)}</b></div>
     <div class="chq">${esc(c.q)}</div>
     ${c.a&&(ch.show||host)?`<div class="ans"${host&&!ch.show?' style="opacity:.35"':''}>Risposta: ${esc(c.a)}</div>`:''}
-    ${host?`<div class="timer" id="tmr">${p[3]}</div>
-      <div class="row">${c.a&&!ch.show?'<button id="chShow">Mostra la risposta a tutti</button>':''}<button id="chTime">Avvia il tempo</button></div>
+    <div class="timer" id="tmr">${ch.endsAt?Math.max(0,Math.ceil((ch.endsAt-Date.now())/1000)):p[3]}</div>
+    ${host?`<div class="row">${c.a&&!ch.show?'<button id="chShow">Mostra la risposta a tutti</button>':''}<button id="chTime">${ch.endsAt?'Riavvia il tempo':'Avvia il tempo'}</button></div>
       <div class="row"><button id="chNo">Non superata · premio in palio</button><button class="main" id="chOk" style="font-size:18px;min-height:44px">Superata</button></div>`
      :`<div class="small">Il tavolo giudica, il presentatore decide.</div>`}
     ${pen?`<div class="small">Se la superi: ${esc(pen.win[ch.lv])}. Se non la superi: ${G.pen==='sorsi'?'bevi '+esc(pen.lose[ch.lv]):esc(pen.lose[ch.lv])}.</div>`:''}`;
   ov.classList.add('open');
-  if(key!==lastCh){lastCh=key;clearInterval(tick);tick=null;if(host&&voice)speak(`${p[1]} per ${ch.name}. ${c.q}`)}
+  if(key!==lastCh){lastCh=key;if(host&&voice)speak(`${p[1]} per ${ch.name}. ${c.q}`)}
+  if(!tick)tick=setInterval(()=>{const t=$('tmr');if(!t||!G.ch||!G.ch.endsAt)return;
+    const s=Math.ceil((G.ch.endsAt-Date.now())/1000);t.textContent=s>0?s:'Tempo!'},250);
   if(host){
-    $('chTime').onclick=()=>{clearInterval(tick);let s=p[3];$('tmr').textContent=s;tick=setInterval(()=>{s--;const t=$('tmr');if(t)t.textContent=Math.max(s,0);if(s<=0){clearInterval(tick);tick=null;if(t)t.textContent='Tempo!'}},1000)};
+    $('chTime').onclick=()=>{G.ch.endsAt=Date.now()+p[3]*1000;render();save()};
     const sh=$('chShow');if(sh)sh.onclick=()=>{G.ch.show=true;render();save()};
     $('chOk').onclick=()=>endCh(true);
     $('chNo').onclick=()=>endCh(false);
@@ -759,15 +791,19 @@ function draw(){
   G.drawn=[...G.drawn,n];render();save();speak(`${n}. ${S[n][1]}`);
 }
 $('draw').onclick=draw;
-$('undo').onclick=()=>{if(!G.drawn.length)return;G.drawn=G.drawn.slice(0,-1);render();save()};
+const prizesAwarded=()=>Object.keys(G.prizes).length>0;
+$('undo').onclick=()=>{if(!G.drawn.length||G.ch)return;
+  if(prizesAwarded()&&!confirm('Un premio è già stato assegnato: togliere l\'ultimo numero non lo revoca. Continuare?'))return;
+  G.drawn=G.drawn.slice(0,-1);render();save()};
 $('reset').onclick=()=>$('dNew').classList.add('open');
 $('dNewNo').onclick=()=>$('dNew').classList.remove('open');
-$('dNewOk').onclick=()=>{claims=[];G={...empty(),pen:G.pen||'sorsi',code};$('dNew').classList.remove('open');render();save()};
+$('dNewOk').onclick=()=>{if(G.ch)return;claims=[];G={...empty(),pen:G.pen||'sorsi',code};$('dNew').classList.remove('open');render();save()};
 $('voice').onchange=e=>{voice=e.target.checked;keep()};
 $('pen').onchange=e=>{G.pen=e.target.value;render();save()};
 function toggleCell(n){
-  if(!canWrite||!loaded)return;
+  if(!canWrite||!loaded||G.ch)return;
   const i=G.drawn.indexOf(n);
+  if(i>=0&&prizesAwarded()&&!confirm('Un premio è già stato assegnato: togliere questo numero non lo revoca. Continuare?'))return;
   G.drawn=i>=0?G.drawn.filter(x=>x!==n):[...G.drawn,n];
   render();save();if(i<0)speak(`${n}. ${S[n][1]}`);
 }
@@ -779,7 +815,7 @@ $('dWinNo').onclick=()=>$('dWin').classList.remove('open');
 function launchFor(name,lv){
   const c=makeChallenge(lv,G.used);
   G.used=[...G.used,c.q].slice(-300);
-  G.ch={lv,name,t:c.t,q:c.q,a:c.a,show:false,at:Date.now()};
+  G.ch={lv,name,t:c.t,q:c.q,a:c.a,show:false,at:Date.now(),endsAt:0};
   render();save();
 }
 function launch(){$('dWin').classList.remove('open');launchFor($('wname').value.trim()||'Senza nome',winLv)}
@@ -790,8 +826,8 @@ document.addEventListener('keydown',e=>{if(view==='presentatore'&&e.code==='Spac
 /* ---------- azioni giocatore ---------- */
 let nameT=null;
 $('pname').oninput=e=>{me.name=e.target.value.slice(0,30);keep();clearTimeout(nameT);nameT=setTimeout(()=>{if(me.name.trim())sendHello()},600)};
-$('add1').onclick=()=>{if(me.cards.length<6){me.cards.push(genCard());keep();render()}};
-$('del1').onclick=()=>{if(me.cards.length>1){me.cards.pop();me.marks.m.length=Math.min(me.marks.m.length,me.cards.length);keep();render()}};
+$('add1').onclick=()=>{if(!G.drawn.length&&me.cards.length<6)sendToHost({type:'cards',n:me.cards.length+1})};
+$('del1').onclick=()=>{if(!G.drawn.length&&me.cards.length>1)sendToHost({type:'cards',n:me.cards.length-1})};
 function cover(t){
   if(!t||t.classList.contains('x'))return;
   const i=+t.dataset.c,n=+t.dataset.n,m=me.marks.m[i]||(me.marks.m[i]=[]);
@@ -805,9 +841,7 @@ function cover(t){
 $('cards').onclick=e=>cover(e.target.closest('.cn'));
 $('cards').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cover(e.target.closest('.cn'))}};
 
-const h=window.claude?.hot;
-const start=d=>{if(d&&d.me)me=d.me;h?.snapshot?.(()=>({me}));route()};
-h?.ready?h.ready(start):start(h?.data??{});
+route();
 }
 </script>
 </body>
