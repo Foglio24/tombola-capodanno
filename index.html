@@ -3,132 +3,274 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f4438">
 <title>Tombola</title>
 <meta name="claude:search" content="Tombola di Capodanno a più giocatori senza account, con lobby a codice e collegamento diretto tra computer del presentatore e telefoni: il presentatore estrae i numeri da 1 a 90 sul tabellone e ognuno segue la partita dal telefono in orizzontale con cartelle assegnate dal presentatore e salvate sul telefono: i numeri usciti lampeggiano e il giocatore li copre toccandoli. Al posto dei premi, chi fa ambo, terno, quaterna, cinquina o tombola riceve una sfida generata sempre più difficile, con sorsi o pegni come penitenza: indovinelli, quiz, calcoli, mimi, scioglilingua e giochi di gruppo. Rosso con numeri dorati e smorfia napoletana, simile a un bingo da 90 numeri con penitenze.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#a3161f,#3a0a0e);--panel:light-dark(#8a1018,#2a0709);--cell:light-dark(#fff8f0,#4c1217);--cellink:light-dark(#5a0c12,#f3d9db);--gold:#f5c13b;--goldink:#3a2400;--ink:#fff;--soft:light-dark(#ffd9dc,#e7b9bd)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Il tavolo di Capodanno: panno verde, cartelle di cartoncino, numeri di legno, gettoni rossi.
+   L'oro segna solo ciò che è in gioco adesso. */
+:root{color-scheme:dark;--bg:#0f4438;--deep:#0a3129;--well:#082720;--line:#1d5c4d;--paper:#fbf1dc;--paper2:#ecdcb6;--wood:#f3dfb4;--woodedge:#b58a47;--red:#cf2430;--redink:#a81722;--gold:#f7b92f;--goldink:#352200;--ink:#fdf6e6;--soft:#b4d3c8;--brown:#4a3424;--brownsoft:#7a604a;
+ --slab:"Alfa Slab One",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
-main{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
-h1,h2,.big,.cell,.cn,.chq{font-family:"Alfa Slab One",Georgia,serif;font-weight:400}
-h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0}
-h2{font-size:26px;margin:0 0 12px}
-.hd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:18px}
-.hd p{margin:0;color:var(--soft)}
-.hd a{color:var(--gold)}
-.live{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700;margin-right:8px;background:#fff3}
-.live[data-k=on]{background:#2f9e55;color:#fff}.live[data-k=off]{background:#ffd24a;color:#3a2400}
-.status{border:2px solid var(--gold)}
+body{margin:0;min-height:100dvh;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;
+ background:repeating-linear-gradient(0deg,#ffffff06 0 34px,#0000 34px 68px),repeating-linear-gradient(90deg,#ffffff06 0 34px,#0000 34px 68px),var(--bg)}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+h1,h2,.big,.cell,.cn{font-family:var(--slab);font-weight:400}
+h1{font-size:28px;line-height:1.1;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+h2{font-size:20px;line-height:1.2;margin:0 0 10px}
+p{margin:0}
 [hidden]{display:none!important}
-.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:24px}
-.card2{display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:20px;background:var(--panel)}
-.card2>b{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:30px;color:var(--gold)}
-.card2>span{color:var(--soft)}
-#jcode{font-family:"Alfa Slab One",Georgia,serif;font-size:32px;letter-spacing:.3em;text-align:center;text-transform:uppercase;min-height:60px}
-.invite{display:flex;flex-wrap:wrap;gap:18px;align-items:center;background:var(--panel);border-radius:18px;padding:16px}
-.invite p{margin:0 0 8px}.link{font-family:ui-monospace,monospace;font-size:14px;overflow-wrap:anywhere;background:#0003;border-radius:8px;padding:6px 10px}
-#qr{background:#fff;padding:10px;border-radius:12px;line-height:0}
-.err{margin:0;background:#ffd24a;color:#3a2400;border-radius:12px;padding:10px 12px;font-size:15px}
-.code{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;letter-spacing:.1em;color:var(--gold)}
-.hcode{text-align:center;background:#0003;border-radius:14px;padding:8px}
-.hcode small{display:block;color:var(--soft)}
-.hcode b{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:44px;letter-spacing:.15em;color:var(--gold)}
-.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:28px}
-.levels div{background:var(--panel);border-radius:14px;padding:12px 14px}
-.levels b{display:block;font-size:18px}
-.levels small{color:var(--soft)}
-.dots{color:var(--gold);letter-spacing:2px}
-.top{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px}
-@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
-.side{background:var(--panel);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px}
-.ball{width:170px;height:170px;margin:4px auto 0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7d6,var(--gold) 55%,#c48d10);display:grid;place-items:center;box-shadow:0 10px 24px #0005}
-.ball.sm{width:110px;height:110px}.ball.sm .big{font-size:54px}
-.ball.pop{animation:pop .45s ease}
-@keyframes pop{0%{transform:scale(.6) rotate(-20deg)}70%{transform:scale(1.08)}100%{transform:none}}
-.big{font-size:84px;color:var(--goldink);line-height:1}
-.smorfia{text-align:center;min-height:52px}
-.smorfia b{display:block;font-size:20px}
-.smorfia span{color:var(--soft);font-size:14px}
-button{font:500 16px Rubik,system-ui,sans-serif;border:0;border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer;background:#fff2;color:var(--ink)}
-button:hover{background:#fff3}
-button:focus-visible,.cell:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-button.main{background:var(--gold);color:var(--goldink);font-size:22px;font-weight:700;min-height:60px}
-button.main:hover{background:#ffd35e}
-button:disabled{opacity:.45;cursor:default}
-select{font:16px Rubik,system-ui,sans-serif;min-height:44px;border-radius:12px;border:0;padding:0 10px;background:var(--cell);color:var(--cellink);width:100%}
-input[type=text]{font:16px Rubik,system-ui,sans-serif;min-height:44px;border-radius:12px;border:0;padding:0 14px;background:var(--cell);color:var(--cellink);width:100%}
-.row{display:flex;flex-wrap:wrap;gap:8px}
-.row>*{flex:1}
-.count{display:flex;justify-content:space-between;color:var(--soft);font-size:14px}
-.hist{display:flex;flex-wrap:wrap;gap:6px}
-.hist i{font-style:normal;background:#fff2;border-radius:8px;padding:2px 8px;font-weight:700}
-.hist i:first-child{background:var(--gold);color:var(--goldink)}
-label.t{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer}
-label.t input{width:20px;height:20px;accent-color:var(--gold)}
-.board{background:var(--panel);border-radius:18px;padding:14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 10px repeat(5,minmax(0,1fr));gap:6px}
-.sep{grid-column:1/-1;height:6px}
-.cell{aspect-ratio:1.15;display:grid;place-items:center;background:var(--cell);color:var(--cellink);border-radius:8px;font-size:clamp(14px,2.6vw,30px);cursor:pointer;user-select:none;transition:background .2s}
-.cell.on{background:var(--gold);color:var(--goldink)}
-.cell.last{box-shadow:0 0 0 4px #fff inset}
-.hint{font-size:13px;color:var(--soft);margin:8px 2px 0}
-section{margin-top:28px}
-.prizes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.prize{background:var(--panel);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:96px;border:2px solid transparent}
-.prize b{font-size:19px}
-.prize small{color:var(--soft);font-size:13px}
-.prize.next{border-color:var(--gold)}
-.prize.done{opacity:.6}
-.log{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:4px;font-size:14px;color:var(--soft)}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:12px}
-.card{background:var(--panel);border-radius:14px;padding:10px;border:3px solid transparent}
-.card.win{border-color:var(--gold)}
-.card p{margin:0 2px 8px;font-size:14px;color:var(--soft)}
-.card p b{color:var(--gold)}
-.cg{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}
-.cn{aspect-ratio:1;display:grid;place-items:center;border-radius:5px;background:var(--cell);color:var(--cellink);font-size:clamp(13px,3.4vw,18px)}
-.cn.x{background:#0000}
-.cn{cursor:pointer;user-select:none}
-.cn.on{background:var(--gold);color:var(--goldink)}
-.cn.sug{box-shadow:0 0 0 3px var(--gold) inset;animation:sug 1.1s ease-in-out infinite}
-.cn.no{animation:no .3s}
-@keyframes sug{50%{background:#ffe9a8}}
-@keyframes no{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
-.banner{background:var(--gold);color:var(--goldink);border-radius:16px;padding:16px 18px;margin-top:16px;font-size:18px}
-.banner b{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:28px;display:block}
-.status{background:#0003;border-radius:12px;padding:10px 14px;margin-top:12px;font-size:14px}
-.ptop{display:flex;align-items:center;gap:16px;background:var(--panel);border-radius:18px;padding:14px}
-.ptop .smorfia{text-align:left}
-.ov{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:16px;z-index:5;overflow:auto}
-.ov.open{display:grid}
-.box{background:var(--panel);border-radius:22px;padding:24px;max-width:720px;width:100%;display:flex;flex-direction:column;gap:14px;border:3px solid var(--gold)}
-.box .lv{color:var(--gold);font-weight:700}
-.chq{font-size:clamp(22px,4vw,38px);line-height:1.15}
-.ans{background:var(--gold);color:var(--goldink);border-radius:12px;padding:10px 14px;font-size:20px;font-weight:700}
-.timer{font-family:"Alfa Slab One",Georgia,serif;font-size:44px;color:var(--gold)}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:14px}
+.hd p{color:var(--soft);white-space:nowrap}
+.hd a{color:var(--ink)}
+@media(max-width:760px) and (orientation:portrait){.hd{flex-wrap:wrap}.hd p{white-space:normal}}
+.live{display:inline-block;border-radius:99px;padding:3px 12px;font-size:14px;font-weight:700;margin-right:8px;background:var(--well);color:var(--soft)}
+.live[data-k=on]::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#59d38c;margin-right:7px}
+.live[data-k=off]{background:var(--gold);color:var(--goldink)}
+.code{font-family:var(--slab);font-weight:400;letter-spacing:.08em;color:var(--ink)}
+.status{background:var(--paper);color:var(--brown);border-left:8px solid var(--red);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:15px}
 .small{font-size:14px;color:var(--soft)}
-.dlg div.box{max-width:400px}
+.hint{font-size:14px;color:var(--soft)}
+.note{font-size:13px;color:var(--soft);margin-top:18px}
+
+/* comandi */
+button{font:500 16px Rubik,system-ui,sans-serif;border:0;border-radius:12px;min-height:46px;padding:0 16px;cursor:pointer;background:var(--line);color:var(--ink)}
+button:hover{background:#27705e}
+button.main{background:var(--red);color:#fff;font-size:21px;font-weight:700;min-height:60px;box-shadow:0 5px 0 #7d0f18}
+button.main:hover{background:#de313d}
+button.main:active{transform:translateY(4px);box-shadow:0 1px 0 #7d0f18}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,.cell:focus-visible,.cn:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=text],select{font:16px Rubik,system-ui,sans-serif;min-height:48px;border-radius:12px;border:2px solid #0000;padding:0 14px;background:var(--paper);color:var(--brown);width:100%}
+select{appearance:none;-webkit-appearance:none;padding-right:38px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234a3424' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center/12px}
+input::placeholder{color:#9a8268}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row>*{flex:1}
+label.t{display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer}
+label.t input{width:22px;height:22px;accent-color:var(--red);color-scheme:light}
+.err{background:var(--gold);color:var(--goldink);border-radius:12px;padding:10px 12px;font-size:15px}
+
+/* numero di legno */
+.ball{width:190px;height:190px;margin:2px auto 12px;border-radius:50%;background:var(--wood);display:grid;place-items:center;flex:none;
+ box-shadow:inset 0 0 0 9px #e7cc94,inset 0 0 0 13px var(--red),0 9px 0 var(--woodedge),0 20px 28px #0006}
+.big{font-size:88px;color:var(--redink);line-height:1}
+.ball.sm{width:118px;height:118px;box-shadow:inset 0 0 0 6px #e7cc94,inset 0 0 0 9px var(--red),0 6px 0 var(--woodedge),0 12px 18px #0005}
+.ball.sm .big{font-size:54px}
+.ball.pop{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{0%{transform:translateY(-50px) rotate(-50deg) scale(.7)}100%{transform:none}}
+.smorfia{text-align:center;min-height:50px;line-height:1.3}
+.smorfia b{display:block;font-size:20px}
+.smorfia span{color:var(--soft);font-size:15px}
+.hist,.phist{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.hist i,.phist i{font-style:normal;min-width:32px;text-align:center;background:var(--well);color:var(--soft);border-radius:8px;padding:3px 6px;font-weight:700;font-size:15px}
+.hist i:first-child,.phist i:first-child{background:var(--wood);color:var(--redink)}
+.count{display:flex;justify-content:space-between;color:var(--soft);font-size:14px}
+
+/* inizio */
+.hero{text-align:center;padding:clamp(14px,5vh,48px) 0 clamp(18px,4vh,36px)}
+.tiles{display:flex;justify-content:center;gap:clamp(4px,1vw,12px)}
+.tiles i{font:400 clamp(26px,7vw,64px)/1 var(--slab);width:1.62em;height:1.62em;border-radius:50%;display:grid;place-items:center;background:var(--wood);color:var(--redink);box-shadow:inset 0 0 0 .07em #e7cc94,inset 0 0 0 .12em var(--red),0 .1em 0 var(--woodedge),0 .25em .35em #0005}
+.tiles i:nth-child(odd){transform:rotate(-7deg)}.tiles i:nth-child(even){transform:translateY(.16em) rotate(6deg)}
+.hero p{margin-top:26px;font-size:clamp(17px,2.2vw,22px);color:var(--ink)}
+body.home .hd{display:none}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;max-width:900px;margin:0 auto}
+.card2{display:flex;flex-direction:column;gap:10px;padding:24px;border-radius:18px;background:var(--deep)}
+.card2>b{font-family:var(--slab);font-weight:400;font-size:27px;line-height:1.15}
+.card2>span{color:var(--soft)}
+.card2 .main{margin-top:6px}
+.card2.join{background:var(--paper);color:var(--brown)}
+.card2.join>span,.card2.join .small{color:var(--brownsoft)}
+.card2.join input{background:#fff;border-color:#d8c290}
+.card2 .push{margin-top:auto}
+#jcode{font-family:var(--slab);font-size:30px;letter-spacing:.2em;text-align:center;text-transform:uppercase;min-height:60px}
+@media(max-width:700px){.card2.join{order:-1}}
+.levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;gap:8px;max-width:900px;margin:34px auto 0}
+.levels div{background:var(--deep);border-radius:12px 12px 4px 4px;padding:12px;border-top:5px solid var(--red)}
+.levels div:nth-child(2){padding-bottom:26px}.levels div:nth-child(3){padding-bottom:40px}.levels div:nth-child(4){padding-bottom:54px}.levels div:nth-child(5){padding-bottom:68px;border-color:var(--gold)}
+.levels b{display:block;font-family:var(--slab);font-weight:400;font-size:18px}
+.levels small{color:var(--soft);line-height:1.35;display:block}
+.many{max-width:900px;margin:14px auto 0;text-align:center;color:var(--soft)}
+@media(max-width:700px){.levels{grid-template-columns:1fr}.levels div,.levels div:nth-child(n){padding:10px 14px;border-radius:12px;border-top:0;border-left:5px solid var(--red)}.levels div:nth-child(5){border-color:var(--gold)}}
+
+/* presentatore */
+.top{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.side{display:flex;flex-direction:column;gap:12px}
+.side h2{margin:0}
+.stage{container-type:inline-size;display:flex;flex-direction:column;gap:8px}
+.board{background:var(--deep);border-radius:18px;padding:12px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 10px repeat(5,minmax(0,1fr));gap:5px;flex:1}
+.sep{grid-column:1/-1;height:6px}
+.cell{aspect-ratio:1.15;display:grid;place-items:center;background:var(--well);color:#76a899;border-radius:10px;font-size:clamp(15px,2.6vw,30px);cursor:pointer;user-select:none}
+.cell:hover{color:var(--ink)}
+.cell.on{background:var(--wood);color:var(--redink);box-shadow:0 3px 0 var(--woodedge)}
+.cell.last{background:var(--gold);color:var(--goldink);box-shadow:0 3px 0 #a56f00,0 0 0 3px var(--ink)}
+.prizes{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+.prize{background:var(--deep);border-radius:12px;padding:9px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:0;text-align:left;min-height:58px;line-height:1.3;width:100%}
+.prize b{font-family:var(--slab);font-weight:400;font-size:19px}
+.prize small{color:var(--soft);font-size:14px}
+.prize:disabled{opacity:1}
+.prize.next{background:var(--gold);color:var(--goldink)}
+.prize.next small{color:#5b3d00}
+button.prize.next:hover{background:#ffc94f}
+.prize.done b{color:var(--soft)}
+.prize.done{border-left:6px solid var(--red)}
+.who-in{display:flex;flex-wrap:wrap;gap:6px;max-height:132px;overflow:auto}
+.who-in i{font-style:normal;background:var(--well);border-radius:99px;padding:4px 12px;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opts{margin-top:auto}
+.opts button{padding:6px 10px;line-height:1.2}
+.rank{margin:0;padding:0;list-style:none;counter-reset:r;display:grid;gap:2px}
+.rank li{counter-increment:r;display:flex;align-items:baseline;gap:8px;padding:4px 0;font-size:15px}
+.rank li::before{content:counter(r);font-family:var(--slab);min-width:1.1em}
+.rank b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank span{margin-left:auto;white-space:nowrap;font-size:14px;color:var(--soft)}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 14px}
+.invite{flex:1;background:var(--paper);color:var(--brown);border-radius:18px;padding:clamp(18px,3vw,40px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(18px,4vw,56px)}
+.invite>div:last-child{flex:0 1 420px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.invite h2{font-size:clamp(26px,3vw,42px);margin:0}
+.invite p{font-size:18px}
+#hCode{display:block;font-family:var(--slab);font-weight:400;font-size:clamp(38px,11cqw,84px);line-height:1;letter-spacing:.04em;color:var(--red)}
+#qr{flex:none;background:#fff;padding:14px;border-radius:14px;line-height:0}
+#qr img,#qr canvas{width:min(40vh,300px);height:auto}
+.invite .link{font-size:14px;overflow-wrap:anywhere;color:var(--brownsoft)}
+.invite button{background:var(--paper2);color:var(--brown)}
+/* misure legate allo spazio della colonna centrale (cqw), non allo schermo */
+@container (min-width:640px){
+ .invite{flex-wrap:nowrap;padding:24px 4cqw;gap:4cqw}
+ .invite>div:last-child{flex:0 1 auto;max-width:54cqw}
+ #qr img,#qr canvas{width:min(52vh,36cqw)}
+ .invite h2{font-size:min(5cqw,10vh)}.invite p{font-size:clamp(17px,2.2cqw,32px)}.invite .link{font-size:clamp(13px,1.5cqw,22px)}
+ #hCode{font-size:min(6.5cqw,15vh)}
+}
+#vHost.lobby .board,#vHost.lobby .stage>.hint,#vHost.lobby .ball,#vHost.lobby .smorfia,#vHost.lobby .draws,#vHost.lobby #hAtt,#vHost:not(.lobby) .invite,#vHost:not(.lobby) .wait{display:none}
+.wait{color:var(--soft)}
+@media(min-width:760px){.top{grid-template-columns:minmax(220px,280px) minmax(0,1fr)}.top>.side:last-child{grid-column:1/-1}}
+@media(min-width:1080px){
+ body.host main{max-width:max(1080px,210dvh);padding:14px 22px}
+ .top{grid-template-columns:clamp(220px,19vw,440px) minmax(0,1fr) clamp(220px,19vw,440px);gap:22px}
+ .side h2{font-size:clamp(20px,1.3vw,32px)}.side .prize b{font-size:clamp(19px,1.25vw,30px)}.side .prize small,.side .hint,.side .rank span,.side .wait,.side .count{font-size:clamp(14px,.9vw,21px)}.side .who-in i,.side .hist i,.side .rank li{font-size:clamp(15px,.95vw,22px)}
+ .top>.side:last-child{grid-column:auto}
+ body.host .note{display:none}
+}
+@media(min-width:1080px) and (min-height:640px){
+ body.host main{height:100dvh;display:flex;flex-direction:column}
+ body.host .hd{flex:none}
+ #vHost{flex:1;min-height:0}
+ .top{height:100%}
+ .side{overflow-y:auto;scrollbar-width:thin;padding:2px 4px 8px}
+ .board{grid-template-rows:repeat(3,minmax(0,1fr)) 6px repeat(3,minmax(0,1fr)) 6px repeat(3,minmax(0,1fr))}
+ .board .cell{aspect-ratio:auto;font-size:min(4.8vh,4.9cqw)}
+ .sep{height:auto}
+ .side .ball{--b:min(27vh,15vw,340px);width:var(--b);height:var(--b)}.side .ball .big{font-size:calc(var(--b)*.46)}
+ .smorfia b{font-size:min(3vh,24px)}
+}
+
+/* cartella */
+.playlayout{display:grid;grid-template-columns:minmax(200px,260px) minmax(0,1fr);gap:16px;align-items:stretch}
+.pleft{display:flex;flex-direction:column;gap:10px;min-height:0}
+.ptop{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pright{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;min-height:0}
+.pright.one{grid-template-columns:minmax(0,1fr)}.pright.one .navbtn{display:none}
+.navbtn{height:100%;min-height:110px;padding:0;font-size:34px;background:var(--deep)}
+.cardwrap{display:flex;flex-direction:column;gap:8px;height:100%;min-height:0}
+.cards{flex:1;min-height:0}
+.card{height:100%;display:flex;flex-direction:column;background:var(--paper);color:var(--brown);border-radius:14px;padding:10px 12px 12px;box-shadow:0 5px 0 #cdb782}
+.card.win{box-shadow:0 5px 0 #a56f00,0 0 0 4px var(--gold)}
+.card p{margin:0 0 6px;font-size:14px;line-height:1.2;color:var(--brownsoft)}
+.card p b{color:var(--redink);font-size:16px}
+.cg{flex:1;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:2px;background:var(--redink);border:2px solid var(--redink);border-radius:8px;overflow:hidden}
+.cn{display:grid;place-items:center;background:#fffaf0;color:var(--brown);font-size:clamp(16px,min(7.4vh,3.7vw),48px);cursor:pointer;user-select:none;-webkit-tap-highlight-color:#0000}
+.cn.x{background:var(--paper2);cursor:default}
+/* coperto: un gettone rosso sopra il numero */
+.cn.on{color:#fff;background:radial-gradient(circle closest-side,var(--red) 93%,#0000 96%),#fffaf0}
+.cn.sug{background:var(--gold);color:var(--goldink);animation:sug 1s ease-in-out infinite}
+.cn.no{animation:no .3s}
+@keyframes sug{50%{background:#ffe7a6}}
+@keyframes no{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.cardind{display:flex;gap:6px;justify-content:center}
+.cardind:empty{display:none}
+.cardind button{min-height:40px;min-width:44px;padding:4px 8px;font-size:15px;flex:0 1 68px;background:var(--deep);color:var(--soft)}
+.cardind button.cur{background:var(--paper);color:var(--brown);font-weight:700}
+.cardind button.todo{background:var(--gold);color:var(--goldink);animation:sug 1s ease-in-out infinite}
+.cardind button.cur.todo{box-shadow:0 0 0 3px var(--paper)}
+.banner{background:var(--gold);color:var(--goldink);border-radius:12px;padding:12px 14px;line-height:1.35}
+.banner b{font-family:var(--slab);font-weight:400;font-size:24px;display:block}
+.playlayout.pre .ptop,.playlayout.pre .prizes{display:none}
+.playlayout:not(.pre) #cardBtns{display:none}
+#cardBtns button{padding:6px;font-size:15px;line-height:1.2}
+body.play #todo{font-size:15px;color:var(--ink);line-height:1.35}
+@media(orientation:portrait){
+ .playlayout{grid-template-columns:minmax(0,1fr);align-items:start}
+ .pleft{display:contents}
+ .pright{order:1}.pleft #todo,.pleft label,.pleft #pname,.pleft .row,.pleft .prizes{order:2}
+ .cn{aspect-ratio:1;font-size:clamp(14px,4vw,40px)}
+}
+
+/* sfida: una carta pescata dal mazzo */
+.ov{position:fixed;inset:0;background:#041a15d9;display:none;place-items:center;padding:16px;z-index:5;overflow:auto}
+.ov.open{display:grid}
+.box{background:var(--paper);color:var(--brown);border-radius:20px;padding:clamp(18px,3vw,36px);max-width:900px;width:100%;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 0 #cdb782,0 30px 60px #0008}
+.ov.open .box{animation:deal .35s cubic-bezier(.2,.9,.3,1)}
+#ov.still .box{animation:none}
+@keyframes deal{from{transform:translateY(40px) rotate(-3deg);opacity:0}}
+.box .small{color:var(--brownsoft);font-size:15px}
+.box button{background:var(--paper2);color:var(--brown)}
+.box button:hover{background:#e0cb9a}
+.box button.main{background:var(--red);color:#fff;font-size:18px;min-height:50px}
+.box button.main:hover{background:#de313d}
+.box input,.box select{background-color:#fff;border-color:#d8c290}
+.box .rank{text-align:left}.box .rank span{color:var(--brownsoft)}
+.dlg .box{max-width:460px}
+.chhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 18px;border-bottom:3px solid var(--red);padding-bottom:10px}
+.chhead b{font-family:var(--slab);font-weight:400;font-size:clamp(28px,4vw,52px);line-height:1;color:var(--red)}
+.chhead span{color:var(--brownsoft);font-size:clamp(15px,1.6vw,20px)}
+.who{font-size:clamp(17px,2.2vw,28px);line-height:1.2}
+.chq{font-weight:700;font-size:clamp(22px,3.3vw,42px);line-height:1.22;text-wrap:pretty}
+.ans{background:var(--deep);color:var(--ink);border-radius:12px;padding:12px 16px;font-size:clamp(18px,2vw,26px);font-weight:700}
+.timer{display:flex;align-items:center;gap:16px}
+.timer b{font-family:var(--slab);font-weight:400;font-size:clamp(30px,4vw,56px);line-height:1;min-width:1.5em;color:var(--brown)}
+.timer>i{flex:1;height:14px;border-radius:99px;background:var(--paper2);overflow:hidden}
+.timer>i>i{display:block;height:100%;border-radius:99px;background:var(--red);transition:width .25s linear}
+.lv{font-family:var(--slab);font-size:22px;color:var(--red)}
+
+@media(min-width:1600px){#ov .box{max-width:min(62vw,1500px)}.chq{font-size:min(3vw,66px)}}
+
+/* fine partita */
+#dEnd .box{max-width:620px;text-align:center;position:relative}
+#dEnd h2{font-size:clamp(34px,5vw,60px);color:var(--red);margin:0;line-height:1.05;overflow-wrap:anywhere}
+#dEnd ul{list-style:none;margin:0;padding:0;text-align:left}
+#dEnd li{display:flex;justify-content:space-between;gap:14px;padding:8px 2px;border-bottom:1px solid #dcc898;font-size:18px}
+#dEnd li span{color:var(--brownsoft);font-size:15px}
+.confetti{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.confetti i{position:absolute;top:-5vh;width:12px;height:18px;border-radius:2px;animation:fall 4s linear infinite}
+@keyframes fall{to{transform:translate(30px,112vh) rotate(720deg)}}
+
 .rot{position:fixed;inset:0;z-index:9;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
-.rot b{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:30px;line-height:1.1}
+.rot b{font-family:var(--slab);font-weight:400;font-size:30px;line-height:1.1}
 .rot svg{width:110px;height:110px;animation:turn 1.8s ease-in-out infinite}
 @keyframes turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media(orientation:portrait) and (max-width:760px) and (pointer:coarse){body.play .rot{display:flex}}
-@media(orientation:landscape) and (max-height:520px){
- body.play main{padding:8px 12px 24px}
- body.play .hd{margin-bottom:6px}body.play h1{font-size:22px}body.play h2{font-size:18px;margin-bottom:6px}
- body.play section{margin-top:12px}
- body.play .ptop{padding:8px}body.play .ball.sm{width:64px;height:64px}body.play .ball.sm .big{font-size:32px}
- body.play .cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:8px}
- body.play .banner{margin-top:8px;padding:10px 14px;font-size:15px}body.play .banner b{font-size:20px}
- .box{padding:14px;gap:8px}.chq{font-size:22px}.timer{font-size:30px}
+@media(orientation:landscape) and (max-height:560px){
+ body.play main{padding:8px 12px 12px;height:100dvh;max-width:none;display:flex;flex-direction:column}
+ body.play .hd{margin-bottom:6px;flex:none}body.play h1{font-size:20px}body.play .hd p{font-size:14px}
+ body.play .status{flex:none;margin-bottom:6px;padding:6px 10px;font-size:14px}
+ body.play #vPlay{flex:1;min-height:0}
+ body.play .playlayout{height:100%;grid-template-columns:minmax(140px,20vw) minmax(0,1fr);gap:10px}
+ body.play .pright{gap:6px}body.play .pright:not(.one){grid-template-columns:32px minmax(0,1fr) 32px}body.play .navbtn{font-size:26px;min-height:0}
+ body.play .card{padding:6px 7px 7px}body.play .card p{margin-bottom:4px}
+ body.play .pleft{overflow-y:auto;gap:8px;scrollbar-width:none}
+ body.play .ball.sm{width:84px;height:84px;margin-bottom:8px}body.play .ball.sm .big{font-size:40px}
+ body.play .smorfia{min-height:0}body.play .smorfia b{font-size:15px}body.play .smorfia span{font-size:13px}
+ body.play .phist i:nth-child(n+5){display:none}body.play .phist i{font-size:13px;min-width:28px;padding:2px 4px}
+ body.play .prizes .prize:not(.next){display:none}body.play .prize{min-height:0;padding:6px 10px}body.play .prize b{font-size:17px}body.play .prize small{font-size:13px}
+ body.play .banner{padding:8px 10px;font-size:14px}body.play .banner b{font-size:18px}
+ body.play .note{display:none}
+ .box{padding:14px 18px;gap:8px}.chq{font-size:21px}.hero{padding:14px 0}
 }
-.note{font-size:13px;color:var(--soft);margin-top:24px}
-@media(prefers-reduced-motion:reduce){.cn.sug,.cn.no{animation:none}.ball.pop{animation:none}.cell{transition:none}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="home">
 <main>
 <div class="hd">
   <h1>Tombola di Capodanno</h1>
@@ -138,15 +280,19 @@ section{margin-top:28px}
 
 <!-- Scelta -->
 <div id="vChoose">
+  <div class="hero">
+    <div class="tiles" role="img" aria-label="Tombola"><i>T</i><i>O</i><i>M</i><i>B</i><i>O</i><i>L</i><i>A</i></div>
+    <p>di Capodanno, dove ogni vincita è una sfida</p>
+  </div>
   <div class="pick">
     <div class="card2">
-      <b>Presentatore</b><span>Crei una partita con il suo codice ed estrai i numeri. Usa il computer collegato alla TV e tieni la pagina aperta: è lei che collega i telefoni.</span>
-      <button class="main" id="goHost">Crea una partita</button>
+      <b>Conduci tu</b><span>Apri il tabellone sul computer collegato alla TV ed estrai i numeri. Tieni la pagina aperta per tutta la serata: è lei che collega i telefoni.</span>
+      <button class="main push" id="goHost">Crea una partita</button>
       <button id="resume" hidden></button>
       <p class="err" id="hErr" role="alert" hidden></p>
     </div>
-    <div class="card2">
-      <b>Giocatore</b><span>Dal telefono in orizzontale, senza account: scrivi il tuo nome e il codice della partita.</span>
+    <div class="card2 join">
+      <b>Gioca</b><span>Dal telefono, senza account. Il codice è sulla TV.</span>
       <label for="jname" class="small">Il tuo nome</label>
       <input type="text" id="jname" placeholder="Come ti chiami?" maxlength="30" autocomplete="nickname">
       <label for="jcode" class="small">Codice della partita</label>
@@ -156,70 +302,79 @@ section{margin-top:28px}
     </div>
   </div>
   <div class="levels" id="levels"></div>
+  <p class="many">Indovinelli, quiz, calcoli, mimi, memoria e giochi di gruppo: più di centomila sfide diverse per ogni premio.</p>
 </div>
 
 <!-- Presentatore -->
 <div id="vHost" hidden>
   <div class="top">
     <div class="side">
-      <div class="hcode"><small>Codice della partita</small><b id="hCode"></b></div>
       <div class="ball" id="ball"><span class="big" id="big">–</span></div>
       <div class="smorfia" id="smorfia"></div>
       <button class="main" id="draw">Estrai</button>
-      <div class="row"><button id="undo">Annulla ultimo</button><button id="reset">Azzera numeri</button></div>
-      <div class="count"><span id="cnt"></span><span id="left"></span></div>
-      <div class="hist" id="hist"></div>
-      <label class="t"><input type="checkbox" id="voice" checked> Annuncia a voce</label>
-      <label class="t" for="pen">Penitenze</label>
-      <select id="pen"><option value="sorsi">Sorsi da bere</option><option value="pegni">Pegni, senza alcol</option><option value="no">Nessuna</option></select>
+      <div class="banner" id="hAtt" role="status" hidden></div>
+      <p class="wait">Quando ci siete tutti, si parte. Dal primo numero nessuno può più entrare o cambiare cartelle.</p>
+      <div class="hist draws" id="hist"></div>
+      <div class="count draws"><span id="cnt"></span><span id="left"></span></div>
+      <div class="row draws"><button id="undo">Annulla ultimo</button><button id="reset">Azzera numeri</button></div>
+      <div class="opts row"><button id="bSet">Impostazioni</button><button id="bFs">Schermo intero</button></div>
     </div>
-    <div>
+    <div class="stage">
+      <div class="invite">
+        <div id="qr" hidden></div>
+        <div>
+          <h2>Entrate in partita</h2>
+          <p>Inquadrate il QR con il telefono, oppure scrivete questo codice:</p>
+          <b id="hCode"></b>
+          <p class="link" id="jLink"></p>
+          <button id="copyLink">Copia il link</button>
+        </div>
+      </div>
       <div class="board" id="board"></div>
       <p class="hint">Tocca un numero per segnarlo o toglierlo a mano.</p>
     </div>
-  </div>
-  <section class="invite">
-    <div id="qr" hidden></div>
-    <div>
-      <h2>Fai entrare i giocatori</h2>
-      <p>Inquadrate il codice QR, oppure aprite questo link e scrivete il codice <b class="code" id="hCode2"></b>:</p>
-      <p class="link" id="jLink"></p>
-      <button id="copyLink">Copia il link</button>
-      <p class="small" id="hPlayers"></p>
+    <div class="side">
+      <h2>Premi</h2>
+      <div class="prizes" id="hPrizes"></div>
+      <h2 id="hCount"></h2>
+      <div class="who-in" id="hPlayers"></div>
+      <h2 id="hRankT" hidden>Classifica della serata</h2>
+      <ol class="rank" id="hRank"></ol>
     </div>
-  </section>
-  <section>
-    <h2>Premi e sfide</h2>
-    <div class="prizes" id="hPrizes"></div>
-    <ul class="log" id="hLog"></ul>
-  </section>
+  </div>
 </div>
 
 <!-- Giocatore -->
 <div id="vPlay" hidden>
-  <div class="ptop">
-    <div class="ball sm" id="pBall"><span class="big" id="pBig">–</span></div>
-    <div class="smorfia" id="pSmorfia"></div>
+  <div class="playlayout">
+    <div class="pleft">
+      <div class="ptop">
+        <div class="ball sm" id="pBall"><span class="big" id="pBig">–</span></div>
+        <div class="smorfia" id="pSmorfia"></div>
+        <div class="phist" id="pHist"></div>
+      </div>
+      <div id="pBanner"></div>
+      <div class="prizes" id="pPrizes"></div>
+      <p class="hint" id="todo"></p>
+      <label for="pname" class="small">Il tuo nome</label>
+      <input type="text" id="pname" placeholder="Il tuo nome" autocomplete="nickname" maxlength="30">
+      <div class="row" id="cardBtns">
+        <button id="add1">Aggiungi cartella</button>
+        <button id="del1">Togli l'ultima</button>
+      </div>
+    </div>
+    <div class="pright">
+      <button class="navbtn" id="cardPrev" aria-label="Cartella precedente">‹</button>
+      <div class="cardwrap">
+        <div class="cards" id="cards"></div>
+        <div class="cardind" id="cardInd"></div>
+      </div>
+      <button class="navbtn" id="cardNext" aria-label="Cartella successiva">›</button>
+    </div>
   </div>
-  <div id="pBanner"></div>
-  <section>
-    <h2>Le mie cartelle</h2>
-    <div class="row" style="max-width:560px">
-      <label for="pname" class="small" style="flex:none;align-self:center">Il tuo nome</label><input type="text" id="pname" placeholder="Il tuo nome" autocomplete="nickname" maxlength="30">
-    </div>
-    <div class="row" style="max-width:560px;margin-top:8px">
-      <button id="add1">Aggiungi una cartella</button>
-      <button id="del1">Togli l'ultima</button>
-    </div>
-    <p class="hint" id="todo"></p>
-    <div class="cards" id="cards"></div>
-  </section>
-  <section>
-    <h2>Premi</h2>
-    <div class="prizes" id="pPrizes"></div>
-  </section>
 </div>
 <p class="note" id="note"></p>
+<p class="note">Versione 18 dicembre (6) · spareggi, classifica e suoni</p>
 </main>
 
 <div class="rot" role="alert"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="30" y="10" width="40" height="80" rx="8" fill="none" stroke="#f5c13b" stroke-width="6"/><circle cx="50" cy="80" r="4" fill="#f5c13b"/></svg><b>Gira il telefono<br>in orizzontale</b><span>Le cartelle si giocano con il telefono di lato.</span></div>
@@ -231,11 +386,30 @@ section{margin-top:28px}
   <p class="lv" id="dWinT"></p>
   <label for="wname">Chi ha vinto?</label>
   <input type="text" id="wname" placeholder="Nome del vincitore" maxlength="30">
-  <div class="row"><button id="dWinNo">Annulla</button><button class="main" id="dWinOk" style="font-size:18px;min-height:44px">Lancia la sfida</button></div>
+  <div class="row"><button id="dWinNo">Annulla</button><button class="main" id="dWinOk">Lancia la sfida</button></div>
+</div></div>
+<div class="ov dlg" id="dEnd"><div class="confetti" aria-hidden="true" id="conf"></div><div class="box">
+  <h2 id="endT"></h2>
+  <ul id="endL"></ul>
+  <p class="lv" id="endRT" hidden>Classifica della serata</p>
+  <ol class="rank" id="endR" hidden></ol>
+  <button class="main" id="endNew">Nuova partita</button>
+  <button id="endNo">Guarda il tabellone</button>
+  <p class="small">Tutti restano collegati e ricevono cartelle nuove. Chi è arrivato tardi può entrare.</p>
+</div></div>
+<div class="ov dlg" id="dSet"><div class="box">
+  <p class="lv">Impostazioni</p>
+  <div class="row"><label class="t"><input type="checkbox" id="voice" checked> Annuncia a voce</label><label class="t"><input type="checkbox" id="snd" checked> Suoni</label></div>
+  <label for="pen">Penitenze</label>
+  <select id="pen"><option value="sorsi">Sorsi da bere</option><option value="pegni">Pegni, senza alcol</option><option value="no">Nessuna</option></select>
+  <p>Tipi di sfida</p>
+  <div class="types" id="types"></div>
+  <p class="err" id="typesErr" role="alert" hidden>Lascia acceso almeno un tipo di sfida.</p>
+  <button class="main" id="setOk">Fatto</button>
 </div></div>
 <div class="ov dlg" id="dNew"><div class="box">
-  <p>Azzerare i numeri? Tabellone, premi e sfide ripartono da capo. I giocatori restano collegati e tengono le loro cartelle, ma con i numeri scoperti.</p>
-  <div class="row"><button id="dNewNo">Annulla</button><button class="main" id="dNewOk" style="font-size:18px;min-height:44px">Azzera numeri</button></div>
+  <p>Azzerare i numeri? Tabellone, premi e sfide ripartono da capo. I giocatori restano collegati e ricevono cartelle nuove.</p>
+  <div class="row"><button id="dNewNo">Annulla</button><button class="main" id="dNewOk">Azzera numeri</button></div>
 </div></div>
 
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
@@ -270,9 +444,9 @@ const SB=[
 ["Quiz","Quanti minuti ci sono in un'ora e mezza?","90"],
 ["Prova","Fai un brindisi in rima per tutto il tavolo."],
 ["Prova","Fai il conto alla rovescia da 10 come un telecronista al gol decisivo."],
-["Prova","Imita la risata di qualcuno del tavolo: gli altri indovinano chi."],
+["Prova","Imita la risata di qualcuno del tavolo: gli altri indovinano chi.","",3],
 ["Prova","Fai gli auguri di buon anno con la voce di un cartone animato."],
-["Prova","Inventa un soprannome per ognuno dei tuoi due vicini di posto."]
+["Prova","Inventa un soprannome per ognuno dei tuoi due vicini di posto.","",3]
 ],
 // 1 Terno · media
 [
@@ -294,10 +468,10 @@ const SB=[
 ["Quiz","Quanti anni dura il mandato del Presidente della Repubblica?","7"],
 ["Quiz","Quanti giocatori ha in campo una squadra di calcio?","11"],
 ["Quiz","Quale gas respiriamo per vivere?","L'ossigeno"],
-["Prova","Racconta l'anno appena passato in 3 parole: il tavolo vota se valgono."],
-["Prova","Imita un altro giocatore: il tavolo deve indovinare chi è entro 30 secondi."],
+["Prova","Racconta {passato} in 3 parole: il tavolo vota se valgono."],
+["Prova","Imita un altro giocatore: il tavolo deve indovinare chi è entro 30 secondi.","",3],
 ["Prova","Canta un ritornello famoso sostituendo ogni parola con «tombola»: il tavolo indovina la canzone."],
-["Prova","Fai la previsione del tempo per il nuovo anno, come al telegiornale."]
+["Prova","Fai le previsioni del tempo per {nuovo}, come al telegiornale."]
 ],
 // 2 Quaterna · impegnativa
 [
@@ -343,7 +517,7 @@ const SB=[
 ["Quiz","Qual è la capitale della Nuova Zelanda?","Wellington"],
 ["Quiz","Quanti lati ha un dodecagono?","12"],
 ["Prova","Racconta una storia di un minuto che usi 5 parole scelte dal tavolo."],
-["Prova","Indovina il segno zodiacale di 3 persone del tavolo: almeno 2 giusti."],
+["Prova","Indovina il segno zodiacale di 3 persone del tavolo: almeno 2 giusti.","",4],
 ["Prova","Elenca 10 capitali europee in 20 secondi."]
 ],
 // 4 Tombola · estrema
@@ -351,18 +525,22 @@ const SB=[
 ["Prova","Discorso di fine anno da Capo dello Stato: un minuto, serissimo, senza ridere."],
 ["Prova","Balla 30 secondi su una canzone scelta dal tavolo: alla fine tutti devono unirsi a te."],
 ["Prova","Fai indovinare 5 parole al tavolo in 60 secondi senza mai pronunciarle."],
-["Prova","Brindisi finale: una cosa bella dell'anno per ogni persona al tavolo."],
+["Prova","Brindisi finale: di' una cosa bella successa negli ultimi dodici mesi per ogni persona al tavolo."],
 ["Prova","Canta l'inizio di una canzone scelta dal tavolo senza sbagliare le parole."],
-["Prova","Racconta l'anno di un'altra persona del tavolo come se fosse un film d'azione."],
+["Prova","Racconta gli ultimi dodici mesi di un'altra persona del tavolo come se fosse un film d'azione."],
 ["Indovinello","Si può mantenere solo dopo averla data.","La parola (una promessa)"],
 ["Quiz","In che anno è iniziata la Rivoluzione francese?","1789"],
 ["Quiz","Quante sinfonie ha composto Beethoven?","9"],
-["Quiz","Qual è la capitale del Kazakistan?","Astana"],
-["Quiz","Quanti elementi ha la tavola periodica?","118"],
+["Quiz","Qual è la capitale del Liechtenstein?","Vaduz"],
+["Quiz","Qual è il numero atomico dell'oro?","79"],
 ["Quiz","Qual è il punto più profondo degli oceani?","La Fossa delle Marianne"],
 ["Quiz","Quante sono le cantiche della Divina Commedia e come si chiamano?","3: Inferno, Purgatorio, Paradiso"],
 ["Quiz","Chi ha scolpito il David conservato a Firenze?","Michelangelo"]
 ]];
+
+// Periodo dell'anno: a dicembre l'anno vecchio non è ancora finito, a gennaio quello nuovo è già iniziato
+const PERIODO=()=>{const m=new Date().getMonth();return m===11?{passato:"l'anno che sta finendo",nuovo:"l'anno nuovo"}:m===0?{passato:"l'anno appena finito",nuovo:"il nuovo anno"}:{passato:"gli ultimi dodici mesi",nuovo:"i prossimi dodici mesi"}};
+const risolvi=q=>q.replace(/\{(passato|nuovo)\}/g,(_,k)=>PERIODO()[k]);
 
 const LET="ABCDEFGILMNOPRST";
 const CAT=[["animali","cibi","colori","nomi di persona","cose che trovi in cucina"],
@@ -378,9 +556,11 @@ const MIMO=[["un gatto","un pinguino","un cameriere","uno che stappa lo spumante
 const MIMOT=["un animale o un personaggio","un mestiere","il titolo di un film","un proverbio","il titolo di una canzone"];
 const REV=[["ANNO","FESTA","LUNA","VINO","NEVE"],["BRINDISI","REGALO","CENONE","PRANZO","ZAMPONE"],["MEZZANOTTE","PANETTONE","LENTICCHIE"],["CAPODANNO","SPUMANTE","FUOCHI D'ARTIFICIO"],["PRECIPITEVOLISSIMEVOLMENTE","TOMBOLA DI CAPODANNO"]];
 const RIME=["anno","festa","notte","vino","cuore","mare","sole","neve","luna","amore"];
-const TEMI=["il tuo piatto preferito","l'anno appena finito","i tuoi buoni propositi","il tuo viaggio dei sogni","il cenone di stasera","la persona alla tua destra","il tuo primo ricordo","perché i calzini spariscono"];
+const TEMI=["il tuo piatto preferito","{passato}","i tuoi buoni propositi","il tuo viaggio dei sogni","il cenone di Capodanno","la persona alla tua destra","il tuo primo ricordo","perché i calzini spariscono"];
 const SCIO=["Trentatré trentini entrarono a Trento tutti e trentatré trotterellando","Sopra la panca la capra campa, sotto la panca la capra crepa","Apelle figlio di Apollo fece una palla di pelle di pollo","Tigre contro tigre","Il papà di Pippo pippa la pipa"];
 
+function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+const diArt=x=>{const m=/^(il|lo|la|i|gli|le) |^l'/.exec(x);return m?({il:'del ',lo:'dello ',la:'della ',i:'dei ',gli:'degli ',le:'delle '}[m[1]]||"dell'")+x.slice(m[0].length):'di '+x};
 const TPL=[
 lv=>{const n=[3,5,6,8,10][lv],l=R(LET);return["Gioco lampo",`Di' ${n} parole che iniziano con la ${l} in 20 secondi.`]},
 lv=>{const n=[3,4,5,6,8][lv],c=R(CAT[lv]),s=[15,15,20,20,25][lv];return["Gioco lampo",`Elenca ${n} ${c} in ${s} secondi.`]},
@@ -393,9 +573,9 @@ lv=>{let q,a;
   return["Calcolo",`Calcola a mente in 10 secondi: ${q}`,String(a)]},
 lv=>{const w=R(REV[lv]);return["Gioco lampo",`Di' «${w}» al contrario, lettera per lettera, senza scriverla.`,[...w].reverse().join('')]},
 lv=>{const w=R(RIME),n=[2,3,4,5,6][lv];return["Gioco lampo",`Trova ${n} parole che fanno rima con «${w}» in 20 secondi.`]},
-lv=>{const s=[15,20,30,45,60][lv];return["Prova",`Parla per ${s} secondi di ${R(TEMI)} senza fermarti e senza dire «ehm».`]},
+lv=>{const s=[15,20,30,45,60][lv];return["Prova",`Parla per ${s} secondi ${diArt(risolvi(R(TEMI)))} senza fermarti e senza dire «ehm».`]},
 lv=>{const k=[1,2,3,3,5][lv];return["Scioglilingua",`Ripeti ${k===1?'una volta':k+' volte di fila'}, veloce e senza sbagliare: «${R(SCIO)}».`]},
-lv=>{const s=[30,30,45,60,60][lv],o=MIMO[lv].slice().sort(()=>Math.random()-.5);return["Mimo",`Mima ${MIMOT[lv]} che il presentatore ti dice all'orecchio. Il tavolo ha ${s} secondi per indovinare, e tu non parli.`,`Da sussurrare: ${o[0]} (oppure ${o[1]})`]},
+lv=>{const s=[30,30,45,60,60][lv],o=shuffle(MIMO[lv]);return["Mimo",`Mima ${MIMOT[lv]} che leggi solo tu sul tuo telefono. Il tavolo ha ${s} secondi per indovinare, e tu non parli.`,`Da mimare: ${o[0]} (oppure ${o[1]})`]},
 lv=>{const s=[15,20,30,45,60][lv];return["Prova",`Resta serio per ${s} secondi mentre il tavolo prova a farti ridere.`]},
 lv=>{const s=[20,30,40,50,60][lv];return["Gioco di gruppo",`Per ${s} secondi il tavolo ti fa domande: non puoi rispondere né «sì» né «no».`]},
 lv=>{const m=[20,40,60,90,90][lv],t=[5,6,6,7,6][lv];return["Gioco di gruppo",`Il presentatore pensa un numero da 1 a ${m}. Hai ${t} tentativi: ti dirà solo «più alto» o «più basso».`]},
@@ -407,45 +587,685 @@ lv=>{if(lv===0){const n=RI(1,90);return["Smorfia",`Indovina: che cosa vuol dire 
   const ns=[RI(1,30),RI(31,60),RI(61,90)];return["Smorfia",`Di' il significato nella smorfia di ${ns.join(', ')}. Tutti e tre giusti.`,ns.map(n=>`${n}: ${S[n][1]}`).join(' · ')]}
 ];
 
+/* ===== Sfide procedurali aggiuntive (prefisso X_) =====
+   Usa solo R, RI, S, CAT e JS standard. Ogni generatore: lv=>[tipo, testo, risposta?].
+   Le informazioni "segrete" (parole da ricordare, mimi, gesti) stanno nella risposta,
+   che il presentatore vede con "Sbircia" (i mimi arrivano solo al telefono di chi gioca). */
+const X_shuf=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=b[i];b[i]=b[j];b[j]=t}return b};
+const X_pick=(a,n)=>X_shuf(a).slice(0,n);
+const X_pl=(n,s,p)=>`${n} ${n===1?s:p}`;
+const X_isP=n=>{if(n<2)return false;for(let d=2;d*d<=n;d++)if(n%d===0)return false;return true};
+const X_gcd=(a,b)=>b?X_gcd(b,a%b):a;
+const X_p2=n=>String(n).padStart(2,'0');
+const X_list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
+const X_sum=a=>a.reduce((s,x)=>s+x,0);
+const X_ALF="ABCDEFGHILMNOPQRSTUVZ";
+const X_ALF2="ABCDEFGILMNOPRSTUV";
+const X_VOC="aeiouàèéìòù";
+const X_GIORNI=["lunedì","martedì","mercoledì","giovedì","venerdì","sabato","domenica"];
+const X_MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+// La data si legge dall'orologio del presentatore quando parte la sfida, mai scritta a mano
+const X_anno=()=>{const d=new Date();return d.getFullYear()+(d.getMonth()===11?1:0)}; // a dicembre si parla già dell'anno che arriva
+const X_ggm=y=>[31,(y%4===0&&y%100!==0)||y%400===0?29:28,31,30,31,30,31,31,30,31,30,31];
+const X_gset=(y,m,d)=>X_GIORNI[(new Date(Date.UTC(y,m,d)).getUTCDay()+6)%7];
+const X_dd=d=>d===1?'1°':String(d);
+const X_il=d=>d===8||d===11?`l'${d}`:`il ${X_dd(d)}`;
+const X_dal=d=>d===8||d===11?`dall'${d}`:`dal ${X_dd(d)}`;
+const X_al=d=>d===8||d===11?`all'${d}`:`al ${X_dd(d)}`;
+const X_del=n=>n===8||n===11?`dell'${n}`:`del ${n}`;
+const X_doy=(y,m,d)=>X_sum(X_ggm(y).slice(0,m))+d;
+
+// Parole comuni, solo lettere dell'alfabeto italiano (niente accenti, J, K, W, X, Y), raggruppate per iniziale
+const X_ABC={
+C:["CANE","CASA","CARTA","CAVALLO","CIELO","CUORE","CANDELA","COLLA","CORDA","CAMINO"],
+P:["PANE","PALLA","PORTA","PIEDE","PONTE","PENNA","PIZZA","PASTA","PRATO","PERA"],
+M:["MARE","MELA","MONTE","MANO","MATITA","MUSICA","MURO","MOTO","MAGO","MASCHERA"],
+S:["SOLE","SEDIA","SCARPA","STELLA","SALE","SASSO","SPECCHIO","SUONO","SCALA","SERA"],
+T:["TRENO","TAVOLO","TORTA","TETTO","TIGRE","TAZZA","TERRA","TELEFONO","TAPPO","TORRE"],
+B:["BARCA","BORSA","BOSCO","BUCO","BAMBOLA","BOTTONE","BRACCIO","BURRO","BANCO","BANDIERA"],
+L:["LUNA","LIBRO","LATTE","LETTO","LAGO","LAMPADA","LEONE","LIMONE","LUCE","LANA"],
+F:["FIORE","FUOCO","FESTA","FIUME","FOGLIA","FORNO","FARFALLA","FINESTRA","FARO","FUNGO"],
+G:["GATTO","GIOCO","GELATO","GIRAFFA","GUANTO","GALLO","GONNA","GRANO","GOMMA","GIACCA"],
+R:["ROSA","RUOTA","RADIO","RAGNO","REGALO","RICCIO","RANA","REMO","RETE","RIVA"]};
+const X_MEMW=Object.values(X_ABC).flat().map(w=>w.toLowerCase());
+const X_SHORT=Object.values(X_ABC).flat().filter(w=>w.length<=5);
+
+const X_ANA=[
+[["GATTO","animale domestico"],["FESTA","si fa a Capodanno"],["SEDIA","ci si siede sopra"],["LIBRO","si legge"],["ZAINO","si porta a scuola"],["FIUME","acqua che scorre"],["TIGRE","felino a strisce"],["VENTO","soffia"],["CUORE","batte nel petto"],["MONDO","il nostro pianeta"],["FUOCO","brucia"],["PIEDE","parte del corpo"],["GUSTO","uno dei cinque sensi"],["CARTA","ci si scrive sopra"],["PIZZA","piatto napoletano"],["BORSA","accessorio"],["CALDO","il contrario di freddo"],["LUNGO","il contrario di corto"]],
+[["SCARPA","si mette al piede"],["NUVOLA","porta la pioggia"],["REGALO","si scarta"],["STELLA","brilla di notte"],["TAVOLO","mobile con quattro gambe"],["MATITA","serve per disegnare"],["SCUOLA","ci vanno gli studenti"],["ESTATE","stagione calda"],["CHIAVE","apre la porta"],["PIATTO","si mette in tavola"],["GELATO","dolce freddo"],["ANELLO","si porta al dito"],["CAMINO","ci si accende il fuoco"],["CORONA","la porta il re"],["FOGLIA","cade in autunno"],["LAVORO","si fa per guadagnare"],["CALCIO","sport con il pallone"],["TROMBA","strumento a fiato"]],
+[["CANDELA","si accende sulla torta"],["ARANCIA","agrume"],["CAVALLO","animale che galoppa"],["BOTTONE","entra nell'asola"],["INVERNO","stagione fredda"],["PALLONE","si calcia"],["GIRAFFA","animale dal collo lungo"],["LAMPADA","fa luce"],["FRAGOLA","frutto rosso"],["ZAMPONE","piatto tipico di Capodanno"],["SORRISO","si fa quando si è felici"],["POLLICE","dito della mano"],["PIGIAMA","si indossa per dormire"],["CORNICE","contiene un quadro"],["AUGURIO","si fa a mezzanotte"],["CAMPANA","suona in chiesa"],["VALIGIA","si porta in viaggio"],["PRESEPE","si fa a Natale"]],
+[["BRINDISI","si fa a mezzanotte"],["FINESTRA","si apre per cambiare aria"],["ORECCHIO","serve per sentire"],["SPECCHIO","riflette la tua immagine"],["CASTELLO","ci vivevano re e regine"],["CAPPELLO","si mette in testa"],["ZUCCHERO","rende dolce"],["TELEFONO","squilla"],["FARFALLA","insetto colorato"],["OROLOGIO","segna l'ora"],["PANETTONE","dolce di Natale"],["CAPODANNO","il primo giorno dell'anno"],["SPUMANTE","si stappa a mezzanotte"],["MONTAGNA","si scala"],["OMBRELLO","si apre quando piove"],["TARTARUGA","animale con il guscio"],["CARTELLA","si usa per giocare a tombola"],["TABELLONE","ha tutti i numeri da 1 a 90"],["QUATERNA","quattro numeri sulla stessa riga"],["CINQUINA","cinque numeri sulla stessa riga"],["TOMBOLATA","gioco delle feste"]],
+[["CALENDARIO","segna i giorni"],["COCCODRILLO","rettile con la bocca enorme"],["MEZZANOTTE","quando inizia l'anno"],["LENTICCHIE","portano fortuna a Capodanno"],["CORIANDOLI","si lanciano a Carnevale"],["BICICLETTA","ha due ruote e i pedali"],["CIOCCOLATO","dolce marrone"],["PATTINAGGIO","sport sul ghiaccio"],["ARCOBALENO","appare dopo la pioggia"],["ELICOTTERO","vola con le pale"],["FRIGORIFERO","tiene in fresco"],["TERMOMETRO","misura la febbre"],["PIPISTRELLO","mammifero che vola"],["PALLACANESTRO","sport di squadra"],["MARGHERITA","fiore o pizza"],["AUTOSTRADA","ha i caselli"],["SALVADANAIO","ci metti le monete"],["SCHIACCIANOCI","rompe i gusci"]]];
+
+// Eventi storici con anno certo (negativo = a.C.)
+const X_STO=[["l'arrivo di Colombo in America",1492],["il primo uomo sulla Luna",1969],["la nascita del Regno d'Italia",1861],["la fine della Seconda guerra mondiale",1945],["l'inizio della Prima guerra mondiale",1914],["la presa della Bastiglia",1789],["la Dichiarazione d'indipendenza americana",1776],["il referendum tra monarchia e repubblica",1946],["l'arrivo dell'euro in contanti",2002],["la breccia di Porta Pia",1870],["la spedizione dei Mille",1860],["Carlo Magno incoronato imperatore",800],["la caduta dell'Impero romano d'Occidente",476],["l'assassinio di Giulio Cesare",-44],["l'Italia campione del mondo in Spagna",1982],["l'Italia campione del mondo in Germania",2006],["il naufragio del Titanic",1912],["il primo volo dei fratelli Wright",1903],["l'inizio della Seconda guerra mondiale",1939],["la Costituzione italiana in vigore",1948],["le 95 tesi di Lutero",1517],["Gagarin primo uomo nello spazio",1961],["la morte di Dante",1321],["la nascita di Leonardo da Vinci",1452],["l'attentato dell'11 settembre alle Torri Gemelle",2001],["le prime Olimpiadi moderne ad Atene",1896],["le Olimpiadi estive di Roma",1960],["le Olimpiadi invernali di Torino",2006],["il crollo di Wall Street del giovedì nero",1929],["la battaglia di Waterloo",1815],["l'eruzione del Vesuvio che seppellì Pompei",79],["la Rivoluzione d'ottobre in Russia",1917],["la caduta di Costantinopoli",1453],["la riunificazione tedesca",1990],["il disastro di Chernobyl",1986],["il lancio dello Sputnik 1",1957],["la caduta del muro di Berlino",1989],["la fondazione leggendaria di Roma",-753],["l'inizio delle trasmissioni televisive regolari della RAI",1954],["il primo Festival di Sanremo",1951],["la scoperta della tomba di Tutankhamon",1922],["la marcia su Roma",1922],["l'armistizio dell'8 settembre",1943],["la nascita di Mozart",1756],["Mandela eletto presidente del Sudafrica",1994],["la fine dell'Unione Sovietica",1991],["il referendum sulla Brexit",2016],["i Trattati di Roma",1957],["la scoperta della penicillina",1928],["la morte di Napoleone",1821],["la nascita di Giuseppe Verdi",1813],["la pace di Westfalia",1648],["la scoperta di Plutone",1930],["il primo Mondiale di calcio, in Uruguay",1930],["la presentazione del primo iPhone",2007],["la fondazione di Google",1998],["l'elezione di papa Francesco",2013]];
+const X_yr=y=>y<0?`${-y} a.C.`:y<1000?`${y} d.C.`:String(y);
+
+// Paese -> capitale (solo capitali uniche e stabili)
+const X_CAP=[
+[["Francia","Parigi"],["Spagna","Madrid"],["Germania","Berlino"],["Regno Unito","Londra"],["Portogallo","Lisbona"],["Grecia","Atene"],["Austria","Vienna"],["Russia","Mosca"],["Giappone","Tokyo"],["Irlanda","Dublino"],["Belgio","Bruxelles"],["Stati Uniti","Washington"],["Cina","Pechino"],["Argentina","Buenos Aires"]],
+[["Norvegia","Oslo"],["Svezia","Stoccolma"],["Danimarca","Copenaghen"],["Finlandia","Helsinki"],["Polonia","Varsavia"],["Ungheria","Budapest"],["Repubblica Ceca","Praga"],["Turchia","Ankara"],["Messico","Città del Messico"],["Canada","Ottawa"],["Croazia","Zagabria"],["Romania","Bucarest"],["Brasile","Brasilia"],["India","Nuova Delhi"],["Corea del Sud","Seul"]],
+[["Bulgaria","Sofia"],["Serbia","Belgrado"],["Slovacchia","Bratislava"],["Slovenia","Lubiana"],["Islanda","Reykjavík"],["Marocco","Rabat"],["Perù","Lima"],["Cile","Santiago del Cile"],["Colombia","Bogotá"],["Kenya","Nairobi"],["Thailandia","Bangkok"],["Albania","Tirana"],["Cuba","L'Avana"],["Malta","La Valletta"],["Tunisia","Tunisi"],["Algeria","Algeri"],["Venezuela","Caracas"]],
+[["Nuova Zelanda","Wellington"],["Vietnam","Hanoi"],["Filippine","Manila"],["Pakistan","Islamabad"],["Etiopia","Addis Abeba"],["Nigeria","Abuja"],["Uruguay","Montevideo"],["Paraguay","Asunción"],["Ecuador","Quito"],["Lituania","Vilnius"],["Lettonia","Riga"],["Estonia","Tallinn"],["Bosnia ed Erzegovina","Sarajevo"],["Macedonia del Nord","Skopje"],["Montenegro","Podgorica"],["Cipro","Nicosia"],["Arabia Saudita","Riad"],["Giordania","Amman"],["Libano","Beirut"],["Siria","Damasco"],["Iraq","Baghdad"],["Libia","Tripoli"]],
+[["Mongolia","Ulan Bator"],["Azerbaigian","Baku"],["Georgia","Tbilisi"],["Armenia","Erevan"],["Bielorussia","Minsk"],["Moldavia","Chișinău"],["Nepal","Kathmandu"],["Bhutan","Thimphu"],["Laos","Vientiane"],["Cambogia","Phnom Penh"],["Madagascar","Antananarivo"],["Ghana","Accra"],["Senegal","Dakar"],["Mali","Bamako"],["Niger","Niamey"],["Burkina Faso","Ouagadougou"],["Ruanda","Kigali"],["Uganda","Kampala"],["Zambia","Lusaka"],["Zimbabwe","Harare"],["Mozambico","Maputo"],["Angola","Luanda"],["Namibia","Windhoek"],["Botswana","Gaborone"],["Honduras","Tegucigalpa"],["Nicaragua","Managua"],["Costa Rica","San José"],["Giamaica","Kingston"],["Uzbekistan","Tashkent"],["Qatar","Doha"],["Oman","Mascate"],["Afghanistan","Kabul"]]];
+
+// Gruppi per "trova l'intruso": nello stesso livello i gruppi sono disgiunti
+const X_INT=[
+[["frutti",["mela","pera","banana","arancia","ciliegia","fragola","ananas","pesca","albicocca","mandarino"]],["mezzi di trasporto",["auto","treno","bicicletta","aereo","nave","autobus","moto","tram","elicottero","traghetto"]],["strumenti musicali",["chitarra","pianoforte","violino","tromba","flauto","arpa","sassofono","tamburo","fisarmonica","clarinetto"]],["capi di abbigliamento",["maglione","pantaloni","camicia","gonna","cappotto","giacca","sciarpa","calzini","cravatta","felpa"]],["mobili",["tavolo","sedia","armadio","letto","divano","poltrona","comodino","scrivania","cassettiera","credenza"]]],
+[["mammiferi",["cane","gatto","cavallo","mucca","leone","elefante","coniglio","orso","lupo","giraffa"]],["uccelli",["aquila","passero","gabbiano","pappagallo","gufo","cigno","piccione","merlo","falco","rondine"]],["insetti",["ape","formica","farfalla","zanzara","mosca","coccinella","grillo","cavalletta","vespa","libellula"]],["colori",["rosso","blu","verde","giallo","marrone","grigio","nero","bianco","azzurro","arancione"]],["mesi",["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"]],["giorni della settimana",["lunedì","martedì","mercoledì","giovedì","venerdì","sabato","domenica"]]],
+[["fiumi italiani",["Po","Tevere","Adige","Arno","Piave","Ticino","Brenta","Volturno","Isonzo","Tanaro"]],["laghi italiani",["Garda","Maggiore","Como","Trasimeno","Bolsena","Iseo","Orta","Bracciano","Varese","Vico"]],["regioni italiane",["Toscana","Umbria","Lazio","Puglia","Calabria","Liguria","Marche","Molise","Veneto","Abruzzo"]],["pittori italiani",["Giotto","Caravaggio","Raffaello","Botticelli","Tiziano","Modigliani","Canaletto","Masaccio","Mantegna","Tintoretto"]],["compositori italiani",["Verdi","Puccini","Rossini","Vivaldi","Donizetti","Monteverdi","Mascagni","Leoncavallo","Pergolesi","Boccherini"]]],
+[["mammiferi",["delfino","balena","pipistrello","foca","lontra","orca","tricheco","canguro","ornitorinco","ippopotamo"]],["uccelli",["pinguino","struzzo","emù","gallina","pavone","fenicottero","colibrì","tacchino","gufo","cigno"]],["rettili",["coccodrillo","tartaruga","iguana","camaleonte","vipera","geco","cobra","varano","lucertola","alligatore"]],["anfibi",["rana","rospo","salamandra","tritone","raganella","axolotl","proteo"]],["pesci",["squalo","cavalluccio marino","tonno","pesce spada","murena","anguilla","salmone","orata","sardina","trota"]]],
+[["gas nobili",["elio","neon","argon","kripton","xeno","radon"]],["metalli",["ferro","rame","zinco","oro","argento","piombo","stagno","nichel","alluminio","titanio"]],["pianeti",["Venere","Terra","Marte","Giove","Saturno","Urano","Nettuno"]],["satelliti naturali",["Luna","Titano","Europa","Io","Ganimede","Callisto","Fobos","Deimos","Tritone"]],["scrittori russi",["Tolstoj","Dostoevskij","Čechov","Puškin","Gogol'","Turgenev"]],["compositori tedeschi",["Bach","Beethoven","Brahms","Wagner","Schumann","Mendelssohn"]]]];
+
+const X_PROP=["rosse","rotonde","che volano","che si trovano in bagno","che fanno rumore","più grandi di un'automobile","più piccole di una moneta","di legno","che si accendono","con le ruote","che pungono","che si trovano al mare","gialle","di vetro","che si trovano in un ufficio","che si possono piegare","che hanno i tasti","che si trovano in un ospedale","che si mettono in valigia","morbide","che si usano quando piove","che hanno una coda","a righe","che si vedono al circo","che si trovano in montagna","fredde","che rimbalzano","che si vedono in cielo","di metallo","che hanno le corde","che si trovano in giardino","verdi","che si aprono e si chiudono","che hanno un motore","bianche","che si regalano a Natale"];
+
+const X_TABU=[["del mare",["acqua","spiaggia","sabbia","onde","sole","estate"]],["della neve",["bianca","freddo","inverno","sci","fiocchi","montagna"]],["del calcio",["pallone","gol","squadra","campo","partita","arbitro"]],["della scuola",["classe","professore","compiti","banco","studiare","voto"]],["del cinema",["film","attore","schermo","biglietto","popcorn","sala"]],["di Capodanno",["anno","mezzanotte","fuochi","festa","auguri","dicembre"]],["di Natale",["albero","regali","Babbo","dicembre","presepe","neve"]],["del telefono",["chiamare","schermo","messaggio","numero","app","batteria"]],["della cucina",["pentola","fornello","cuocere","piatto","ricetta","forno"]],["dell'estate",["caldo","sole","vacanze","mare","luglio","agosto"]],["del cane",["abbaiare","zampe","coda","cuccia","padrone","osso"]],["del gatto",["miao","baffi","coda","topo","fusa","zampe"]],["dell'aereo",["volare","cielo","pilota","ali","aeroporto","viaggio"]],["della musica",["canzone","cantare","note","ascoltare","strumento","radio"]],["del treno",["binario","stazione","biglietto","vagone","ritardo","viaggio"]],["della pizza",["forno","mozzarella","Napoli","pomodoro","impasto","margherita"]],["del compleanno",["torta","candeline","regalo","auguri","festa","anni"]],["del matrimonio",["sposa","sposo","anello","chiesa","abito","invitati"]],["dell'ospedale",["medico","malato","infermiere","letto","cura","dottore"]],["della montagna",["neve","vetta","alta","sci","salire","sentiero"]],["della notte",["buio","luna","stelle","dormire","sera","sonno"]],["del supermercato",["spesa","carrello","cassa","comprare","scaffale","prodotti"]],["della palestra",["allenamento","pesi","muscoli","sudare","esercizi","corsa"]],["delle vacanze",["viaggio","valigia","estate","partire","albergo","riposo"]],["della televisione",["schermo","canale","programma","telecomando","guardare","film"]],["della bicicletta",["pedalare","ruote","catena","sella","manubrio","casco"]],["della pioggia",["acqua","ombrello","nuvole","bagnato","temporale","gocce"]],["del fuoco",["caldo","fiamma","bruciare","legna","camino","accendere"]],["della luna",["notte","cielo","piena","stelle","astronauta","satellite"]],["della tombola",["numeri","cartella","estrarre","ambo","cinquina","premio"]],["del sole",["caldo","luce","estate","cielo","giallo","stella"]]];
+
+const X_GEST=["batti le mani","tocca il naso","schiocca le dita","alza il braccio destro","alza il braccio sinistro","tocca la testa","fai l'occhiolino","batti un piede","incrocia le braccia","mani sui fianchi","pollice in su","alza le spalle","tocca un ginocchio","saluta con la mano","tocca l'orecchio destro","gira su te stesso","fai il saluto militare","mani sulle guance","indica il soffitto","fai la linguaccia"];
+const X_MSOG=["un pinguino","una nonna","un pirata","un mago","un supereroe","un robot","un vigile","un ballerino","un sub","un cowboy","un dinosauro","un fantasma","un astronauta","un cavaliere","un neonato","un gorilla","un poliziotto","un re","un pagliaccio","un ninja"];
+const X_MAZI=["si allaccia le scarpe","cerca le chiavi","balla il tango","scia","pesca un pesce enorme","guida un camion","si fa un selfie","stira una camicia","gioca a tennis","dipinge un quadro","porta a spasso il cane","monta un mobile","scala una montagna","fa la valigia","cambia una lampadina","apre un regalo","gonfia un palloncino","accende i fuochi d'artificio","suona la batteria","fa surf","si trucca allo specchio","lava i piatti","rincorre un autobus","prende il sole","annaffia le piante"];
+const X_MLUO=["sotto la pioggia","al buio","su una nave in tempesta","in ascensore","sul ghiaccio","sulla Luna","in un museo silenzioso","in mezzo alla neve","nel deserto","in un treno affollato","sott'acqua","su un tetto","in una giungla","al circo","in biblioteca"];
+const X_MSTI=["al rallentatore","a tutta velocità","come un robot","in punta di piedi","a occhi chiusi","come in un film muto","come un ballerino classico","tremando dal freddo"];
+const X_SYL=["CA","CO","MA","PA","PE","RO","TA","TO","LI","SA","FI","BA","MO","NO","PO","VE","GA","DO","LA","RE","SE","TE","MI","BI","FO"];
+const X_SYLF=["NE","TO","RE","LA","NA","CO","TA","LE","RO","IO","NO","MA","SA","LO","DA"];
+const X_DOP=["LL","TT","RR","SS","PP","NN","MM","CC","GG","ZZ","FF","BB"];
+const X_TEMA=[["parole","nomi di persona"],["animali","cose che si trovano in casa"],["città","cibi"],["mestieri","verbi"],["paesi o città del mondo","oggetti"]];
+const X_ZAMPE=[["gallina","galline",2],["anatra","anatre",2],["oca","oche",2],["tacchino","tacchini",2],["gatto","gatti",4],["cane","cani",4],["cavallo","cavalli",4],["mucca","mucche",4],["coniglio","conigli",4],["ape","api",6],["formica","formiche",6],["coccinella","coccinelle",6],["ragno","ragni",8]];
+const X_SMOK=Array.from({length:90},(_,i)=>i+1).filter(n=>![14,16,17,18,21,28,30,39,47,48,58,63,71].includes(n)); // smorfia senza voci volgari, offensive o tristi
+
+TPL.push(
+// X1 Sequenza numerica da completare
+lv=>{const k=Math.random()<.5,t=[];let L=4,n=1;
+  const ar=(s,d)=>{for(let i=0;i<5;i++)t.push(s+i*d)};
+  if(lv===0)ar(RI(1,30),RI(2,9));
+  else if(lv===1){if(k)ar(RI(60,99),-RI(3,9));else{const s=RI(1,9);for(let i=0;i<5;i++)t.push(s*2**i)}}
+  else if(lv===2){if(k){const s=RI(1,5);for(let i=0;i<5;i++)t.push(s*3**i)}else{L=5;const p=RI(2,9),q=p+RI(1,5);t.push(RI(1,20));for(let i=1;i<6;i++)t.push(t[i-1]+(i%2?p:q))}}
+  else if(lv===3){L=5;if(k){const d=RI(1,6),c=RI(1,4);t.push(RI(1,20));for(let i=1;i<6;i++)t.push(t[i-1]+d+(i-1)*c)}else{t.push(RI(1,9),RI(1,9));for(let i=2;i<6;i++)t.push(t[i-1]+t[i-2])}}
+  else{L=5;n=2;const v=RI(0,2);
+    if(v===0){t.push(RI(2,12),RI(2,12));for(let i=2;i<7;i++)t.push(t[i-1]+t[i-2])}
+    else if(v===1){const c=RI(1,5);t.push(RI(1,6));for(let i=1;i<7;i++)t.push(i%2?t[i-1]*2:t[i-1]+c)}
+    else{const b=RI(1,8),c=RI(0,9);for(let i=0;i<7;i++)t.push((b+i)**2+c)}}
+  return["Sequenza",`Completa la sequenza in ${[10,15,20,30,40][lv]} secondi: ${t.slice(0,L).join(', ')}, …${n>1?' (servono i due numeri successivi)':''}`,t.slice(L).join(', ')]},
+
+// X2 Anagramma con indizio
+lv=>{const [w,h]=R(X_ANA[lv]);let s;do{s=X_shuf([...w]).join('')}while(s===w);
+  return["Anagramma",`Anagramma in ${[20,30,40,45,60][lv]} secondi. Indizio: ${h}. Lettere: ${[...s].join(' ')}`,w]},
+
+// X3 Conta lettere/vocali/consonanti (le parole sono nella risposta: le legge il presentatore)
+lv=>{const s=[10,15,20,25,30][lv];
+  if(lv===0){const w=R(X_MEMW);return["Calcolo",`Il presentatore ti legge una parola (la vede toccando «Sbircia»). Senza scriverla, quante lettere ha? Hai ${s} secondi.`,`Parola: ${w} · Risposta: ${w.length}`]}
+  if(lv===1){const w=R(X_MEMW);return["Calcolo",`Il presentatore ti legge una parola (la vede toccando «Sbircia»). Quante vocali ha? Conta a, e, i, o, u scritte, anche se non si pronunciano. Hai ${s} secondi.`,`Parola: ${w} · Risposta: ${[...w].filter(c=>X_VOC.includes(c)).length}`]}
+  if(lv===2){const w=X_pick(X_MEMW,2);return["Calcolo",`Il presentatore ti legge due parole (le vede toccando «Sbircia»). Quante consonanti ci sono in tutto? Le vocali sono a, e, i, o, u scritte, anche se mute. Hai ${s} secondi.`,`Parole: ${w.join(', ')} · Risposta: ${[...w.join('')].filter(c=>!X_VOC.includes(c)).length}`]}
+  if(lv===3){const w=X_pick(X_MEMW,3),L=R([...w.join('')]);return["Calcolo",`Il presentatore ti legge tre parole (le vede toccando «Sbircia»). Quante volte compare la lettera «${L.toUpperCase()}» in tutto? Hai ${s} secondi.`,`Parole: ${w.join(', ')} · Risposta: ${[...w.join('')].filter(c=>c===L).length}`]}
+  const w=X_pick(X_MEMW,4);return["Calcolo",`Il presentatore ti legge quattro parole (le vede toccando «Sbircia»). Quante vocali ci sono in tutto? Conta a, e, i, o, u scritte, anche se non si pronunciano. Hai ${s} secondi.`,`Parole: ${w.join(', ')} · Risposta: ${[...w.join('')].filter(c=>X_VOC.includes(c)).length}`]},
+
+// X4 Conversioni di tempo
+lv=>{const v=RI(0,2),P=X_pl;let q,a;
+  if(lv===0){if(v===0){const m=RI(2,12);q=`quanti secondi ci sono in ${m} minuti?`;a=m*60}else if(v===1){const h=RI(2,10);q=`quanti minuti ci sono in ${h} ore?`;a=h*60}else{const w=RI(2,12);q=`quanti giorni ci sono in ${w} settimane?`;a=w*7}}
+  else if(lv===1){if(v===0){const h=RI(1,5),m=RI(5,55);q=`quanti minuti sono ${P(h,'ora','ore')} e ${m} minuti?`;a=h*60+m}else if(v===1){const d=RI(2,9);q=`quante ore ci sono in ${d} giorni?`;a=d*24}else{const m=RI(1,9),s=RI(5,55);q=`quanti secondi sono ${P(m,'minuto','minuti')} e ${s} secondi?`;a=m*60+s}}
+  else if(lv===2){if(v===0){let s;do{s=RI(100,599)}while(s%60===0);q=`quanti minuti e secondi sono ${s} secondi?`;a=`${P(Math.floor(s/60),'minuto','minuti')} e ${P(s%60,'secondo','secondi')}`}else if(v===1){let m;do{m=RI(70,599)}while(m%60===0);q=`quante ore e minuti sono ${m} minuti?`;a=`${P(Math.floor(m/60),'ora','ore')} e ${P(m%60,'minuto','minuti')}`}else{const w=RI(2,6);q=`quante ore ci sono in ${w} settimane?`;a=w*168}}
+  else if(lv===3){if(v===0){const h=RI(2,9);q=`quanti secondi ci sono in ${h} ore?`;a=h*3600}else if(v===1){const d=RI(2,7);q=`quanti minuti ci sono in ${d} giorni?`;a=d*1440}else{let s;do{s=RI(3700,9999)}while(Math.floor(s/60)%60===0||s%60===0);q=`quante ore, minuti e secondi sono ${s} secondi?`;a=`${P(Math.floor(s/3600),'ora','ore')}, ${P(Math.floor(s/60)%60,'minuto','minuti')} e ${P(s%60,'secondo','secondi')}`}}
+  else{if(v===0){const d=RI(2,5);q=`quanti secondi ci sono in ${d} giorni?`;a=d*86400}else if(v===1){const d=RI(1,6),h=RI(1,23);q=`quanti minuti sono ${P(d,'giorno','giorni')} e ${P(h,'ora','ore')}?`;a=(d*24+h)*60}else{const h=RI(1,9),m=RI(1,59),s=RI(1,59);q=`quanti secondi sono ${P(h,'ora','ore')}, ${P(m,'minuto','minuti')} e ${P(s,'secondo','secondi')}?`;a=h*3600+m*60+s}}
+  return["Calcolo",`Calcola a mente in ${[15,20,30,40,45][lv]} secondi: ${q}`,String(a)]},
+
+// X5 Storia: anni di eventi certi
+lv=>{const E=X_STO;
+  if(lv===0){const [e,y]=R(E),o=[y];while(o.length<3){const d=y+(Math.random()<.5?-1:1)*RI(5,60);if(!o.includes(d)&&(y<0?d<0:d>0)&&d<=new Date().getFullYear())o.push(d)}o.sort((a,b)=>a-b);
+    return["Storia",`Storia: ${e}. In che anno? ${X_yr(o[0])}, ${X_yr(o[1])} o ${X_yr(o[2])}?`,X_yr(y)]}
+  if(lv===1){const [e,y]=R(E);return["Storia",`Storia: ${e}. In che anno? Vale anche se sbagli di 5 anni al massimo.`,X_yr(y)]}
+  if(lv===2){const [e,y]=R(E);return["Storia",`Storia: ${e}. In che anno? Serve l'anno esatto.`,X_yr(y)]}
+  if(lv===3){let p;do{p=X_pick(E,2)}while(p[0][1]===p[1][1]);return["Storia",`Storia, serve l'anno esatto di entrambi: ${p[0][0]}; ${p[1][0]}.`,`${X_yr(p[0][1])} e ${X_yr(p[1][1])}`]}
+  let p,q;do{p=X_pick(E,4);q=`Storia: metti in ordine dal più antico al più recente: ${p.map(x=>x[0]).join('; ')}.`}while(new Set(p.map(x=>x[1])).size<4||q.length>200||p.every((x,i)=>!i||p[i-1][1]<x[1]));
+  return["Storia",q,p.slice().sort((a,b)=>a[1]-b[1]).map(x=>`${x[0]} (${X_yr(x[1])})`).join(' · ')]},
+
+// X6 Capitali (dirette e inverse)
+lv=>{const C=X_CAP,n=[1,2,3,3,4][lv],k=[1,1,2,2,3][lv];
+  let p=X_pick(C[lv],k);if(lv>0)p=p.concat(X_pick(C[lv-1],n-k));
+  p.sort((a,b)=>a[0].localeCompare(b[0],'it'));
+  const inv=(lv===0||lv===3)&&Math.random()<.5&&p.every(x=>!x[1].includes(x[0])&&!x[0].startsWith(x[1])),s=[10,15,20,25,30][lv];
+  if(inv)return["Geografia",n===1?`Di quale paese è capitale ${p[0][1]}?`:`Di quale paese è capitale ciascuna di queste città? ${X_list(p.map(x=>x[1]))}. Hai ${s} secondi.`,p.map(x=>`${x[1]}: ${x[0]}`).join(' · ')];
+  return["Geografia",n===1?`Qual è la capitale di questo paese: ${p[0][0]}?`:`Di' le capitali di questi paesi in ${s} secondi: ${X_list(p.map(x=>x[0]))}.`,p.map(x=>`${x[0]}: ${x[1]}`).join(' · ')]},
+
+// X7 Trova l'intruso (parole)
+lv=>{const [A,B]=X_pick(X_INT[lv],2),k=lv<2?3:4,x=R(B[1]),it=X_pick(A[1],k).concat([x]).sort((a,b)=>a.localeCompare(b,'it'));
+  return["Intruso",`Trova l'intruso in ${[10,15,20,25,30][lv]} secondi: ${it.join(', ')}.`,`${x} (gli altri sono ${A[0]})`]},
+
+// X8 Trova l'intruso (numeri)
+lv=>{const v=Math.random()<.5;
+  const D=[["numeri pari",n=>n%2===0,2,50,n=>n%2===1],["multipli di 5",n=>n%5===0,5,100,()=>true],v?["multipli di 3",n=>n%3===0,12,99,n=>n%2===1]:["multipli di 4",n=>n%4===0,12,99,n=>n%2===0],["numeri primi",X_isP,11,97,n=>n%2&&n%3&&n%5],v?["quadrati perfetti",n=>Number.isInteger(Math.sqrt(n)),100,900,n=>Math.abs(Math.round(Math.sqrt(n))**2-n)<=3]:["multipli di 7",n=>n%7===0,100,999,n=>n%7===1||n%7===6]][lv];
+  const [d,f,lo,hi,g]=D,ins=[],out=[];for(let i=lo;i<=hi;i++)(f(i)?ins:(g(i)?out:[])).push(i);
+  const x=R(out),ns=X_pick(ins,lv<2?3:4).concat([x]).sort((a,b)=>a-b);
+  return["Intruso",`Trova il numero intruso in ${[10,15,20,30,40][lv]} secondi: ${ns.join(', ')}.`,`${x} (gli altri sono ${d})`]},
+
+// X9 Catena di parole
+lv=>{const w=R(lv<2?X_MEMW:X_MEMW.filter(x=>x!=='foglia'&&x!=='radio')),n=[3,4,5,6,8][lv],r=lv<2?"l'ultima lettera":"l'ultima sillaba";
+  return["Gioco lampo",`Catena di parole: parti da «${w}» e di' ${n} parole; ognuna deve iniziare con ${r} della precedente. Hai ${[20,25,30,40,50][lv]} secondi, niente ripetizioni.`]},
+
+// X10 Di' N cose con una (o più) caratteristiche
+lv=>{const p=X_pick(X_PROP,lv<2?1:lv<4?2:3),n=[3,4,3,4,4][lv],s=[15,15,25,30,40][lv];
+  return["Gioco lampo",`Di' ${p.map(x=>`${n} cose ${x}`).join(', poi ')}. Hai ${s} secondi in tutto.`]},
+
+// X11 Parole proibite
+lv=>{const [t,w]=R(X_TABU),k=lv+1,v=X_pick([0,1,2,3,4,5],k).sort((a,b)=>a-b).map(i=>`«${w[i]}»`);
+  return["Prova",`Parla ${t} per ${[15,20,30,40,45][lv]} secondi senza mai dire ${k===1?v[0]:v.slice(0,-1).join(', ')+' né '+v[k-1]}.`]},
+
+// X12 Memoria (la lista è nella risposta: la legge il presentatore)
+lv=>{const n=[4,5,6,7,8][lv],v=RI(0,lv<2?1:2),rev=lv>=3&&Math.random()<.5;let it,what;
+  if(v===0){it=X_pick(X_MEMW,n);what=`${n} parole`}
+  else if(v===1){it=Array.from({length:n+1},()=>RI(0,9));what=`${n+1} cifre`}
+  else{it=X_pick(X_ABC[R(Object.keys(X_ABC))],n).map(x=>x.toLowerCase());what=`${n} parole con la stessa iniziale`}
+  return["Memoria",`Memoria: il presentatore legge ${what} una volta sola, lentamente. Tu le ripeti ${rev?"al contrario, dall'ultima alla prima":'nello stesso ordine'}, senza aiuti.`,`Da leggere: ${it.join(', ')}${rev?` · Risposta: ${it.slice().reverse().join(', ')}`:''}`]},
+
+// X13 Conto alla rovescia saltando di K
+lv=>{const C=lv===0?[RI(20,40),2,5]:lv===1?[RI(30,60),3,6]:lv===2?[RI(50,100),R([4,6]),6]:lv===3?[RI(100,200),R([7,8,9]),7]:[RI(200,500),R([13,17,19]),8];
+  const [N,K,c]=C,r=Array.from({length:c},(_,i)=>N-(i+1)*K);
+  return["Calcolo",`Conto alla rovescia: parti da ${N} e togli ${K} ogni volta. Di' ad alta voce i prossimi ${c} numeri in ${[15,20,25,30,40][lv]} secondi.`,r.join(', ')]},
+
+// X14 Smorfia: dal significato al numero
+lv=>{const m=n=>`«${S[n][1]}»`;
+  if(lv===0){const o=X_pick(X_SMOK,3),n=o[0],z=o.slice().sort((a,b)=>a-b);return["Smorfia",`Nella smorfia, ${m(n)} è il numero ${z[0]}, ${z[1]} o ${z[2]}?`,String(n)]}
+  if(lv===1){const o=X_pick(X_SMOK,3),n=o[0],z=o.slice().sort((a,b)=>a-b);return["Smorfia",`Nella smorfia, il numero ${n} è ${m(z[0])}, ${m(z[1])} o ${m(z[2])}?`,S[n][1]]}
+  if(lv===2){const o=X_pick(X_SMOK,4),n=o[0],z=o.slice().sort((a,b)=>a-b);return["Smorfia",`Nella smorfia, quale di questi numeri è ${m(n)}: ${z.join(', ')}?`,String(n)]}
+  if(lv===3){const [a,b]=X_pick(X_SMOK,2);return["Smorfia",`Nella smorfia, che numeri sono ${m(a)} e ${m(b)}?`,`${a} e ${b}`]}
+  const [a,b]=X_pick(X_SMOK,2);if(Math.random()<.5)return["Smorfia",`Smorfia e calcolo: somma il numero di ${m(a)} e quello di ${m(b)}. Quanto fa?`,`${a+b} (${a} + ${b})`];
+  const hi=Math.max(a,b),lo=Math.min(a,b);return["Smorfia",`Smorfia e calcolo: togli il numero di ${m(lo)} da quello di ${m(hi)}. Quanto fa?`,`${hi-lo} (${hi} − ${lo})`]},
+
+// X15 Tabelline (anche al contrario e a tratti)
+lv=>{const n=[RI(2,5),RI(6,9),RI(6,12),RI(11,15),RI(13,19)][lv];let a=1,b=10;
+  if(lv===2&&Math.random()<.5){a=10;b=1}
+  if(lv>=3){a=RI(1,5);b=a+RI(4,6);if(Math.random()<.5){const t=a;a=b;b=t}}
+  const st=a<b?1:-1,r=[];for(let i=a;i!==b+st;i+=st)r.push(n*i);
+  return["Calcolo",`Recita la tabellina ${X_del(n)} da ${n}×${a} a ${n}×${b}${a>b?' (al contrario)':''} in ${[20,20,25,30,35][lv]} secondi.`,r.join(', ')]},
+
+// X16 Calcolo a catena
+lv=>{const no=[2,3,4,5,6][lv],mx=[20,50,100,200,500][lv],ka=[9,15,20,30,50][lv],v0=RI(2,[10,12,15,20,25][lv]),st=[];let v=v0;
+  const ops=['+','-'];if(lv>=1)ops.push('*');if(lv>=2)ops.push('/');
+  for(let i=0;i<no;i++){for(;;){const o=R(ops);
+    if(o==='+'){const k=RI(2,ka);st.push(`aggiungi ${k}`);v+=k;break}
+    if(o==='-'&&v>3){const k=RI(1,Math.min(v-1,ka));st.push(`togli ${k}`);v-=k;break}
+    if(o==='*'&&v*2<=mx){const k=RI(2,Math.min(9,Math.floor(mx/v)));st.push(`moltiplica per ${k}`);v*=k;break}
+    if(o==='/'){const ds=[2,3,4,5,6,7,8,9].filter(d=>v%d===0&&v/d>=2);if(ds.length){const d=R(ds);st.push(`dividi per ${d}`);v/=d;break}}}}
+  return["Calcolo",`Calcolo a catena in ${[15,20,30,40,50][lv]} secondi: parti da ${v0}, ${st.join(', ')}. Che numero ottieni?`,String(v)]},
+
+// X17 Lettera vietata
+lv=>{const L=R([["Z","Q","F","B"],["G","P","D","V"],["C","M","T"],["R","L","N","S"],["A","E"]][lv]),d=RI([3,4,5,6,8][lv],[5,6,7,8,10][lv]);
+  return["Prova",`Rispondi a ${d} domande del tavolo con frasi di almeno tre parole, tutte diverse e che rispondano davvero alla domanda, senza mai usare parole che contengono la lettera «${L}».`]},
+
+// X18 Alfabeto a tema
+lv=>{const L=[4,5,6,8,10][lv],i=RI(0,X_ALF2.length-L),ls=[...X_ALF2.slice(i,i+L)],t=R(X_TEMA.slice(0,lv+1).flat());
+  return["Gioco lampo",`Alfabeto: di' ${t} che iniziano con queste ${L} lettere, una parola per lettera e in ordine: ${ls.join(' ')}. Hai ${[20,25,30,40,50][lv]} secondi.`]},
+
+// X19 Duello di categorie
+lv=>{const c=R(CAT.slice(0,lv+1).flat()),d=R(["destra","sinistra"]),t=[5,4,4,3,3][lv],g=[3,4,5,6,8][lv];
+  return["Gioco di gruppo",`Duello con chi ti sta a ${d}: a turno dite ${c}. Chi ripete o si blocca per più di ${t} secondi perde. Tu devi resistere ${g} giri.`]},
+
+// X20 Conta e batti (variante del Bum con due regole)
+lv=>{if(lv===0){const A=RI(3,5),N=RI(20,30),r=[];for(let i=A;i<=N;i+=A)r.push(i);
+    return["Gioco di gruppo",`Il tavolo conta a giro da 1 a ${N}: sui multipli di ${A}, invece del numero, si battono le mani. Se sbagli tu, la sfida è persa.`,`Mani su: ${r.join(', ')}`]}
+  const N=[0,30,45,60,80][lv];let A,B;do{A=RI(2,lv<3?5:7);B=RI(A+1,lv<3?7:9)}while(B%A===0);
+  const l=A*B/X_gcd(A,B),r=[];for(let i=l;i<=N;i+=l)r.push(i);
+  return["Gioco di gruppo",`Il tavolo conta a giro da 1 a ${N}: al posto del numero, sui multipli di ${A} si battono le mani, sui multipli di ${B} si dice «Tombola», sui multipli di entrambi tutte e due le cose. Se sbagli tu, perdi.`,r.length?`Mani e «Tombola» insieme su: ${r.join(', ')}`:'Nessun numero è multiplo di entrambi']},
+
+// X21 Memoria di gesti (i gesti sono nella risposta)
+lv=>{const n=[3,4,5,6,7][lv],g=X_pick(X_GEST,n),rev=lv===4&&Math.random()<.5;
+  return["Memoria",`Il presentatore fa ${n} gesti uno dopo l'altro (li vede toccando «Sbircia»). Tu li rifai ${rev?'in ordine inverso':'nello stesso ordine'}, senza sbagliare.`,`Gesti: ${g.join(', ')}`]},
+
+// X22 Mimo composto (personaggio + azione + luogo/stile)
+lv=>{const s=[30,40,45,60,60][lv],so=R(X_MSOG),az=R(X_MAZI),lu=R(X_MLUO),st=R(X_MSTI);
+  if(lv===0)return["Mimo",`Mima ${so} che fa un'azione: la leggi solo tu sul tuo telefono. Il tavolo ha ${s} secondi per indovinarla, e tu non parli.`,`Da mimare: ${so} che ${az}`];
+  if(lv===1)return["Mimo",`Mima ${so} che fa qualcosa in un luogo: azione e luogo li leggi solo tu sul tuo telefono. Il tavolo ha ${s} secondi per indovinarli.`,`Da mimare: ${so} che ${az} ${lu}`];
+  if(lv===2)return["Mimo",`Mima una scena ${lu}: chi sei e che cosa fai lo leggi solo tu sul tuo telefono. Il tavolo ha ${s} secondi per indovinare.`,`Da mimare: ${so} che ${az} ${lu}`];
+  if(lv===3)return["Mimo",`Mima ${st} la scena che leggi solo tu sul tuo telefono (personaggio, azione e luogo). Il tavolo deve indovinare tutto in ${s} secondi.`,`Da mimare: ${so} che ${az} ${lu}`];
+  let so2,az2;do{so2=R(X_MSOG);az2=R(X_MAZI)}while(so2===so||az2===az);
+  return["Mimo",`Mima due scene di fila che leggi solo tu sul tuo telefono (personaggio, azione e luogo). Il tavolo deve indovinarle entrambe in ${s} secondi.`,`Da mimare: 1) ${so} che ${az} ${lu} · 2) ${so2} che ${az2} ${R(X_MLUO)}`]},
+
+// X23 Quali sono primi?
+lv=>{const [lo,hi]=[[2,30],[2,60],[2,100],[100,200],[100,300]][lv],c=[3,4,4,5,5][lv],pool=[];
+  for(let i=lo;i<=hi;i++)if(lv<3||(i%2&&i%5))pool.push(i);
+  let ns;do{ns=X_pick(pool,c)}while(!ns.some(X_isP)||ns.every(X_isP));ns.sort((a,b)=>a-b);
+  return["Calcolo",`Quali di questi numeri sono primi? ${ns.join(', ')}. Hai ${[15,20,25,40,50][lv]} secondi.`,`Primi: ${ns.filter(X_isP).join(', ')}`]},
+
+// X24 Metti in ordine (interi, decimali, frazioni)
+lv=>{const it=[],seen=new Set(),c=[4,5,4,4,5][lv];
+  const add=(lab,n,d)=>{const g=X_gcd(Math.abs(n),d),k=`${n/g}/${d/g}`;if(!seen.has(k)){seen.add(k);it.push([lab,n,d])}};
+  const dec=h=>(h/100).toFixed(2).replace(/\.?0+$/,'').replace('.',',');
+  while(it.length<c){
+    if(lv===0){const n=RI(10,99);add(String(n),n,1)}
+    else if(lv===1){const n=RI(-20,20);add(String(n),n,1)}
+    else if(lv===2){const h=RI(100,999);add(dec(h),h,100)}
+    else if(lv===3){const d=RI(2,9),n=RI(1,d-1);if(X_gcd(n,d)===1)add(`${n}/${d}`,n,d)}
+    else if(Math.random()<.5){const h=RI(10,199);add(dec(h),h,100)}
+    else{const d=RI(2,9),n=RI(1,2*d-1);if(X_gcd(n,d)===1&&n%d!==0)add(`${n}/${d}`,n,d)}}
+  const o=it.slice().sort((x,y)=>x[1]*y[2]-y[1]*x[2]);let d;do{d=X_shuf(it)}while(d.every((x,i)=>x===o[i]));
+  return["Calcolo",`Metti in ordine dal più piccolo al più grande, in ${[15,20,25,35,45][lv]} secondi: ${d.map(x=>x[0]).join('; ')}.`,o.map(x=>x[0]).join('; ')]},
+
+// X25 Giorni della settimana: metà partono dalla data vera di oggi, metà da un giorno dichiarato come ipotesi
+lv=>{const N=RI(...[[2,13],[14,40],[41,150],[151,400],[401,1000]][lv]),f=Math.random()<.5,t=`Hai ${[10,15,20,30,40][lv]} secondi.`,vero=Math.random()<.5,o=new Date();
+  const g=vero?(o.getDay()+6)%7:RI(0,6),a=X_GIORNI[((g+(f?N:-N))%7+7)%7];
+  if(vero)return["Calendario",`Oggi è ${X_GIORNI[g]} ${X_dd(o.getDate())} ${X_MESI[o.getMonth()]}: che giorno della settimana ${f?`sarà tra ${N} giorni`:`era ${N} giorni fa`}? ${t}`,a];
+  return["Calendario",`Parti da un ${X_GIORNI[g]}: che giorno della settimana è ${N} giorni ${f?'dopo':'prima'}? ${t}`.replace('un domenica','una domenica'),a]},
+
+// X26 Orologio e conto alla mezzanotte
+lv=>{const s=[10,15,20,30,40][lv];
+  if(lv<2){const h=lv===0?23:R([21,22]),m=RI(1,59);return["Calcolo",`Immagina che siano le ${h}:${X_p2(m)} del 31 dicembre: quanti minuti mancano alla mezzanotte? Hai ${s} secondi.`,String((24-h)*60-m)]}
+  if(lv===2){const h=RI(0,23),m=RI(0,59),dh=RI(1,9),dm=RI(5,55),t=(h*60+m+dh*60+dm)%1440;return["Calcolo",`Un orologio segna le ${X_p2(h)}:${X_p2(m)}. Che ore segnerà dopo ${X_pl(dh,'ora','ore')} e ${dm} minuti? Hai ${s} secondi.`,`${X_p2(Math.floor(t/60))}:${X_p2(t%60)}`]}
+  const h=lv===3?23:R([21,22,23]),m=RI(0,59),sc=RI(1,59);
+  return["Calcolo",`Immagina che siano le ${h}:${X_p2(m)}:${X_p2(sc)} del 31 dicembre: quanti secondi mancano alla mezzanotte? Hai ${s} secondi.`,String(86400-(h*3600+m*60+sc))]},
+
+// X27 Alfabeto italiano (21 lettere)
+lv=>{const A=X_ALF,pre="Nell'alfabeto italiano (21 lettere, senza J, K, W, X, Y)";
+  if(lv===0){const i=RI(0,19);return["Logica",`${pre}, che lettera viene subito dopo la ${A[i]}?`,A[i+1]]}
+  if(lv===1){const i=RI(2,20);return["Logica",`${pre}, che lettera viene due posti prima della ${A[i]}?`,A[i-2]]}
+  if(lv===2){const i=RI(0,20);return["Logica",`${pre}, in che posizione si trova la lettera ${A[i]}?`,String(i+1)]}
+  if(lv===3){const i=RI(0,20);return["Logica",`${pre}, qual è la lettera numero ${i+1}?`,A[i]]}
+  const w=R(X_SHORT),v=[...w].map(c=>A.indexOf(c)+1);
+  return["Logica",`${pre}, somma le posizioni delle lettere di «${w}» (A=1, B=2…). Hai 45 secondi.`,`${X_sum(v)} (${v.join(' + ')})`]},
+
+// X28 Parole con sillabe e doppie
+lv=>{const n=RI([3,4,4,4,3][lv],[4,5,5,5,4][lv]),s=[20,20,25,30,30][lv];let q;
+  if(lv===0)q=`Di' ${n} parole che contengono la sillaba «${R(X_SYL)}»`;
+  else if(lv===1)q=`Di' ${n} parole che iniziano con «${R(X_SYL)}»`;
+  else if(lv===2)q=`Di' ${n} parole che finiscono con «${R(X_SYLF)}»`;
+  else if(lv===3)q=`Di' ${n} parole con la doppia «${R(X_DOP)}»`;
+  else q=`Di' ${n} parole di almeno ${RI(8,10)} lettere che iniziano con «${R(X_SYL)}»`;
+  return["Gioco lampo",`${q} in ${s} secondi.`]},
+
+// X29 Indovina il numero pensato
+lv=>{const s=[15,20,25,30,45][lv];let q,a;
+  if(lv===0){const x=RI(5,40),b=RI(3,30);q=`se gli aggiungo ${b} ottengo ${x+b}`;a=x}
+  else if(lv===1){const x=RI(3,15),k=RI(3,9);q=`se lo moltiplico per ${k} ottengo ${k*x}`;a=x}
+  else if(lv===2){const x=RI(3,15),k=RI(3,9),b=RI(2,20);q=`se lo moltiplico per ${k} e poi aggiungo ${b}, ottengo ${k*x+b}`;a=x}
+  else if(lv===3){const b=RI(2,15),x=b+RI(2,15),k=RI(3,9);q=`se gli tolgo ${b} e poi moltiplico per ${k}, ottengo ${(x-b)*k}`;a=x}
+  else if(Math.random()<.5){const x=RI(10,60),y=RI(2,x-1);return["Logica",`Penso due numeri: la loro somma è ${x+y} e la loro differenza è ${x-y}. Quali sono? Hai ${s} secondi.`,`${x} e ${y}`]}
+  else{const x=RI(3,12),y=RI(2,x-1);return["Logica",`Penso due numeri: la loro somma è ${x+y} e il loro prodotto è ${x*y}. Quali sono? Hai ${s} secondi.`,`${x} e ${y}`]}
+  return["Logica",`Penso un numero: ${q}. Che numero è? Hai ${s} secondi.`,String(a)]},
+
+// X30 Ordine alfabetico
+lv=>{const K=Object.keys(X_ABC),n=[4,5,6,5,6][lv];let w;
+  if(lv<2)w=X_pick(K,n).map(k=>R(X_ABC[k]));
+  else if(lv===2)w=X_pick(K,3).flatMap(k=>X_pick(X_ABC[k],2));
+  else w=X_pick(X_ABC[R(K)],n);
+  w=w.map(x=>x.toLowerCase());const o=w.slice().sort();let d;do{d=X_shuf(w)}while(d.join()===o.join());
+  return["Gioco lampo",`Metti in ordine alfabetico in ${[15,20,25,30,40][lv]} secondi: ${d.join(', ')}.`,o.join(', ')]},
+
+// X31 Conta le zampe
+lv=>{const k=[2,2,3,3,4][lv],mx=[3,5,6,9,12][lv],an=X_pick(X_ZAMPE,k),c=an.map(()=>RI(2,mx));
+  return["Calcolo",`In una fattoria ci sono ${X_list(an.map((a,i)=>`${c[i]} ${c[i]===1?a[0]:a[1]}`))}. Quante zampe ci sono in tutto? Hai ${[15,20,25,30,40][lv]} secondi.`,String(X_sum(an.map((a,i)=>a[2]*c[i])))]},
+
+// X32 Calendario dell'anno in corso (a dicembre, di quello che arriva)
+lv=>{const s=[10,20,30,40,45][lv],y=X_anno(),G=X_ggm(y);
+  if(lv===0){const m=RI(0,11);if(Math.random()<.5)return["Calendario",`Quanti giorni ha ${X_MESI[m]} ${y}? Hai ${s} secondi.`,String(G[m])];
+    const m1=RI(0,10);return["Calendario",`Quanti giorni ci sono in tutto in ${X_MESI[m1]} e ${X_MESI[m1+1]} ${y}? Hai ${s} secondi.`,String(G[m1]+G[m1+1])]}
+  if(lv===1){const m1=RI(0,10),d1=RI(1,G[m1]-1),m2=m1+RI(0,1);let d2;do{d2=RI(1,G[m2])}while(X_doy(y,m2,d2)<=X_doy(y,m1,d1));
+    return["Calendario",`Quanti giorni passano ${X_dal(d1)} ${X_MESI[m1]} ${X_al(d2)} ${X_MESI[m2]} ${y}? Il giorno di partenza non si conta. Hai ${s} secondi.`,String(X_doy(y,m2,d2)-X_doy(y,m1,d1))]}
+  if(lv<4){const m=lv===2?RI(0,3):RI(4,11),d=RI(1,G[m]);
+    return["Calendario",`Che numero ha ${X_il(d)} ${X_MESI[m]} ${y} tra i giorni dell'anno? Il 1° gennaio è il numero 1. Hai ${s} secondi.`,String(X_doy(y,m,d))]}
+  const m=RI(1,11),d=RI(1,G[m]);
+  return["Calendario",`Nel calendario del ${y} il 1° gennaio è ${X_gset(y,0,1)}. Che giorno della settimana è ${X_il(d)} ${X_MESI[m]} ${y}? Hai ${s} secondi.`,X_gset(y,m,d)]}
+);
+
+// Altre sfide fisse, controllate una per una
+[[
+["Indovinello", "Ha la testa ma non pensa, ha i denti ma non mangia, e secondo le leggende tiene lontani i vampiri.", "L'aglio"],
+["Indovinello", "Più è caldo, più è fresco: indovina che cos'è.", "Il pane"],
+["Indovinello", "Ti segue dappertutto, ma al buio sparisce.", "L'ombra"],
+["Indovinello", "Prima di poterlo usare, lo devi rompere.", "L'uovo"],
+["Indovinello", "Ha un piede e un cappello ma niente testa, e spunta nel bosco dopo la pioggia.", "Il fungo"],
+["Indovinello", "Ha un pollice e quattro dita, ma non è una mano.", "Il guanto"],
+["Indovinello", "Vola senza ali, ha una lunga coda e lo tieni legato a un filo.", "L'aquilone"],
+["Indovinello", "Ogni mese cresce e cala, ma non ingrassa e non dimagrisce mai.", "La luna"],
+["Indovinello", "Più vive, più si accorcia, e piange lacrime di cera.", "La candela"],
+["Indovinello", "Ha la lingua ma non parla, ha i lacci ma non è un pacco.", "La scarpa"],
+["Indovinello", "Arriva una volta all'anno, dura un attimo e tutti fanno il conto alla rovescia per lei.", "La mezzanotte di Capodanno (va bene anche «la mezzanotte»)"],
+["Indovinello", "Scoppiano in cielo, colorano la notte e tutti dicono «oooh».", "I fuochi d'artificio"],
+["Indovinello", "Lo trovi sotto l'albero e per aprirlo devi strappare la carta.", "Il regalo"],
+["Indovinello", "Ha dodici figli e ognuno di loro ha circa trenta figli.", "L'anno (12 mesi, circa 30 giorni ciascuno)"],
+["Indovinello", "Quando piove si apre, quando smette si chiude.", "L'ombrello"],
+["Quiz", "Quanti colori ha la bandiera italiana?", "3 (verde, bianco e rosso)"],
+["Quiz", "Qual è la capitale del Portogallo?", "Lisbona"],
+["Quiz", "Secondo la leggenda, quale animale allattò Romolo e Remo?", "La lupa"],
+["Quiz", "In quale città italiana si va in gondola sui canali?", "Venezia"],
+["Quiz", "Quante zampe ha un insetto?", "6"],
+["Quiz", "Che colore ottieni mescolando il giallo e il blu?", "Il verde"],
+["Quiz", "Quanti sono i nani di Biancaneve?", "7"],
+["Quiz", "In che giorno arriva la Befana?", "La notte tra il 5 e il 6 gennaio (Epifania): vale anche «il 6 gennaio»"],
+["Quiz", "Quale santo si festeggia il 26 dicembre?", "Santo Stefano"],
+["Quiz", "Qual è la stella più vicina alla Terra?", "Il Sole"],
+["Quiz", "Come si chiama il vulcano che domina il golfo di Napoli?", "Il Vesuvio"],
+["Quiz", "Quanti mesi dell'anno hanno 31 giorni?", "7"],
+["Quiz", "Chi ha scritto «Le avventure di Pinocchio»?", "Carlo Collodi"],
+["Quiz", "In quale paese è tradizione mangiare 12 acini d'uva ai rintocchi della mezzanotte di Capodanno?", "La Spagna"],
+["Quiz", "Quante stelle ci sono sulla bandiera dell'Unione europea?", "12"],
+["Prova", "Impila 5 oggetti presi dal tavolo, niente bicchieri, in una torre che resti in piedi da sola per 3 secondi."],
+["Prova", "Tieni un cucchiaino in equilibrio sul naso per 3 secondi: hai 3 tentativi."],
+["Prova", "Fai girare una moneta sul tavolo e falla girare per almeno 5 secondi: hai 3 tentativi."],
+["Prova", "Trasforma un tovagliolo di carta in una barchetta o in un aeroplanino in 30 secondi: il tavolo giudica se è riconoscibile."],
+["Prova", "Batti piano una mano sulla testa e con l'altra strofinati la pancia in cerchio per 10 secondi, poi scambia le mani senza fermarti."],
+["Prova", "Fai centro con un tovagliolo appallottolato in una ciotola o in un bicchiere vuoto a un braccio di distanza: hai 3 tentativi."],
+["Prova", "Scrivi il tuo nome in aria con la punta del naso: il tavolo deve riuscire a leggerlo."],
+["Prova", "Di' «Buon anno» in 3 lingue diverse dall'italiano, senza aiuti dal tavolo."],
+["Prova", "A occhi chiusi, riconosci al tatto l'oggetto innocuo che il tavolo ti mette in mano: hai un solo tentativo."],
+["Prova", "A occhi chiusi, di' di che colore sono i vestiti dei tuoi due vicini di posto.","",3],
+["Prova", "Fai il verso di 3 animali diversi, uno dopo l'altro: il tavolo deve riconoscerli tutti."],
+["Mimo", "Mima tre cose che fai ogni mattina appena sveglio, scelte da te: il tavolo ha 30 secondi per indovinarle, e tu non parli."],
+["Mimo", "Mima uno sport a tua scelta senza alzarti dalla sedia: il tavolo ha 30 secondi per indovinarlo."],
+["Mimo", "Mima un animale a tua scelta usando solo la faccia: il tavolo ha 30 secondi per indovinarlo."],
+["Mimo", "Mima un elettrodomestico a tua scelta mentre è acceso: il tavolo ha 30 secondi per indovinarlo."],
+["Mimo", "Mima uno strumento musicale a tua scelta mentre lo suoni: il tavolo ha 30 secondi per indovinarlo."],
+["Gioco di gruppo", "Catena di parole: tu inizi e ognuno dice una parola che comincia con l'ultima lettera della precedente; quando tocca di nuovo a te, rispondi entro 3 secondi."],
+["Gioco di gruppo", "Sfida a sasso, carta e forbice con il vicino di sinistra: vinci se ti aggiudichi 2 manche su 3."],
+["Gioco di gruppo", "Di' tre cose su di te, due vere e una falsa: il tavolo si accorda su una sola risposta, e se non indovina quella falsa hai vinto."],
+["Gioco di gruppo", "Gioco dello specchio: per 20 secondi copia come uno specchio ogni gesto del vicino di destra, senza perderne nessuno."],
+["Gioco di gruppo", "Braccio di ferro con i pollici contro il vicino di destra: vinci se ti aggiudichi 2 manche su 3."],
+["Gioco di gruppo", "Batti le mani a ritmo con il tavolo e, a ogni battito, di' il nome di una persona presente, senza saltarne né ripeterne nessuna.","",3],
+["Gioco di gruppo", "Gara di sguardi con il vicino di sinistra: chi ride o distoglie gli occhi per primo perde, e tu devi resistere."],
+["Gioco lampo", "Di' i dodici mesi dell'anno in ordine, entro 10 secondi."],
+["Gioco lampo", "Di' i giorni della settimana al contrario, partendo da domenica, entro 10 secondi."],
+["Gioco lampo", "Di' tutti i numeri dispari da 1 a 19 in ordine, entro 8 secondi."],
+["Gioco lampo", "Indica 3 cose rosse che vedi in questo momento, entro 10 secondi (se non ce ne sono abbastanza, vanno bene anche cose dorate)."],
+["Gioco lampo", "Recita l'alfabeto dalla A alla Z senza sbagliare, entro 10 secondi (va bene con o senza J, K, W, X, Y)."],
+["Gioco lampo", "Tocca 5 oggetti sul tavolo fatti di materiali diversi, dicendo ad alta voce il materiale di ognuno, entro 15 secondi."],
+["Gioco lampo", "Di' i 4 punti cardinali e le 4 stagioni, entro 10 secondi."]],
+[
+["Indovinello", "Che cosa puoi mettere in un secchio pieno d'acqua per renderlo più leggero?", "Un buco"],
+["Indovinello", "Sale sempre e non scende mai: che cos'è?", "L'età"],
+["Indovinello", "Lava tutto, ma più la usi e più diventa sporca: che cos'è?", "L'acqua"],
+["Indovinello", "Nasce a gennaio, muore a dicembre e tutti festeggiano quando se ne va: che cos'è?", "L'anno vecchio"],
+["Indovinello", "È piena di buchi, eppure trattiene l'acqua: che cos'è?", "La spugna"],
+["Indovinello", "Cammina a quattro zampe al mattino, su due a mezzogiorno e su tre la sera: chi è?", "L'uomo (l'enigma della Sfinge)"],
+["Indovinello", "Quale parola è scritta sempre sbagliata in ogni vocabolario?", "«Sbagliata»"],
+["Indovinello", "Ha una porta ma non è una stanza, dentro fa freddo anche d'estate e la luce si accende quando la apri: che cos'è?", "Il frigorifero"],
+["Indovinello", "Di giorno è piena, di notte è vuota, e di solito ne hai due: che cos'è?", "La scarpa (accettabile anche la calza)"],
+["Indovinello", "Una mamma ha 7 figli maschi e ogni figlio ha una sorella: quanti figli ha in tutto?", "8"],
+["Indovinello", "Un pastore ha 17 pecore e muoiono tutte tranne 9: quante pecore gli restano?", "9"],
+["Indovinello", "Quanti animali di ogni specie portò Mosè sull'arca?", "Nessuno: sull'arca c'era Noè"],
+["Indovinello", "Che cosa c'è alla fine dell'arcobaleno?", "La lettera O"],
+["Indovinello", "Quante volte puoi togliere 5 da 25?", "Una sola volta (dopo togli da 20)"],
+["Quiz", "Come si chiamano i tre Re Magi?", "Gaspare, Melchiorre e Baldassarre"],
+["Quiz", "In quale città è nato, nel 1951, il Festival della canzone italiana?", "Sanremo"],
+["Quiz", "Quale animale è il simbolo del WWF?", "Il panda gigante"],
+["Quiz", "Qual è il mammifero più grande del mondo?", "La balenottera azzurra"],
+["Quiz", "Qual è il vulcano più alto d'Italia?", "L'Etna"],
+["Quiz", "In che anno Cristoforo Colombo arrivò in America?", "1492"],
+["Quiz", "Chi ha scritto «Romeo e Giulietta»?", "William Shakespeare"],
+["Quiz", "Quale compositore ha scritto l'opera «La traviata»?", "Giuseppe Verdi"],
+["Quiz", "Di quale paese è la bandiera bianca con un cerchio rosso al centro?", "Il Giappone"],
+["Quiz", "Quanti anelli ha il simbolo delle Olimpiadi?", "5"],
+["Quiz", "Quante carte ha un mazzo di carte napoletane?", "40"],
+["Quiz", "In quale città si trova la Mole Antonelliana?", "Torino"],
+["Quiz", "Chi ha dipinto «La nascita di Venere»?", "Sandro Botticelli"],
+["Quiz", "Qual è l'isola più grande del Mediterraneo?", "La Sicilia"],
+["Quiz", "Come si chiamano i sette nani di Biancaneve? Te ne bastano 5.", "Dotto, Brontolo, Gongolo, Pisolo, Mammolo, Eolo, Cucciolo"],
+["Quiz", "Quali sono le 5 regioni italiane che non toccano il mare? Te ne bastano 4.", "Valle d'Aosta, Piemonte, Lombardia, Trentino-Alto Adige, Umbria"],
+["Prova", "Costruisci una torre di 6 monete usando solo la mano che non usi di solito, in 30 secondi."],
+["Prova", "Lancia un tappo di sughero e fallo atterrare in piedi sul tavolo: hai 5 tentativi."],
+["Prova", "Disegna un panettone a occhi chiusi su un tovagliolo di carta: il tavolo decide se è riconoscibile."],
+["Prova", "Elenca i dodici mesi al contrario, da dicembre a gennaio, in 10 secondi e senza errori."],
+["Prova", "Fai l'annuncio del comandante di un volo che sta atterrando nel nuovo anno, con tanto di «signore e signori»."],
+["Prova", "Canta «Tanti auguri» come un cantante d'opera, fino all'ultima nota."],
+["Prova", "Racconta la trama di un film famoso come se fosse una ricetta di cucina: il tavolo deve indovinare il film."],
+["Prova", "Fai per 30 secondi la telecronaca di quello che sta succedendo al tavolo in questo momento."],
+["Prova", "Conta da 1 a 20 alternando italiano e inglese (uno, two, tre…) senza sbagliare."],
+["Prova", "Conta all'indietro da 100 togliendo 7 ogni volta, fino ad arrivare a 2, senza sbagliare."],
+["Prova", "Guarda il tavolo per 10 secondi, poi chiudi gli occhi: il tavolo sposta un oggetto e tu devi dire quale."],
+["Prova", "A occhi chiusi, riconosci dall'odore due cibi o bevande che il tavolo ti avvicina: devi indovinarli entrambi."],
+["Prova", "Spiega a un alieno come si allacciano le scarpe, in 30 secondi e senza usare le mani."],
+["Prova", "Fai ai tuoi due vicini di posto l'oroscopo per {nuovo}, con amore, lavoro e fortuna.","",3],
+["Prova", "Il vicino di destra ti elenca a voce 8 oggetti: ripetili tutti nello stesso ordine, senza errori."],
+["Mimo", "Mima di montare un mobile senza istruzioni: il tavolo ha 30 secondi per capire cosa stai facendo."],
+["Mimo", "Mima un tuo hobby senza parlare: il tavolo ha 45 secondi per indovinarlo."],
+["Mimo", "Mima una fiaba famosa a tua scelta: il tavolo ha 45 secondi per indovinare quale."],
+["Mimo", "Mima qualcuno che torna a casa di notte senza svegliare nessuno: il tavolo ha 30 secondi per capire che cosa stai facendo."],
+["Mimo", "Mima un mezzo di trasporto a tua scelta, senza fare rumori: il tavolo ha 30 secondi per indovinare quale."],
+["Gioco di gruppo", "Catena di parole con il vicino di destra: a turno dite una parola che inizia con l'ultima sillaba della precedente; tu cominci, e il primo che si blocca per 5 secondi perde."],
+["Gioco di gruppo", "Sfida il vicino di sinistra: a turno dite una parola legata al Natale; chi ripete una parola o resta zitto per 5 secondi perde."],
+["Gioco di gruppo", "Il presentatore ti sussurra una parola comune: hai 60 secondi per farla dire al vicino di destra, solo facendogli domande."],
+["Gioco di gruppo", "Testa o croce: il presentatore lancia una moneta 5 volte e tu devi indovinare almeno 3 lanci."],
+["Gioco di gruppo", "Fai una domanda su di te a ogni persona del tavolo: se almeno metà risponde giusto, la sfida è superata."],
+["Gioco lampo", "Di' 5 parole che contengono la doppia zeta in 20 secondi."],
+["Gioco lampo", "Di' 5 parole che iniziano e finiscono con la stessa lettera in 30 secondi."],
+["Gioco lampo", "Di' 5 parole composte, come «apriscatole», in 20 secondi."],
+["Gioco lampo", "Di' 3 proverbi che contengono il nome di un animale in 20 secondi."],
+["Gioco lampo", "Nomina 5 squadre di calcio italiane in 10 secondi."]],
+[
+["Indovinello", "Se mi dai da mangiare vivo, se mi dai da bere muoio: chi sono?", "Il fuoco"],
+["Indovinello", "Vola senza ali, piange senza occhi: che cos'è?", "La nuvola"],
+["Indovinello", "Lo compri per mangiare, ma non lo mangi mai: che cos'è?", "Il piatto (vanno bene anche le posate)"],
+["Indovinello", "Esce di casa dal tetto, senza passare dalla porta, e nessuno riesce a tenerlo in mano: che cos'è?", "Il fumo del camino"],
+["Indovinello", "Lo puoi prendere ma non lanciare, e d'inverno lo prendono in tanti: che cos'è?", "Il raffreddore"],
+["Indovinello", "Sta sempre davanti a te, ma non puoi vederlo: che cos'è?", "Il futuro"],
+["Indovinello", "Se lo condividi con qualcuno, non ce l'hai più: che cos'è?", "Il segreto"],
+["Indovinello", "Riempie tutta la stanza, ma non occupa spazio: che cos'è?", "La luce (accettabile anche il buio)"],
+["Indovinello", "Fa il giro del mondo restando sempre nello stesso angolo: che cos'è?", "Il francobollo"],
+["Indovinello", "In quale mese si mangia di meno?", "Febbraio: ha meno giorni"],
+["Indovinello", "Parla tutte le lingue senza averne mai studiata una: che cos'è?", "L'eco"],
+["Indovinello", "Un gallo fa un uovo sulla punta di un tetto: da che parte rotola l'uovo?", "Da nessuna: i galli non fanno uova"],
+["Quiz", "Quanti anni di matrimonio si festeggiano con le nozze d'oro?", "50"],
+["Quiz", "Chi ha affrescato la volta della Cappella Sistina?", "Michelangelo"],
+["Quiz", "Qual è il lago più grande d'Italia?", "Il lago di Garda"],
+["Quiz", "Chi ha scritto il romanzo «Il nome della rosa»?", "Umberto Eco"],
+["Quiz", "Quanti pezzi ci sono in tutto sulla scacchiera all'inizio di una partita a scacchi?", "32"],
+["Quiz", "Qual è la capitale della Turchia?", "Ankara"],
+["Quiz", "Da quale navigatore italiano prende il nome l'America?", "Amerigo Vespucci"],
+["Quiz", "Chi ha scritto la poesia «L'infinito»?", "Giacomo Leopardi"],
+["Quiz", "Quale compositore pesarese ha scritto l'opera «Il barbiere di Siviglia»?", "Gioachino Rossini"],
+["Quiz", "In quale città si trova la Cappella degli Scrovegni affrescata da Giotto?", "Padova"],
+["Quiz", "Quale vulcano distrusse Pompei ed Ercolano nel 79 dopo Cristo?", "Il Vesuvio"],
+["Quiz", "Chi ha scritto «Il piccolo principe»?", "Antoine de Saint-Exupéry"],
+["Quiz", "Qual è il pianeta più grande del sistema solare?", "Giove"],
+["Quiz", "Chi fu il primo imperatore romano?", "Augusto (Ottaviano)"],
+["Quiz", "In che anno fu proclamato il Regno d'Italia, al compimento dell'Unità?", "1861"],
+["Quiz", "Quale città italiana è soprannominata «la Dotta»?", "Bologna"],
+["Quiz", "Chi ha scritto il «Decameron»?", "Giovanni Boccaccio"],
+["Quiz", "Chi fu l'ultimo re di Roma, secondo la tradizione?", "Tarquinio il Superbo"],
+["Prova", "Costruisci in 60 secondi una torre con tovaglioli e posate che resti in piedi da sola per 5 secondi."],
+["Prova", "Inventa di sana pianta, in stile documentario, l'origine di una tradizione di Capodanno: hai un minuto e il tavolo vota se è credibile."],
+["Prova", "Dai voce per un minuto a un documentario sulla natura in cui gli animali sono le persone al tavolo."],
+["Prova", "Recita le istruzioni di una confezione qualsiasi sul tavolo come un attore di teatro tragico: il tavolo vota se si è commosso."],
+["Prova", "Presenta il tuo vicino di sinistra come l'ospite d'onore di un talk show, inventandogli in un minuto una carriera straordinaria."],
+["Prova", "Racconta la fiaba di Cappuccetto Rosso in 60 secondi come un servizio del telegiornale, con tanto di inviato sul posto."],
+["Prova", "Parla per un minuto in un dialetto italiano che non è il tuo: il tavolo deve indovinare quale."],
+["Prova", "Fai una dichiarazione d'amore appassionata a un oggetto sul tavolo, per un minuto intero, senza mai ridere."],
+["Prova", "Candidati a «Sindaco del Capodanno» con uno slogan e tre promesse elettorali in un minuto: il tavolo vota se ti eleggerebbe."],
+["Prova", "Trasforma un proverbio scelto dal tavolo in un'aria d'opera lirica e cantala per almeno 20 secondi."],
+["Prova", "Disegna una casa su un tovagliolo di carta con la mano che non usi di solito, in 30 secondi: il tavolo decide se è riconoscibile."],
+["Prova", "Fischietta il motivo di una canzone famosa: il tavolo deve indovinare il titolo entro 45 secondi."],
+["Prova", "Vendi al tavolo la tua sedia come un agente immobiliare, in 45 secondi: il tavolo vota se la comprerebbe."],
+["Prova", "Fai un minuto di cabaret sul cenone di Capodanno: devi strappare almeno tre risate al tavolo."],
+["Prova", "Racconta in un minuto la trama di un film famoso come se fosse una fiaba per bambini, senza dire nomi: il tavolo deve indovinare il film."],
+["Mimo", "Spiega solo a gesti come si gioca a tombola, come a un turista straniero: hai un minuto e il tavolo giudica se si capisce."],
+["Mimo", "Mima un intero cenone di Capodanno, dall'antipasto ai fuochi di mezzanotte, in 60 secondi: il tavolo deve riconoscere almeno tre momenti."],
+["Mimo", "Mima un personaggio famoso a tua scelta, senza parlare: il tavolo ha 60 secondi per indovinare chi è."],
+["Mimo", "Mima la preparazione di un piatto tipico italiano: il tavolo ha 60 secondi per indovinare quale."],
+["Mimo", "Il tuo vicino di destra ti sussurra il titolo di un libro famoso: mimalo parola per parola, e il resto del tavolo ha 60 secondi per indovinarlo.","",3],
+["Gioco di gruppo", "Per 60 secondi rispondi alle domande del tavolo solo con altre domande, senza mai fare un'affermazione."],
+["Gioco di gruppo", "Il tavolo sceglie in segreto una persona presente: chiedi a ciascuno «se fosse un animale, cosa sarebbe?» e simili, e hai 60 secondi per indovinare chi è.","",4],
+["Gioco di gruppo", "Gioco della valigia: «Per l'anno nuovo metto in valigia...». A giro ognuno aggiunge un oggetto e tu ripeti tutta la lista, fino a 10 oggetti senza errori."],
+["Gioco di gruppo", "Tre persone del tavolo raccontano un fatto su di sé, ma una sola si è inventata tutto: hai 60 secondi di domande per scoprire chi mente.","",4],
+["Gioco di gruppo", "Gioco del contrario: per 60 secondi il tavolo ti dà ordini semplici, come «alza la mano» o «guarda in alto», e tu devi fare sempre l'opposto."],
+["Gioco lampo", "Di' 6 segni zodiacali in 10 secondi."],
+["Gioco lampo", "Recita l'alfabeto italiano di 21 lettere (senza J, K, W, X, Y) al contrario, dalla Z alla A, in 20 secondi e senza errori."],
+["Gioco lampo", "Conta all'indietro da 100 a 70 scendendo di 3 in 3 (100, 97, 94...) in 15 secondi, senza sbagliare."],
+["Gioco lampo", "Di' 5 parole che contengono «gn», come «lasagna», in 20 secondi."],
+["Gioco lampo", "Trova 4 parole che si leggono uguali anche al contrario, come «otto», in 60 secondi."]],
+[
+["Indovinello", "Un treno elettrico va verso nord e il vento soffia verso sud: da che parte va il fumo?", "Da nessuna: un treno elettrico non fa fumo"],
+["Indovinello", "In una stanza ardono 10 candele e tu ne spegni 3. Quante candele restano a fine serata, quando le altre si sono consumate?", "3 (quelle spente)"],
+["Indovinello", "Una persona ha compiuto 40 anni ma ha festeggiato il compleanno nel giorno esatto solo 10 volte. In che giorno è nata?", "Il 29 febbraio"],
+["Indovinello", "Prima che fosse scoperto l'Everest, qual era la montagna più alta del mondo?", "L'Everest: era già la più alta"],
+["Indovinello", "Un orologio segna le 3 e un quarto: quanti gradi misura l'angolo tra la lancetta delle ore e quella dei minuti?", "7,5 gradi"],
+["Indovinello", "Qual è il numero che continua la serie 1, 11, 21, 1211, 111221? Suggerimento: leggi ad alta voce il numero precedente.", "312211"],
+["Indovinello", "Un uomo indica un ritratto e dice: «Non ho fratelli né sorelle, ma il padre di quest'uomo è il figlio di mio padre». Chi è nel ritratto?", "Suo figlio"],
+["Indovinello", "Al buio, in un cassetto ci sono 10 calzini neri e 10 bianchi: quanti ne devi prendere, al minimo, per essere sicuro di avere un paio dello stesso colore?", "3"],
+["Indovinello", "Una ninfea raddoppia ogni giorno e copre tutto il lago in 30 giorni. In quanti giorni ne copre metà?", "29"],
+["Indovinello", "Una lumaca è in fondo a un pozzo di 10 metri: di giorno sale 3 metri, di notte scivola giù di 2. In quanti giorni esce?", "8 giorni"],
+["Indovinello", "Vai a dormire alle 8 di sera e punti la vecchia sveglia a lancette alle 9 per dormire fino al mattino. Quanto dormi prima che suoni?", "Un'ora (suona alle 9 di sera)"],
+["Indovinello", "Due padri e due figli vanno a pescare e prendono 3 pesci, uno a testa, senza avanzarne. Com'è possibile?", "Sono in tre: nonno, padre e figlio"],
+["Indovinello", "Indovinello: ha tredici cuori ma nessun battito. Cos'è?", "Un mazzo di carte francesi (13 carte di cuori)"],
+["Indovinello", "Il medico ti dà 3 pastiglie e ti dice di prenderne una ogni mezz'ora: quanto tempo passa dalla prima all'ultima?", "Un'ora"],
+["Indovinello", "Indovinello: si getta quando serve e si ritira quando non serve più. Cos'è?", "L'ancora"],
+["Quiz", "A quale divinità romana deve il nome il mese di gennaio?", "Giano"],
+["Quiz", "Quale papa introdusse nel 1582 il calendario che usiamo ancora oggi?", "Gregorio XIII"],
+["Quiz", "Quale stretto separa la Spagna dal Marocco?", "Lo stretto di Gibilterra"],
+["Quiz", "Qual è la capitale del Marocco?", "Rabat"],
+["Quiz", "Qual è la capitale della Nigeria?", "Abuja"],
+["Quiz", "Qual è la capitale dell'Islanda?", "Reykjavík"],
+["Quiz", "Chi ha dipinto «Guernica»?", "Pablo Picasso"],
+["Quiz", "In quale città si trova «L'Ultima Cena» di Leonardo da Vinci?", "Milano"],
+["Quiz", "Secondo la tradizione, quanti furono i re di Roma?", "7"],
+["Quiz", "Quale elemento chimico ha come simbolo la lettera K?", "Il potassio"],
+["Quiz", "Qual è l'unico metallo liquido a temperatura ambiente (circa 20 °C)?", "Il mercurio"],
+["Quiz", "Chi ha dipinto «L'urlo»?", "Edvard Munch"],
+["Quiz", "Qual è il lago più profondo del mondo?", "Il Bajkal, in Russia"],
+["Quiz", "In quale piazza di New York scende la grande sfera luminosa allo scoccare della mezzanotte di Capodanno?", "Times Square"],
+["Quiz", "Quanti denti ha di solito un adulto, compresi quelli del giudizio?", "32"],
+["Prova", "Canta una canzone famosa a bocca chiusa: il tavolo deve indovinare il titolo entro 45 secondi."],
+["Prova", "Elenca i 12 mesi dell'anno in ordine alfabetico in 30 secondi: il tavolo controlla che l'ordine sia giusto.", "Agosto, aprile, dicembre, febbraio, gennaio, giugno, luglio, maggio, marzo, novembre, ottobre, settembre"],
+["Prova", "Conta da 1 a 30 battendo le mani al posto di ogni numero che contiene la cifra 3 o è multiplo di 3, senza sbagliare."],
+["Prova", "Racconta in 20 secondi la tua giornata, dal risveglio a questo momento, senza usare nessuna parola che contiene la lettera A: il tavolo ascolta e controlla."],
+["Prova", "Tieni in aria un tovagliolo di carta solo soffiando, per 10 secondi: hai 3 tentativi."],
+["Prova", "Stai in equilibrio su una gamba sola, con le braccia incrociate, per 30 secondi."],
+["Prova", "Metti 3 monete sul dorso della mano, lanciale in aria e riprendile tutte al volo con la stessa mano: hai 3 tentativi."],
+["Prova", "Mano destra sul naso e sinistra sull'orecchio destro; poi scambia (sinistra sul naso, destra sull'orecchio sinistro): fai 10 cambi di fila, veloce e senza sbagliare."],
+["Prova", "Disegna in aria un cerchio con una mano e un quadrato con l'altra, nello stesso momento, per 10 secondi: il tavolo giudica."],
+["Prova", "Fai un nodo a un tovagliolo usando una mano sola, in 30 secondi, senza appoggiarlo al tavolo."],
+["Prova", "Spiega le regole della tombola come a un alieno, in 30 secondi, senza mai dire «numero», «cartella» o «premio»."],
+["Prova", "Racconta una fiaba famosa al contrario, dalla fine all'inizio, in 45 secondi: il tavolo deve indovinare quale fiaba è."],
+["Prova", "Il tavolo sceglie un personaggio storico: rispondi a 3 domande del tavolo restando nel personaggio, senza mai ridere."],
+["Prova", "Inventa un augurio di buon anno di almeno 7 parole che iniziano tutte con la stessa lettera, in 45 secondi."],
+["Gioco di gruppo", "Batti con le dita sul tavolo il ritmo di una canzone famosa: il tavolo deve indovinare il titolo entro 60 secondi."],
+["Gioco di gruppo", "Di' la frase «Passami il pane» con 5 emozioni diverse: il tavolo deve indovinarne almeno 4."],
+["Gioco di gruppo", "A giro, ogni persona del tavolo dice un oggetto, fino a 10: alla fine devi ripeterli tutti nello stesso ordine."],
+["Gioco di gruppo", "Due persone del tavolo ti fanno domande insieme per 45 secondi: rispondi a tutte, senza ignorarne nessuna.", "", 3],
+["Gioco di gruppo", "Osserva per 5 secondi la persona davanti a te, poi chiudi gli occhi e descrivi come è vestita: servono almeno 4 dettagli giusti."],
+["Gioco di gruppo", "Il tavolo sceglie una parola vietata: per 60 secondi ti fa domande e tu rispondi senza mai dirla."],
+["Gioco di gruppo", "Il tavolo inventa una frase di 8 parole e la dice una volta sola: ripetila al contrario, parola per parola, senza errori."],
+["Gioco lampo", "Il presentatore legge una volta sola 7 cifre a caso: ripetile al contrario senza sbagliarne nessuna."],
+["Gioco lampo", "Fai girare una moneta sul tavolo e, prima che si fermi, di' 5 città italiane che non siano capoluoghi di regione."],
+["Gioco lampo", "Di' un animale per ogni lettera dalla A alla G, in ordine, in 20 secondi."],
+["Gioco lampo", "Di' 6 titoli di film che contengono un numero, in 30 secondi."],
+["Gioco lampo", "Di' 8 parole che finiscono in «-zione», in 25 secondi."],
+["Gioco lampo", "Di' 5 nomi di persona che contengono la lettera F, in 20 secondi."],
+["Mimo", "Mima la scena di un film famoso a tua scelta: il tavolo ha 60 secondi per indovinare il film."],
+["Mimo", "Mima un proverbio a tua scelta, senza parlare: il tavolo ha 60 secondi per indovinarlo."],
+["Mimo", "Mima 3 animali scelti dal tavolo usando solo la faccia, senza mani né versi: il tavolo deve indovinarli tutti in 60 secondi."]],
+[
+["Indovinello", "Quale cifra, se la capovolgi, aumenta di 3?", "Il 6 (diventa 9)"],
+["Indovinello", "Dieci persone si stringono la mano, ognuna una volta sola con ciascuna delle altre: quante strette di mano in tutto?", "45"],
+["Indovinello", "Un orologio batte 6 rintocchi in 5 secondi: in quanti secondi ne batte 12?", "11 (contano gli intervalli)"],
+["Indovinello", "In 24 ore, quante volte la lancetta dei minuti si sovrappone a quella delle ore?", "22"],
+["Indovinello", "Se l'altro ieri era domenica, che giorno sarà dopodomani?", "Giovedì"],
+["Indovinello", "Hai una bilancia a due piatti e 8 monete uguali, ma una pesa più delle altre: quante pesate bastano per trovarla di sicuro?", "2"],
+["Indovinello", "Che cosa puoi tenere nella mano sinistra, ma mai nella destra?", "Il gomito destro"],
+["Indovinello", "Qual è il numero più piccolo che si può dividere per 1, 2, 3, 4, 5 e 6 senza resto?", "60"],
+["Indovinello", "Scrivendo tutti i numeri da 1 a 100, quante volte scrivi la cifra 9?", "20"],
+["Indovinello", "Quale lettera continua la serie U, D, T, Q, C, S…?", "S (sette)"],
+["Indovinello", "Calcola a voce, senza carta: 1000 più 40, più 1000, più 30, più 1000, più 20, più 1000, più 10: quanto fa?", "4100"],
+["Quiz", "Quanto fa la somma di tutti i numeri del tabellone della tombola, da 1 a 90?", "4095"],
+["Quiz", "Qual è la capitale del Burkina Faso?", "Ouagadougou"],
+["Quiz", "Qual è il simbolo chimico del tungsteno?", "W"],
+["Quiz", "Quale pianeta del Sistema solare impiega più tempo a compiere una rotazione su se stesso che a fare un giro completo intorno al Sole?", "Venere"],
+["Quiz", "Quanto fa la radice quadrata di 1764?", "42"],
+["Quiz", "Che anno è, scritto in cifre arabe, il numero romano MCMXCIX?", "1999"],
+["Quiz", "In quale città si trova la tomba di Dante Alighieri?", "Ravenna"],
+["Quiz", "Chi ha scritto il romanzo «Il Gattopardo»?", "Giuseppe Tomasi di Lampedusa"],
+["Quiz", "Quanti spigoli ha un icosaedro?", "30"],
+["Quiz", "Quante tessere ha un domino classico, dal doppio zero al doppio sei?", "28"],
+["Quiz", "Quale imperatore romano fece costruire il grande vallo che attraversa il nord dell'Inghilterra?", "Adriano"],
+["Quiz", "In che anno monete e banconote in euro sono entrate in circolazione in Italia?", "2002 (1° gennaio)"],
+["Quiz", "In che anno è entrata in vigore la Costituzione italiana, proprio un 1° gennaio?", "1948"],
+["Prova", "Improvvisa in 90 secondi un rap di 8 versi che contenga i nomi di almeno 3 persone del tavolo.", "", 4],
+["Prova", "Il presentatore ti sussurra 5 parole: disegnale una alla volta su un tovagliolo, senza lettere né numeri, e il tavolo deve indovinarle tutte entro 90 secondi."],
+["Prova", "Conta da 1 a 21 alternando ogni numero con una lettera dell'alfabeto italiano (1, A, 2, B… 21, Z), senza fermarti e senza sbagliare."],
+["Prova", "Di' tutti i 12 segni zodiacali in 20 secondi.", "Ariete, Toro, Gemelli, Cancro, Leone, Vergine, Bilancia, Scorpione, Sagittario, Capricorno, Acquario, Pesci"],
+["Prova", "Imita 3 persone del tavolo, una dopo l'altra: gli altri devono riconoscerle tutte.", "", 4],
+["Prova", "Scrivi «TOMBOLA» al contrario, dalla A alla T, con la mano che non usi di solito, in 20 secondi: deve essere leggibile."],
+["Prova", "Racconta per un minuto la tua vita in terza persona, senza mai dire «io», «me» o «mio»."],
+["Prova", "Il tavolo ti mette davanti 12 oggetti e tu li guardi per 30 secondi: poi vengono coperti e devi elencarne almeno 10."],
+["Prova", "Chiudi gli occhi e di' «stop» quando pensi che sia passato esattamente un minuto: il presentatore cronometra e puoi sbagliare al massimo di 3 secondi."],
+["Prova", "Fai ridere il presentatore entro 60 secondi, senza toccarlo e senza parolacce: decide il tavolo se ha riso davvero."],
+["Prova", "Di' il mese di compleanno di ogni persona seduta al tavolo: puoi sbagliarne al massimo uno."],
+["Gioco di gruppo", "Orchestra umana: assegna a ogni persona del tavolo un suono da fare con voce, mani o posate e dirigete un brano famoso finché il presentatore non lo riconosce, entro 90 secondi.","",3],
+["Gioco di gruppo", "Storia a catena: tu dici la prima parola e ognuno ne aggiunge una a giro; entro 90 secondi la storia deve chiudersi con «buon anno» e avere senso per il tavolo.","",3],
+["Gioco di gruppo", "Telefono senza fili: inventa una frase di almeno 10 parole e sussurrala al vicino; se arriva all'ultimo del giro identica, hai vinto.","",4],
+["Gioco di gruppo", "Mentre ti tappi le orecchie, il tavolo sceglie un oggetto nella stanza: poi hai 90 secondi per trovarlo indicando con il dito, e tutti dicono solo «acqua», «fuochino» o «fuoco»."],
+["Gioco di gruppo", "Processo: il tavolo ti accusa di aver mangiato l'ultimo panettone. Hai 90 secondi per difenderti, poi si vota: ti serve la maggioranza."],
+["Gioco di gruppo", "Al tuo «tre», tutti dicono insieme una parola legata al Capodanno: avete 3 tentativi perché almeno metà del tavolo dica la stessa parola.","",3],
+["Gioco di gruppo", "Fai «Simone dice» con tutto il tavolo per 60 secondi, solo con gesti da seduti: vinci se almeno 3 persone sbagliano.","",5],
+["Mimo", "Mima in 90 secondi la storia di Cenerentola, senza parlare: il tavolo deve riconoscere almeno 5 momenti."],
+["Mimo", "Scegli tu 3 sport olimpici e mimali uno dopo l'altro senza parlare: il tavolo deve indovinarli tutti entro 90 secondi."],
+["Mimo", "Mima la tua giornata, dal risveglio a questo momento, senza parlare: il tavolo deve ricostruire almeno 6 azioni nell'ordine giusto."],
+["Mimo", "Mimo a catena: inventa un mimo di 10 secondi e mostralo solo al vicino, che lo ripete al successivo mentre gli altri non guardano; se l'ultimo indovina cosa mimavi, hai vinto.","",4],
+["Gioco lampo", "Trova in 30 secondi una parola italiana che contenga tutte e cinque le vocali."],
+["Gioco lampo", "Di' «buon anno» in 6 lingue diverse in 30 secondi: il tavolo può contestare quelle sbagliate."],
+["Gioco lampo", "Di' 10 animali che iniziano con 10 lettere diverse, in 30 secondi."]]].forEach((l,i)=>SB[i].push(...l));
+
 // Penitenze per livello
 const PEN={
  sorsi:{lose:["1 sorso","2 sorsi","3 sorsi","mezzo bicchiere","un bicchiere intero"],win:["Fai bere 1 sorso a chi vuoi","Fai bere 2 sorsi a chi vuoi","Fai bere 3 sorsi a chi vuoi","Fai bere mezzo bicchiere a chi vuoi","Tutti bevono un sorso, tranne te"]},
  pegni:{lose:["fai 10 saltelli","parla in rima fino al prossimo numero","indossa un oggetto scelto dal tavolo per 5 estrazioni","canta una strofa scelta dal tavolo","balla da solo per 20 secondi"],win:["Dai un pegno facile a chi vuoi","Dai un pegno a chi vuoi","Scegli chi canta una strofa","Scegli chi balla 20 secondi","Tutti ti fanno un inchino"]}
 };
 
-// Algoritmo: 35% banca fissa, 65% generatore; nessuna sfida ripetuta nella stessa partita.
-function makeChallenge(lv,used){
-  for(let k=0;k<40;k++){
+// Algoritmo: 20% banca fissa, 80% generatori; nessuna sfida ripetuta finché ce n'è una nuova.
+// Le sfide con un segreto (mimi, liste da ricordare) hanno lo stesso testo ma contenuto diverso: conta anche quello.
+const chKey=c=>/^(Mimo|Memoria)$/.test(c.t)||/«Sbircia»/.test(c.q)?c.q+'|'+c.a:c.q;
+// Gruppi che il presentatore può spegnere dalle impostazioni
+const GRUPPI={"Quiz e indovinelli":["Quiz","Indovinello","Storia","Geografia"],"Calcoli e logica":["Calcolo","Sequenza","Logica","Calendario","Intruso"],"Giochi di parole":["Gioco lampo","Anagramma","Scioglilingua"],"Mimi":["Mimo"],"Memoria":["Memoria"],"Smorfia":["Smorfia"],"Prove al tavolo":["Prova"],"Giochi di gruppo":["Gioco di gruppo"]};
+const gruppoDi=t=>Object.keys(GRUPPI).find(k=>GRUPPI[k].includes(t));
+// Spareggio: serve una domanda con una risposta sola, uguale per tutti, da dare per primi
+const daSpareggio=c=>!!c.a&&!/^(Mimo|Memoria|Prova|Gioco di gruppo|Gioco lampo)$/.test(c.t)&&!/Sbircia|Recita|ad alta voce|indizio|Vale anche se sbagli/.test(c.q);
+const MORRA={t:'Spareggio',q:'Sasso, carta e forbice: vince chi si aggiudica per primo 2 manche.',a:''};
+// n: giocatori collegati (alcune sfide ne richiedono un minimo, quarto campo della banca).
+// tel: chi gioca ha il telefono collegato; senza, niente mimi da leggere sul telefono.
+// off: gruppi spenti. duel: sfida per uno spareggio.
+function makeChallenge(lv,used,{n=Infinity,tel=true,off=[],duel=false}={}){
+  const seen=new Set(used),bank=b=>({t:b[0],q:risolvi(b[1]),a:b[2]||''});
+  const va=c=>!off.includes(gruppoDi(c.t))&&(tel||c.t!=='Mimo'||!c.a)&&(!duel||daSpareggio(c));
+  const B=SB[lv].filter(b=>(b[3]||2)<=Math.max(n,2)&&va(bank(b)));
+  let last=null;
+  for(let k=0;k<2000;k++){
     let c;
-    if(Math.random()<.35){const b=R(SB[lv]);c={t:b[0],q:b[1],a:b[2]||''}}
-    else{const x=R(TPL)(lv);c={t:x[0],q:x[1],a:x[2]||''}}
-    if(!used.includes(c.q))return c;
+    if(B.length&&Math.random()<.2)c=bank(R(B));
+    else{const x=R(TPL)(lv);c={t:x[0],q:x[1],a:x[2]||''};if(!va(c))continue}
+    if(!seen.has(chKey(c)))return c;
+    last=c;
   }
-  const b=R(SB[lv]);return{t:b[0],q:b[1],a:b[2]||''};
+  return last||(duel?MORRA:bank(R(SB[lv])));
 }
-
 
 const P=[["ambo","Ambo",2,30,"Facile"],["terno","Terno",3,45,"Media"],["quaterna","Quaterna",4,60,"Impegnativa"],["cinquina","Cinquina",5,75,"Difficile"],["tombola","Tombola",15,90,"Estrema"]];
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='tombola-capodanno-v1';
-const empty=()=>({gid:Date.now(),drawn:[],prizes:{},ch:null,used:[],log:[],pen:'sorsi',started:false});
-let synced=false,G=empty(),loaded=false,ref=null,canWrite=true,view='',voice=true,lastSeen=null,lastCh=null;
+const empty=()=>({gid:Date.now(),drawn:[],prizes:{},ch:null,used:[],pen:'sorsi',started:false,off:[],tab:{},game:1,att:null});
+let synced=false,G=empty(),loaded=false,ref=null,canWrite=true,view='',voice=true,snd=true,lastSeen=null,lastCh=null;
 let me={name:'',cards:[],marks:{gid:0,m:[]}};
-// identità stabile del telefono: il presentatore assegna le cartelle a questo id,
-// così ricaricare la pagina non cambia cartelle e non si possono rigenerare a piacere.
+// identità stabile del telefono: il presentatore assegna le cartelle a questo id, così a partita
+// iniziata ricaricare la pagina non le cambia. Ogni scheda del browser ha il suo id.
+const rnd=()=>crypto.randomUUID?crypto.randomUUID():'p'+Date.now()+'-'+Math.random().toString(36).slice(2);
+const sid=rnd(); // cambia a ogni apertura: prima dell'inizio, riaprire il sito dà cartelle nuove
 let pid='';
-try{pid=localStorage.getItem(KEY+'-pid')||'';if(!pid){pid=(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));localStorage.setItem(KEY+'-pid',pid)}}catch(e){pid='anon-'+Math.random().toString(36).slice(2)}
+async function initPid(){
+  try{pid=sessionStorage.getItem(KEY+'-pid')||''}catch(e){}
+  if(!pid){
+    let saved='';try{saved=localStorage.getItem(KEY+'-pid')||''}catch(e){}
+    if(!saved){saved=rnd();try{localStorage.setItem(KEY+'-pid',saved)}catch(e){}}
+    pid=saved;
+    // un'altra scheda aperta usa già questo id: qui gioca un'altra persona
+    if(navigator.locks){const free=await Promise.race([new Promise(r=>navigator.locks.request(KEY+saved,{ifAvailable:true},l=>{r(!!l);return l?new Promise(()=>{}):null}).catch(()=>r(true))),new Promise(r=>setTimeout(()=>r(true),1000))]);if(!free)pid=rnd()}
+    try{sessionStorage.setItem(KEY+'-pid',pid)}catch(e){}
+  }else if(navigator.locks)navigator.locks.request(KEY+pid,()=>new Promise(()=>{})).catch(()=>{});
+}
 
 let nCards=1;
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s){me.name=s.name||'';nCards=Math.min(6,Math.max(1,s.n|0||1));voice=s.voice!==false}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s){me.name=s.name||'';nCards=Math.min(6,Math.max(1,s.n|0||1));voice=s.voice!==false;snd=s.snd!==false}}catch(e){}
 // Le cartelle le assegna il presentatore e restano salvate sul telefono per questa partita.
-function keep(){try{localStorage.setItem(KEY,JSON.stringify({name:me.name,n:me.cards.length||nCards,voice}));
-  if(code)localStorage.setItem(KEY+'-me-'+code,JSON.stringify({cards:me.cards,marks:me.marks}))}catch(e){}}
+function keep(){try{localStorage.setItem(KEY,JSON.stringify({name:me.name,n:me.cards.length||nCards,voice,snd}));
+  if(code&&view==='giocatore')localStorage.setItem(KEY+'-me-'+code+pid,JSON.stringify({cards:me.cards,marks:me.marks}))}catch(e){}}
 function loadMine(c){me.cards=[];me.marks={gid:0,m:[]};
-  try{const d=JSON.parse(localStorage.getItem(KEY+'-me-'+c));if(d&&Array.isArray(d.cards)){me.cards=d.cards.filter(x=>Array.isArray(x)&&x.length===27);if(d.marks)me.marks=d.marks}}catch(e){}}
+  try{const d=JSON.parse(localStorage.getItem(KEY+'-me-'+c+pid));if(d&&Array.isArray(d.cards)){me.cards=d.cards.filter(x=>Array.isArray(x)&&x.length===27);if(d.marks)me.marks=d.marks}}catch(e){}}
 
-$('levels').innerHTML=P.map((p,i)=>`<div><b>${p[1]}</b><span class="dots">${'●'.repeat(i+1)}${'○'.repeat(4-i)}</span><br><small>Sfida ${p[4].toLowerCase()} · ${p[3]} secondi<br>Se fallisci: ${PEN.sorsi.lose[i]} o un pegno</small></div>`).join('')+'<div><b>Migliaia di sfide</b><small>Indovinelli, quiz, calcoli, mimi, scioglilingua e giochi di gruppo, generati ogni volta: mai la stessa sfida due volte in una partita.</small></div>';
+$('levels').innerHTML=P.map((p,i)=>`<div><b>${p[1]}</b><small>Sfida ${p[4].toLowerCase()}<br>Se fallisci: ${PEN.sorsi.lose[i]} o un pegno</small></div>`).join('');
 
 /* ---------- cartelle ---------- */
 function genCard(){
@@ -453,9 +1273,9 @@ function genCard(){
     const cnt=Array(9).fill(1);let extra=6;
     while(extra){const c=Math.floor(Math.random()*9);if(cnt[c]<3){cnt[c]++;extra--}}
     const g=[0,1,2].map(()=>Array(9).fill(0)),rows=[0,0,0];let ok=true;
-    const order=[...cnt.keys()].sort((a,b)=>cnt[b]-cnt[a]);
+    const order=shuffle([...cnt.keys()]).sort((a,b)=>cnt[b]-cnt[a]);
     for(const c of order){
-      const free=[0,1,2].filter(r=>rows[r]<5).sort((a,b)=>rows[a]-rows[b]||Math.random()-.5);
+      const free=shuffle([0,1,2]).filter(r=>rows[r]<5).sort((a,b)=>rows[a]-rows[b]);
       if(free.length<cnt[c]){ok=false;break}
       free.slice(0,cnt[c]).forEach(r=>{g[r][c]=1;rows[r]++});
     }
@@ -463,8 +1283,7 @@ function genCard(){
     for(let c=0;c<9;c++){
       const lo=c?c*10:1,hi=c===8?90:c*10+9,pool=[];
       for(let n=lo;n<=hi;n++)pool.push(n);
-      pool.sort(()=>Math.random()-.5);
-      const pick=pool.slice(0,cnt[c]).sort((a,b)=>a-b);let k=0;
+      const pick=shuffle(pool).slice(0,cnt[c]).sort((a,b)=>a-b);let k=0;
       for(let r=0;r<3;r++)if(g[r][c])g[r][c]=pick[k++];
     }
     return g.flat();
@@ -479,17 +1298,16 @@ function level(card,set){
 }
 
 /* ---------- collegamento tramite relè pubblico (funziona su reti diverse) ---------- */
-// Presentatore e telefoni non si collegano direttamente tra loro (con NAT e reti
-// diverse spesso fallisce): si scambiano messaggi tramite un broker MQTT pubblico
-// su WebSocket sicuro. Il presentatore tiene la partita e pubblica lo stato;
-// i telefoni gli mandano saluti, richieste cartelle e vincite.
+// Il computer del presentatore fa da centrale: tiene la partita e la manda a ogni telefono.
+// Presentatore e telefoni non si collegano direttamente (tra reti diverse spesso fallisce):
+// si scambiano messaggi tramite un broker MQTT pubblico su WebSocket sicuro.
 const PFX='tombola-capodanno-2027';
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ';
 const newCode=()=>Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join('');
 const cleanCode=v=>String(v||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,6);
-const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
-let mq=null,code='',players={},claims=[],fresh=new Set(),cardBook={};
-let keepAliveT=null,watchT=null,lastMsgAt=0,wakeLock=null,closedGame=false,brokerIdx=0;
+let mq=null,code='',players={},claims=[],fresh=new Set(),cardBook={},brokerIdx=0;
+let keepAliveT=null,watchT=null,lastMsgAt=0,wakeLock=null,closedGame=false;
 // Schermo sempre acceso durante la partita: se il telefono si blocca, il collegamento cade.
 async function keepAwake(){try{if('wakeLock' in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>wakeLock=null)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;keepAwake();
@@ -498,47 +1316,65 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
 function setLive(k){const e=$('live');e.dataset.k=k;
   e.textContent={wait:'Collegamento…',
     on:view==='presentatore'?(G.started||G.drawn.length?`Partita in corso · ${G.drawn.length} estratti`:'Partita aperta: i giocatori possono entrare')
-      :view==='giocatore'?'Collegato al tabellone':'Pronto',
+      :view==='giocatore'?(closedGame?'In attesa della prossima partita':'Collegato al tabellone'):'Pronto',
     off:'Non collegato'}[k]}
 function setConn(msg){const c=$('conn');c.hidden=!msg;c.textContent=msg||''}
 function normalize(g){g=JSON.parse(JSON.stringify(g||{}));
   g.used=Array.isArray(g.used)?g.used.filter(x=>typeof x==='string'):[];
   if(!['sorsi','pegni','no'].includes(g.pen))g.pen='sorsi';
-  g.log=Array.isArray(g.log)?g.log.filter(x=>typeof x==='string'):[];
+  g.off=Array.isArray(g.off)?g.off.filter(x=>typeof x==='string'):[];
+  if(!g.tab||typeof g.tab!=='object')g.tab={};
+  g.game=Math.max(1,g.game|0);
   if(!g.prizes||typeof g.prizes!=='object'||Array.isArray(g.prizes))g.prizes={};
   g.drawn=Array.isArray(g.drawn)?[...new Set(g.drawn.map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=90))]:[];
   if(!g.gid)g.gid=Date.now();
   if(g.ch&&!(g.ch.lv>=0&&g.ch.lv<5))g.ch=null;
+  if(g.ch&&g.ch.duel&&!(Array.isArray(g.ch.duel)&&g.ch.duel.length>1))delete g.ch.duel;
   g.started=!!g.started||g.drawn.length>0;
   return g}
 // Ai telefoni la risposta della sfida arriva solo quando il presentatore la mostra.
-function sanitizeState(g){const c=JSON.parse(JSON.stringify(g));if(c.ch&&!c.ch.show)c.ch.a='';return c}
+function sanitizeState(g){const c=JSON.parse(JSON.stringify(g));c.used=[];
+  c.tab=Object.values(c.tab||{}); // gli id dei telefoni non escono dal presentatore
+  if(c.ch){if(!c.ch.show)c.ch.a='';delete c.ch.pid;if(c.ch.duel)c.ch.duel=c.ch.duel.map(d=>({name:d.name}))}return c}
+// Stato per un telefono: chi deve mimare riceve, solo lui, che cosa mimare. Il tempo viaggia come
+// millisecondi rimasti, così non conta se l'orologio del telefono è sfasato.
 const topicState=()=>`${PFX}/${code}/state`;
 const topicHost=()=>`${PFX}/${code}/host`;
 const topicPlayer=pid=>`${PFX}/${code}/p/${pid}`;
+function stateFor(pid){const g=sanitizeState(G),ch=G.ch,pl=players[pid];
+  if(ch){if(ch.endsAt)g.ch.left=ch.endsAt-Date.now();
+    g.ch.mine=!!pl&&(ch.duel?ch.duel.some(d=>d.pid===pl.pid):!!ch.pid&&pl.pid===ch.pid);
+    if(ch.t==='Mimo'&&ch.pid&&pl&&pl.pid===ch.pid)g.ch.secret=ch.a}
+  return{type:'state',G:g,players:playerList()}}
+function sendToPlayer(pid,msg){if(mq&&mq.connected)try{mq.publish(topicPlayer(pid),JSON.stringify(msg),{qos:1})}catch(e){}}
+function sendState(pid){sendToPlayer(pid,stateFor(pid))}
+const isLocked=()=>!!G.started||G.drawn.length>0;
+const bookOf=pid=>Object.prototype.hasOwnProperty.call(cardBook,pid)?cardBook[pid]:null;
 
 function persistHost(){try{localStorage.setItem(KEY+'-g-'+code,JSON.stringify(G));localStorage.setItem(KEY+'-cards-'+code,JSON.stringify(cardBook));localStorage.setItem(KEY+'-host',code)}catch(e){}}
-function sendToPlayer(pid,msg){if(mq&&mq.connected)try{mq.publish(topicPlayer(pid),JSON.stringify(msg),{qos:1})}catch(e){}}
 function sendCards(pid){sendToPlayer(pid,{type:'cards',cards:cardBook[pid].cards})}
-function assignCards(pid,name,n){
-  if(!cardBook[pid]){const k=Math.min(6,Math.max(1,n|0||1));cardBook[pid]={name,cards:Array.from({length:k},()=>genCard())}}
-  cardBook[pid].name=name;persistHost();sendCards(pid);
+const dealCards=n=>Array.from({length:Math.min(6,Math.max(1,n|0||1))},()=>genCard());
+function assignCards(pid,name,n,sid){
+  const b=bookOf(pid);
+  if(!b)cardBook[pid]={name,sid,cards:dealCards(n)};
+  else{if(!isLocked()&&b.sid!==sid)b.cards=dealCards(n);b.sid=sid;b.name=name}
+  persistHost();sendCards(pid);
 }
 function playerList(){return Object.values(players).map(p=>p.name)}
 function broadcast(){if(view!=='presentatore'||!mq||!mq.connected)return;
-  try{mq.publish(topicState(),JSON.stringify({type:'state',G:sanitizeState(G),players:playerList(),ts:Date.now()}),{qos:1,retain:true})}catch(e){}}
+  try{mq.publish(topicState(),JSON.stringify({type:'state',G:sanitizeState(G),players:playerList()}),{qos:1,retain:true})}catch(e){}
+  Object.keys(players).forEach(sendState)}
 function save(){if(view!=='presentatore')return;persistHost();broadcast()}
 
 function leave(){
-  clearInterval(keepAliveT);clearInterval(watchT);keepAliveT=watchT=null;lastMsgAt=0;
+  clearInterval(keepAliveT);clearInterval(watchT);clearTimeout(attT);keepAliveT=watchT=null;lastMsgAt=0;
   if(mq){try{mq.end(true)}catch(e){}}
   mq=null;players={};claims=[];code='';loaded=false;synced=false;ref=null;G=empty();
 }
 // Si collega al primo broker che risponde; se cade, la libreria riprova da sola.
 function connectBroker(onConnect,onMessage){
   if(!window.mqtt){setLive('off');setConn('Non riesco a caricare il collegamento: controlla la connessione a internet e ricarica la pagina.');return}
-  const url=BROKERS[brokerIdx%BROKERS.length];
-  const client=mq=mqtt.connect(url,{clean:true,reconnectPeriod:2000,connectTimeout:9000,keepalive:30,
+  const client=mq=mqtt.connect(BROKERS[brokerIdx%BROKERS.length],{clean:true,reconnectPeriod:2000,connectTimeout:9000,keepalive:30,
     clientId:'tombola-'+Math.random().toString(36).slice(2,12)});
   let opened=false;
   client.on('connect',()=>{if(mq!==client)return;opened=true;onConnect()});
@@ -557,82 +1393,89 @@ function startHost(c){
   leave();code=c;
   G={...empty(),code:c};
   cardBook={};
-  if(!isNew){try{const g=JSON.parse(localStorage.getItem(KEY+'-g-'+c));if(g)G=normalize(g);
+  if(!isNew){try{const g=JSON.parse(localStorage.getItem(KEY+'-g-'+c));if(g){G=normalize(g);G.att=null}
     const b=JSON.parse(localStorage.getItem(KEY+'-cards-'+c));if(b&&typeof b==='object')cardBook=b}catch(e){}}
   loaded=true;canWrite=true;setLive('wait');setConn('');
   connectBroker(()=>{
     mq.subscribe(topicHost(),{qos:1});
     synced=true;ref=true;fresh.delete(c);setLive('on');setConn('');persistHost();broadcast();render();keepAwake();
-    clearInterval(keepAliveT);
-    keepAliveT=setInterval(()=>{const now=Date.now();
-      for(const k of Object.keys(players))if(now-players[k].lastSeen>30000)delete players[k];
-      broadcast();render()},8000);
+    clearInterval(keepAliveT);keepAliveT=setInterval(()=>{const now=Date.now();
+      for(const k of Object.keys(players))if(now-players[k].lastSeen>75000)delete players[k]; // telefono sparito senza salutare
+      broadcast()},8000);
   },(t,d)=>{if(t===topicHost())onPlayerMsg(d)});
   render();
 }
 function onPlayerMsg(d){
   if(!d||typeof d!=='object')return;
-  const pid=String(d.pid||'').slice(0,64);if(!pid)return;
-  const name=String(d.name||'Senza nome').slice(0,30);
-  if(d.type==='ping'){if(players[pid])players[pid].lastSeen=Date.now();broadcast();return}
-  if(d.type==='hello'){
-    if((G.started||G.drawn.length)&&!cardBook[pid]){sendToPlayer(pid,{type:'closed'});return}
-    players[pid]={name,pid,lastSeen:Date.now()};assignCards(pid,name,d.n);broadcast();render();return}
+  // telefono collegato ma non in elenco: chiedigli di ripresentarsi
+  const who=pid=>sendToPlayer(pid,{type:'who'});
+  if(d.type==='ping'){const p=String(d.pid||'').slice(0,64);
+    if(players[p]){players[p].lastSeen=Date.now();sendState(p)}else if(bookOf(p))who(p);return}
+  const name=String(d.name||'').replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,30)||'Senza nome';
+  const pid=String(d.pid||'').slice(0,64);
+  if(d.type==='hello'){if(!pid)return;
+    if(isLocked()&&!bookOf(pid)){sendToPlayer(pid,{type:'closed'});return}
+    players[pid]={name,pid,lastSeen:Date.now()};if(G.tab[pid])G.tab[pid].name=name;assignCards(pid,name,d.n,String(d.sid||''));broadcast();render();return}
   if(d.type==='cards'){ // aggiungere/togliere cartelle solo prima della prima estrazione
-    const pl=players[pid];if(!pl||G.started||G.drawn.length||!cardBook[pid])return;
+    const pl=players[pid];if(!pl||isLocked()||!bookOf(pid))return;
     pl.lastSeen=Date.now();
-    const k=Math.min(6,Math.max(1,d.n|0||1)),cards=cardBook[pid].cards;
+    const k=Math.min(6,Math.max(1,d.n|0||1)),cards=cardBook[pl.pid].cards;
     while(cards.length<k)cards.push(genCard());
     cards.length=k;persistHost();sendCards(pid);return}
   if(d.type==='claim'){
     const lv=+d.lv;if(!(lv>=0&&lv<5)||G.prizes[P[lv][0]])return;
-    const pl=players[pid];if(!pl||!cardBook[pid])return;
+    const pl=players[pid];if(!pl||!bookOf(pid)){who(pid);return}
     pl.lastSeen=Date.now();
+    const marks=Array.isArray(d.marks)?d.marks:[];
     // verifica sulle cartelle assegnate dal presentatore, non su quelle dichiarate dal telefono
     const set=new Set(G.drawn);let best=-1;
     cardBook[pid].cards.forEach((card,i)=>{
-      const m=new Set(((d.marks||[])[i]||[]).map(Number).filter(n=>set.has(n)&&card.includes(n)));
+      const m=new Set((Array.isArray(marks[i])?marks[i]:[]).map(Number).filter(n=>set.has(n)&&card.includes(n)));
       best=Math.max(best,level(card,m));
     });
     if(best<lv)return; // numeri non validi: ignorata
-    if(!claims.some(x=>x.pid===pid&&x.lv===lv))claims.push({pid,name,lv,at:Date.now()});
+    if(!claims.some(x=>x.pid===pl.pid&&x.lv===lv))claims.push({pid,name:pl.name,lv,at:Date.now()});
     processQueue();
   }
 }
 
 /* giocatore */
 function startPlayer(c){
-  leave();code=c;closedGame=false;loadMine(c);
-  setLive('wait');setConn('');
+  const old=code===c&&loaded?G:null; // stesso tavolo: durante il ricollegamento restano a schermo gli ultimi numeri
+  leave();code=c;closedGame=false;loadMine(c);if(old){G=old;loaded=true}
+  setLive('wait');setConn('');startWatchdog();
   connectBroker(()=>{
     mq.subscribe([topicState(),topicPlayer(pid)],{qos:1});
-    setConn('');sendHello();startWatchdog();keepAwake();
+    claimed={};lastMsgAt=Date.now();if(!closedGame)setConn('');sendHello();keepAwake();
   },(t,d)=>{
     lastMsgAt=Date.now();
-    if(t===topicPlayer(pid)){
-      if(d.type==='closed'){closedGame=true;synced=false;setLive('off');
-        setConn('La partita è già iniziata e le cartelle sono bloccate: non puoi entrare ora. Chiedi al presentatore di azzerare i numeri o creare una nuova partita.');
-        return}
-      if(d.type==='cards'&&Array.isArray(d.cards)){me.cards=d.cards.filter(x=>Array.isArray(x)&&x.length===27);nCards=me.cards.length||nCards;keep();render()}
-      return}
-    if(t===topicState()&&d.type==='state'){G=normalize(d.G);loaded=true;synced=true;ref=true;setLive('on');setConn('');render()}
+    if(d.type==='closed'){closedGame=true;me.cards=[];setLive('on');
+      setConn('La partita è già iniziata: non puoi entrare adesso. Resta su questa pagina: quando il presentatore azzera i numeri entri da solo.');render();return}
+    if(d.type==='cards'&&Array.isArray(d.cards)){closedGame=false;setConn('');setLive('on');me.cards=d.cards.filter(x=>Array.isArray(x)&&x.length===27);nCards=me.cards.length||nCards;keep();render();return}
+    if(d.type==='who'){claimed={};sendHello();return}
+    if(d.type!=='state')return;G=normalize(d.G);loaded=true;synced=true;ref=true;setLive('on');if(!closedGame)setConn('');
+    if(G.ch&&G.ch.left!=null)G.ch.endsAt=Date.now()+Number(G.ch.left);
+    if(closedGame&&!isLocked())sendHello(); // partita azzerata: ora si può entrare
+    render();
   });
   render();
 }
-function sendToHost(m){if(mq&&mq.connected&&!closedGame)try{mq.publish(topicHost(),JSON.stringify(m),{qos:1})}catch(e){}}
-function sendHello(){sendToHost({type:'hello',name:me.name||'Senza nome',pid,n:me.cards.length||nCards})}
-function claim(lv){sendToHost({type:'claim',lv,name:me.name||'Senza nome',pid,marks:me.cards.map((_,i)=>me.marks.m[i]||[])});claimed[G.gid+':'+lv]=1;render()}
-let claimed={};
 function startWatchdog(){
-  clearInterval(watchT);
+  clearInterval(watchT);keepAwake();
   watchT=setInterval(()=>{
-    if(view!=='giocatore'||closedGame)return;
+    if(view!=='giocatore')return;
     sendToHost({type:'ping',pid});
-    if(!me.cards.length)sendHello(); // cartelle mai arrivate: richiedile
+    if(!me.cards.length&&!closedGame)sendHello(); // cartelle mai arrivate: richiedile
+    if(synced&&!G.ch){claimed={};render()} // richiesta di premio andata persa: rimandala
     if(loaded&&Date.now()-lastMsgAt>20000){synced=false;setLive('wait');
       setConn('Il presentatore non risponde: controlla che la sua pagina sia aperta. Intanto riprovo…');sendHello()}
   },8000);
 }
+function sendToHost(m){if(mq&&mq.connected)try{mq.publish(topicHost(),JSON.stringify(m),{qos:1})}catch(e){}}
+function sendHello(){sendToHost({type:'hello',name:me.name||'Senza nome',pid,sid,n:me.cards.length||nCards})}
+function claim(lv){sendToHost({type:'claim',lv,name:me.name||'Senza nome',pid,marks:me.cards.map((_,i)=>me.marks.m[i]||[])});claimed[G.gid+':'+lv]=1;render()}
+let claimed={};
+let cardIdx=0;
 
 /* ---------- viste ---------- */
 function route(){
@@ -646,9 +1489,11 @@ function route(){
   if(!view&&!$('jname').value)$('jname').value=me.name;
   $('vChoose').hidden=!!view;$('vHost').hidden=view!=='presentatore';$('vPlay').hidden=view!=='giocatore';
   $('sub').innerHTML=view?`Partita <b class="code">${esc(code)}</b> · <a href="#">Esci</a>`:'Ogni vincita è una sfida';
-  $('hCode').textContent=code;$('hCode2').textContent=code;
+  document.querySelector('h1').textContent=view==='giocatore'?me.name:'Tombola di Capodanno';
+  $('hCode').textContent=code;
+  document.body.classList.toggle('home',!view);document.body.classList.toggle('host',view==='presentatore');
   if(view==='presentatore')drawInvite();
-  $('note').textContent=view==='presentatore'?'Tieni questa pagina aperta per tutta la partita: è lei a collegare i telefoni.':view==='giocatore'?'Tieni il telefono in orizzontale. Le tue cartelle restano le stesse anche se ricarichi la pagina.':'';
+  $('note').textContent=view==='presentatore'?'Tieni questa pagina aperta per tutta la partita: è lei a collegare i telefoni.':view==='giocatore'?'Tieni il telefono in orizzontale. Se riapri la pagina prima dell\'inizio ricevi cartelle nuove; a partita iniziata restano le tue.':'';
   try{const l=localStorage.getItem(KEY+'-host');$('resume').hidden=!l;$('resume').dataset.c=l||'';$('resume').textContent=l?`Riprendi la tua partita ${l}`:''}catch(e){$('resume').hidden=true}
   render();
 }
@@ -656,16 +1501,19 @@ function joinLink(){return location.href.split('#')[0]+'#gioca-'+code}
 function drawInvite(){
   const link=joinLink();$('jLink').textContent=link;
   const q=$('qr');q.innerHTML='';
-  if(window.QRCode&&/^https?:/.test(location.href)){try{new QRCode(q,{text:link,width:168,height:168,colorDark:'#3a2400',colorLight:'#ffffff'})}catch(e){}}
+  if(window.QRCode&&/^https?:/.test(location.href)){try{new QRCode(q,{text:link,width:400,height:400,colorDark:'#2b1a0c',colorLight:'#ffffff'})}catch(e){}}
   q.hidden=!q.firstChild;
 }
 addEventListener('hashchange',route);
+// chi chiude la pagina sparisce subito dall'elenco; se il browser la ripesca dalla memoria, si ricarica
+addEventListener('pagehide',()=>{if(mq)try{mq.end(true)}catch(e){}});
+addEventListener('pageshow',e=>{if(e.persisted){ricarico=true;location.reload()}});
 $('goHost').onclick=()=>{const c=newCode();fresh.add(c);$('hErr').hidden=true;location.hash='host-'+c};
 function join(){
   const c=cleanCode($('jcode').value),n=$('jname').value.trim();
   const err=$('pErr');err.hidden=true;
   if(!n){err.hidden=false;err.textContent='Scrivi il tuo nome.';$('jname').focus();return}
-  if(c.length<4){err.hidden=false;err.textContent='Il codice ha 6 lettere.';$('jcode').focus();return}
+  if(c.length!==6){err.hidden=false;err.textContent='Il codice ha 6 lettere.';$('jcode').focus();return}
   me.name=n;keep();
   if(location.hash==='#gioca-'+c)route();else location.hash='gioca-'+c;
 }
@@ -675,31 +1523,63 @@ $('jcode').oninput=e=>{const v=cleanCode(e.target.value);if(v!==e.target.value)e
 $('resume').onclick=e=>{const c=e.target.dataset.c;if(c)location.hash='host-'+c};
 $('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(joinLink());$('copyLink').textContent='Link copiato'}catch(e){$('copyLink').textContent='Copia a mano il link qui sopra'}setTimeout(()=>$('copyLink').textContent='Copia il link',2500)};
 
-// Premio automatico: il primo giocatore verificato per il premio in palio riceve subito la sfida, su tutti gli schermi.
+// Premio automatico. Se altri giocatori collegati hanno lo stesso premio sulle cartelle ma non l'hanno
+// ancora coperto, si aspettano pochi secondi: chi lo copre in tempo va allo spareggio.
+const ATTESA=8000;
+let attT=null;
 function processQueue(){
   if(view!=='presentatore'||G.ch)return;
   const nx=openPrize();
   claims=claims.filter(x=>x.lv>=nx&&!G.prizes[P[x.lv][0]]);
-  const q=claims.find(x=>x.lv===nx);
-  if(!q)return;
-  claims=claims.filter(x=>x!==q);
-  launchFor(q.name,q.lv);
+  const q=claims.filter(x=>x.lv===nx);
+  if(!q.length){if(G.att){G.att=null;clearTimeout(attT);render();save()}return}
+  const set=new Set(G.drawn),rivali=Object.values(players).some(p=>!q.some(x=>x.pid===p.pid)&&bookOf(p.pid)&&cardBook[p.pid].cards.some(c=>level(c,set)>=nx));
+  if(!rivali)return assegna();
+  const nuova=!G.att;
+  G.att={lv:nx,names:q.map(x=>x.name)};
+  if(nuova){clearTimeout(attT);attT=setTimeout(assegna,ATTESA);sfx('vincita');speak(`${P[nx][1]} di ${q[0].name}. Qualcun altro?`)}
+  render();save();
+}
+function assegna(){
+  clearTimeout(attT);G.att=null;
+  if(view!=='presentatore'||G.ch)return;
+  const nx=openPrize(),q=claims.filter(x=>x.lv===nx);
+  claims=claims.filter(x=>x.lv!==nx);
+  if(!q.length){render();save();return}
+  if(q.length===1)launchFor(q[0].name,nx,q[0].pid);
+  else launchFor(X_list(q.map(x=>x.name)),nx,'',q.map(x=>({name:x.name,pid:x.pid})));
 }
 
+/* ---------- classifica della serata ---------- */
+const rank=()=>Object.values(G.tab||{}).sort((a,b)=>b.p-a.p||b.s-a.s||String(a.name).localeCompare(String(b.name),'it'));
+const rankTxt=x=>`${x.p} ${x.p===1?'premio':'premi'} · ${x.s} ${x.s===1?'superata':'superate'}`;
+const rankHTML=(n,corta)=>rank().slice(0,n).map(x=>`<li><b>${esc(x.name)}</b><span>${corta?x.p:rankTxt(x)}</span></li>`).join('');
+
+/* ---------- suoni (solo dal presentatore) e vibrazione (telefoni) ---------- */
+let ac=null;
+const SUONI={estratto:[[230,0,.07],[170,.08,.08],[260,.18,.12]],vincita:[[523,0,.16],[659,.12,.16],[784,.24,.4]],ok:[[659,0,.14],[784,.12,.14],[1047,.24,.45]],no:[[311,0,.25],[233,.24,.5]],
+  tempo:[[440,0,.16,'square',.07],[440,.24,.16,'square',.07],[330,.48,.5,'square',.07]],tombola:[[523,0,.18],[659,.15,.18],[784,.3,.18],[1047,.45,.3],[784,.7,.18],[1047,.85,.8]]};
+function sfx(k){
+  if(!snd||view!=='presentatore'||(navigator.userActivation&&!navigator.userActivation.hasBeenActive))return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+    for(const [f,t,d,type='triangle',v=.22] of SUONI[k]){const o=ac.createOscillator(),g=ac.createGain(),t0=ac.currentTime+t+.02;
+      o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+d)}
+  }catch(e){}
+}
+const buzz=x=>{try{if(navigator.vibrate)navigator.vibrate(x)}catch(e){}}; // su iPhone il browser non lo permette
 
 function smorfiaHTML(n){return n?`<b>${esc(S[n][0])}</b><span>${esc(S[n][1])}</span>`:'<b>In attesa</b><span>Il primo numero sta per uscire</span>'}
 function openPrize(){return P.findIndex(p=>!G.prizes[p[0]])}
 
 function render(){
-  if(view==='presentatore'){renderHost();setLive($('live').dataset.k);
-    const inv=document.querySelector('.invite h2');
-    if(inv)inv.textContent=G.started||G.drawn.length?'Partita iniziata: nuovi giocatori non possono entrare':'Fai entrare i giocatori';
-    $('copyLink').disabled=!!(G.started||G.drawn.length);}
+  if(view==='presentatore'){renderHost();setLive($('live').dataset.k);}
   if(view==='giocatore')renderPlay();
   renderCh();
   const last=G.drawn[G.drawn.length-1];
   if(last!==lastSeen){
-    if(lastSeen!==null&&last){for(const b of[$('ball'),$('pBall')]){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
+    if(lastSeen!==null&&last){for(const b of[$('ball'),$('pBall')]){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
+      if(view==='giocatore'&&me.cards.some(c=>c.includes(last)))buzz(180)}
     lastSeen=last??null;
   }
 }
@@ -718,6 +1598,17 @@ function boardHTML(){
 }
 $('board').innerHTML=boardHTML();
 
+const gameOver=()=>openPrize()<0&&!G.ch;
+let endSeen=0;
+function showEnd(){
+  const w=G.prizes.tombola;
+  $('endT').textContent=w?`Tombola di ${w.name}!`:'Partita finita';
+  $('endL').innerHTML=P.map(p=>{const x=G.prizes[p[0]];return `<li><b>${p[1]}</b>${x?`<div>${esc(x.name)} <span>${x.ok===false?'penitenza':'sfida superata'}</span></div>`:''}</li>`}).join('');
+  const col=['#cf2430','#f7b92f','#fbf1dc','#59d38c'];
+  $('conf').innerHTML=Array.from({length:44},(_,i)=>`<i style="left:${Math.random()*100}%;background:${col[i%4]};animation-delay:-${(Math.random()*4).toFixed(2)}s;animation-duration:${(3+Math.random()*3).toFixed(2)}s"></i>`).join('');
+  const more=G.game>1;$('endRT').hidden=$('endR').hidden=!more;$('endR').innerHTML=more?rankHTML(5):'';
+  $('dEnd').classList.add('open');sfx('tombola');
+}
 function renderHost(){
   const set=new Set(G.drawn),last=G.drawn[G.drawn.length-1];
   document.querySelectorAll('.cell').forEach(e=>{const n=+e.dataset.n;e.classList.toggle('on',set.has(n));e.classList.toggle('last',n===last);e.setAttribute('aria-pressed',set.has(n))});
@@ -726,19 +1617,24 @@ function renderHost(){
   $('cnt').textContent=G.drawn.length+(G.drawn.length===1?' estratto':' estratti');
   $('left').textContent=(90-G.drawn.length)+' rimasti';
   $('hist').innerHTML=G.drawn.slice(-12).reverse().map(n=>`<i>${n}</i>`).join('');
-  const busy=!!G.ch;
-  $('draw').disabled=!canWrite||!loaded||busy||G.drawn.length>=90;
-  $('draw').textContent=busy?'Sfida in corso':'Estrai';
+  const busy=!!G.ch||!!G.att,over=gameOver();
+  $('vHost').classList.toggle('lobby',!isLocked());
+  $('draw').disabled=!canWrite||!loaded||busy||(!over&&G.drawn.length>=90);
+  $('draw').textContent=G.att?'Controllo i pareggi…':busy?'Sfida in corso':over?'Nuova partita':isLocked()?'Estrai':'Estrai il primo numero';
+  $('hAtt').hidden=!G.att;$('hAtt').innerHTML=G.att?`<b>${P[G.att.lv][1]}!</b>${esc(X_list(G.att.names))}. Chi altro ce l'ha lo copra subito: si va allo spareggio.`:'';
+  if(over&&endSeen!==G.gid){endSeen=G.gid;showEnd()}
   for(const id of['undo','reset'])$(id).disabled=!canWrite||!loaded||busy;
-  $('voice').checked=voice;
+  $('voice').checked=voice;$('snd').checked=snd;
+  document.querySelectorAll('#types input').forEach(e=>{e.checked=!G.off.includes(e.value)});
   if(document.activeElement!==$('pen'))$('pen').value=G.pen||'sorsi';$('pen').disabled=!canWrite||!loaded;
   const nx=openPrize();
   $('hPrizes').innerHTML=P.map((p,i)=>{
     const w=G.prizes[p[0]];
-    return `<button class="prize${w?' done':''}${i===nx?' next':''}" data-p="${i}" ${w||busy||!canWrite?'disabled':''}><b>${p[1]}</b><small>${w?'Sfida superata da '+esc(w.name):`Sfida ${p[4].toLowerCase()} · parte da sola quando qualcuno lo fa`}</small></button>`;
+    return `<button class="prize${w?' done':''}${i===nx?' next':''}" data-p="${i}" ${w||busy||!canWrite||i!==nx?'disabled':''}><b>${p[1]}</b><small>${w?'Vinto da '+esc(w.name)+(w.ok===false?' · penitenza':' · sfida superata'):i===nx?`In palio ora · sfida ${p[4].toLowerCase()}`:`Sfida ${p[4].toLowerCase()}`}</small></button>`;
   }).join('');
-  const pl=playerList();$('hPlayers').textContent=pl.length?`Collegati (${pl.length}): ${pl.join(', ')}`:'Nessun giocatore collegato per ora.';
-  $('hLog').innerHTML=G.log.slice(-8).reverse().map(l=>`<li>${esc(l)}</li>`).join('');
+const pl=playerList();$('hCount').textContent=pl.length===1?'1 giocatore':`${pl.length} giocatori`;
+  $('hPlayers').innerHTML=pl.length?pl.map(n=>`<i>${esc(n)}</i>`).join(''):'<span class="hint">Nessuno collegato per ora.</span>';
+const r=rankHTML(6);$('hRankT').hidden=!r;$('hRank').innerHTML=r;
 }
 
 function renderPlay(){
@@ -746,70 +1642,95 @@ function renderPlay(){
   $('pBig').textContent=last??'–';
   $('pSmorfia').innerHTML=smorfiaHTML(last);
   if(document.activeElement!==$('pname'))$('pname').value=me.name;
+  document.querySelector('h1').textContent=me.name;
   if(!me.marks)me.marks={gid:0,m:[]};
   if(loaded&&ref&&me.marks.gid!==G.gid){me.marks={gid:G.gid,m:[]};keep()}
   const nx=openPrize();
   let best=-1,todo=0;
-  $('cards').innerHTML=me.cards.map((c,i)=>{
-    const mk=me.marks.m[i]||[];
-    // contano solo i numeri coperti dal giocatore E davvero estratti
-    const cov=new Set(mk.filter(n=>set.has(n)));
-    const lv=level(c,cov);best=Math.max(best,lv);
-    const claim=nx>=0&&lv>=nx;
-    return `<div class="card${claim?' win':''}"><p>Cartella ${i+1}${lv>=0?` · <b>${P[lv][1]}</b>`:''}</p><div class="cg">${c.map(n=>{
+  // livello e numeri da coprire si calcolano su tutte le cartelle, anche quelle non a schermo
+  const todos=[];
+  const levels=me.cards.map((c,i)=>{
+    const cov=new Set((me.marks.m[i]||[]).filter(n=>set.has(n)));
+    todos[i]=c.filter(n=>n&&set.has(n)&&!cov.has(n)).length;todo+=todos[i];
+    const lv=level(c,cov);best=Math.max(best,lv);return lv;
+  });
+  cardIdx=Math.min(cardIdx,Math.max(0,me.cards.length-1));
+  const i=cardIdx,c=me.cards[i],lv=levels[i];
+  $('cards').innerHTML=c?`<div class="card${nx>=0&&lv>=nx?' win':''}"><p>Cartella ${i+1}${lv>=0?` · <b>${P[lv][1]}</b>`:''}</p><div class="cg">${c.map(n=>{
       if(!n)return '<div class="cn x"></div>';
-      const on=cov.has(n),sug=set.has(n)&&!on;if(sug)todo++;
+      const cov=new Set((me.marks.m[i]||[]).filter(x=>set.has(x)));
+      const on=cov.has(n),sug=set.has(n)&&!on;
       return `<div class="cn${on?' on':''}${sug?' sug':''}" role="button" tabindex="0" data-c="${i}" data-n="${n}" aria-pressed="${on}">${n}</div>`;
-    }).join('')}</div></div>`;
-  }).join('');
-  $('todo').textContent=!me.cards.length?'In attesa delle tue cartelle dal presentatore…':todo?(todo===1?'Hai un numero uscito da coprire: toccalo!':`Hai ${todo} numeri usciti da coprire: toccali!`):'Quando esce un tuo numero, lampeggia: toccalo per coprirlo.';
+    }).join('')}</div></div>`:`<div class="card"><p>${closedGame?'Partita in corso: entri alla prossima.':'In attesa delle tue cartelle…'}</p></div>`;
+  document.querySelector('.pright').classList.toggle('one',me.cards.length<2);
+  $('cardInd').innerHTML=me.cards.length>1?me.cards.map((_,k)=>`<button data-i="${k}" class="${k===i?'cur':''}${todos[k]?' todo':''}" aria-label="Cartella ${k+1}${todos[k]?`, ${todos[k]} da coprire`:''}">${k+1}${todos[k]?` · ${todos[k]}`:''}</button>`).join(''):'';
+  $('cardPrev').disabled=me.cards.length<2;
+  $('cardNext').disabled=me.cards.length<2;
+  $('pHist').innerHTML=G.drawn.slice(-12).reverse().map(n=>`<i>${n}</i>`).join('');
+  $('todo').textContent=!me.cards.length?(closedGame?'Intanto puoi seguire i numeri estratti.':'In attesa delle tue cartelle dal presentatore…'):todo?(todo===1?'Hai un numero uscito da coprire: toccalo!':`Hai ${todo} numeri usciti da coprire: toccali!`):'Quando esce un tuo numero, lampeggia: toccalo per coprirlo.';
   const locked=!loaded||G.started||G.drawn.length>0;
   $('add1').disabled=locked||me.cards.length>=6;
   $('del1').disabled=locked||me.cards.length<2;
-  if(locked&&loaded&&me.cards.length)$('todo').textContent+=' Cartelle bloccate: la partita è iniziata.';
+  document.querySelector('.playlayout').classList.toggle('pre',!locked&&!!me.cards.length); // prima dell'inizio: nome e cartelle in vista
+  if(!locked&&me.cards.length)$('todo').textContent='Scegli quante cartelle vuoi: dal primo numero estratto sono bloccate.';
+  $('todo').hidden=nx<0;
   const b=$('pBanner');
   if(nx>=0&&best>=nx&&loaded){
     const k=G.gid+':'+nx;
     if(!claimed[k]&&synced)setTimeout(()=>{if(!claimed[k])claim(nx)},0);
     b.innerHTML=`<div class="banner"><b>${P[nx][1]}!</b>${synced?'Inviato in automatico: la tua sfida sta per comparire su tutti gli schermi.':'Appena torna il collegamento lo invio al tabellone.'}</div>`;
-  }else b.innerHTML=nx<0?'<div class="banner"><b>Partita finita</b>Tutti i premi sono stati vinti.</div>':'';
-  $('pPrizes').innerHTML=P.map((p,i)=>{const w=G.prizes[p[0]];return `<div class="prize${w?' done':''}${i===nx?' next':''}"><b>${p[1]}</b><small>${w?'Vinto da '+esc(w.name):i===nx?'In palio ora · sfida '+p[4].toLowerCase():'Sfida '+p[4].toLowerCase()}</small></div>`}).join('');
+  }else if(G.att&&nx>=0)b.innerHTML=`<div class="banner"><b>${P[nx][1]}!</b>${esc(X_list(G.att.names))}. Se ce l'hai anche tu, coprilo subito.</div>`;
+  else b.innerHTML=nx<0?'<div class="banner"><b>Partita finita</b>Resta qui: alla prossima ricevi cartelle nuove.</div>'+(rank().length?`<p class="small">Premi della serata</p><ol class="rank">${rankHTML(3,true)}</ol>`:''):'';
+  $('pPrizes').innerHTML=P.map((p,i)=>{const w=G.prizes[p[0]];return `<div class="prize${w?' done':''}${i===nx?' next':''}"><b>${p[1]}</b><small>${w?'Vinto da '+esc(w.name)+(w.ok===false?' · penitenza':''):i===nx?'In palio ora · sfida '+p[4].toLowerCase():'Sfida '+p[4].toLowerCase()}</small></div>`}).join('');
 }
 
 /* ---------- sfida a schermo ---------- */
-let tick=null;
+let tick=null,peek=false,rung='',giri=0; // rung: il suono di fine tempo parte una volta per ogni avvio
+const chTot=ch=>ch.sec||P[ch.lv][3];
+const chLeft=ch=>{if(!ch.endsAt)return chTot(ch);const s=Math.ceil((ch.endsAt-Date.now())/1000);return s>0?s:'Tempo!'};
+const chPct=ch=>ch.endsAt?Math.max(0,Math.min(100,(ch.endsAt-Date.now())/10/chTot(ch))):100;
 function renderCh(){
   const ch=G.ch,ov=$('ov');
-  if(!ch||!view){ov.classList.remove('open');clearInterval(tick);tick=null;lastCh=null;return}
+  if(!ch||!view){ov.classList.remove('open');clearInterval(tick);tick=null;lastCh=null;peek=false;return}
   const p=P[ch.lv],c={t:ch.t,q:ch.q,a:ch.a},pen=PEN[G.pen];
   const host=view==='presentatore'&&canWrite;
   const key=G.gid+':'+ch.at;
   $('chBox').innerHTML=`
-    <div class="lv">${p[1]} · sfida ${p[4].toLowerCase()} · ${esc(c.t)}</div>
-    <div class="small">Tocca a <b>${esc(ch.name)}</b></div>
+    <div class="chhead"><b>${p[1]}</b><span>${esc(c.t)} · sfida ${p[4].toLowerCase()}</span></div>
+    <div class="who">${ch.duel?`Spareggio tra ${X_list(ch.duel.map(d=>`<b>${esc(d.name)}</b>`))}`:ch.mine?'<b>Tocca a te!</b>':`Tocca ${/^[aà]/i.test(ch.name)?'ad':'a'} <b>${esc(ch.name)}</b>`}</div>
     <div class="chq">${esc(c.q)}</div>
-    ${c.a&&(ch.show||host)?`<div class="ans"${host&&!ch.show?' style="opacity:.35"':''}>Risposta: ${esc(c.a)}</div>`:''}
-    <div class="timer" id="tmr">${ch.endsAt?Math.max(0,Math.ceil((ch.endsAt-Date.now())/1000)):p[3]}</div>
-    ${host?`<div class="row">${c.a&&!ch.show?'<button id="chShow">Mostra la risposta a tutti</button>':''}<button id="chTime">${ch.endsAt?'Riavvia il tempo':'Avvia il tempo'}</button></div>
-      <div class="row"><button id="chNo">Non superata · premio in palio</button><button class="main" id="chOk" style="font-size:18px;min-height:44px">Superata</button></div>`
-     :`<div class="small">Il tavolo giudica, il presentatore decide.</div>`}
-    ${pen?`<div class="small">Se la superi: ${esc(pen.win[ch.lv])}. Se non la superi: ${G.pen==='sorsi'?'bevi '+esc(pen.lose[ch.lv]):esc(pen.lose[ch.lv])}.</div>`:''}`;
-  ov.classList.add('open');
-  if(key!==lastCh){lastCh=key;if(host&&voice)speak(`${p[1]} per ${ch.name}. ${c.q}`)}
+    ${c.a&&(ch.show||(host&&peek))?`<div class="ans">${/^Da |^Parol|^Gesti/.test(c.a)?'':'Risposta: '}${esc(c.a)}</div>`:''}
+    ${!host&&ch.secret&&!ch.show?`<div class="ans">Solo per te. ${esc(ch.secret)}</div>`:''}
+    <div class="timer"><b id="tmr">${chLeft(ch)}</b><i><i id="tbar" style="width:${chPct(ch)}%"></i></i></div>
+    ${host?`<div class="row">${c.a&&!ch.show?`<button id="chPeek" aria-pressed="${peek}">${peek?'Nascondi':'Sbircia'}</button>`:''}${c.a&&!ch.show?'<button id="chShow">Mostra la risposta a tutti</button>':''}<button id="chTime">${ch.endsAt?'Riavvia il tempo':'Avvia il tempo'}</button><button id="chSwap">Cambia sfida</button></div>
+      ${ch.duel?`<div class="row" id="chWin">${ch.duel.map((d,i)=>`<button class="main" data-i="${i}">Vince ${esc(d.name)}</button>`).join('')}</div>`
+      :`<div class="row"><button id="chNo">${pen?'Non superata · penitenza':'Non superata'}</button><button class="main" id="chOk">Superata</button></div>`}`
+     :`<div class="small">${ch.duel?'Rispondete ad alta voce: decide il presentatore.':'Il tavolo giudica, il presentatore decide.'}</div>`}
+    ${ch.duel?`<div class="small">Il premio va a chi ${ch.t==='Spareggio'?'vince':'risponde giusto per primo'}.</div>`:''}
+    ${pen?`<div class="small">${ch.duel?'Chi vince':'Se la superi'}: ${esc(pen.win[ch.lv][0].toLowerCase()+pen.win[ch.lv].slice(1))}. ${ch.duel?'Chi perde':'Se non la superi'}: ${G.pen==='sorsi'?'bevi '+esc(pen.lose[ch.lv]):esc(pen.lose[ch.lv])}.</div>`:''}`;
+  ov.classList.toggle('still',key===lastCh);ov.classList.add('open'); // la carta entra una volta sola
+  if(key!==lastCh){lastCh=key;
+    if(host){sfx('vincita');setTimeout(()=>{if(G.ch&&G.ch.at===ch.at)speak(`${ch.duel?`Spareggio per ${p[1]}:`:`${p[1]} per`} ${ch.name}. ${c.q}`)},650)}
+    else if(ch.mine)buzz([300,120,300])}
   if(!tick)tick=setInterval(()=>{const t=$('tmr');if(!t||!G.ch||!G.ch.endsAt)return;
-    const s=Math.ceil((G.ch.endsAt-Date.now())/1000);t.textContent=s>0?s:'Tempo!'},250);
+    const over=Date.now()-G.ch.endsAt;if(over>=0&&over<2000&&rung!==G.ch.at+':'+Math.round(G.ch.sec)+':'+giri){rung=G.ch.at+':'+Math.round(G.ch.sec)+':'+giri;sfx('tempo');if(G.ch.mine)buzz(600)}
+    t.textContent=chLeft(G.ch);$('tbar').style.width=chPct(G.ch)+'%'},250);
   if(host){
-    $('chTime').onclick=()=>{G.ch.endsAt=Date.now()+p[3]*1000;render();save()};
+    $('chTime').onclick=()=>{giri++;G.ch.endsAt=Date.now()+(G.ch.sec||p[3])*1000;render();save()};
+    const pk=$('chPeek');if(pk)pk.onclick=()=>{peek=!peek;render()};
     const sh=$('chShow');if(sh)sh.onclick=()=>{G.ch.show=true;render();save()};
-    $('chOk').onclick=()=>endCh(true);
-    $('chNo').onclick=()=>endCh(false);
+    $('chSwap').onclick=swapCh;
+    if(ch.duel)$('chWin').onclick=e=>{const b=e.target.closest('button');if(b)endCh(true,ch.duel[+b.dataset.i])};
+    else{$('chOk').onclick=()=>endCh(true);$('chNo').onclick=()=>endCh(false)}
   }
 }
-function endCh(ok){
-  const ch=G.ch,p=P[ch.lv];
-  if(ok)G.prizes[p[0]]={name:ch.name};
-  G.log.push(`${p[1]} · ${ch.name}: ${ok?'sfida superata':'sfida non superata, premio ancora in palio'}`);
-  if(G.log.length>40)G.log=G.log.slice(-40);
+function endCh(ok,win){
+  if(!G.ch)return;
+  const ch=G.ch,p=P[ch.lv],w=win||{name:ch.name,pid:ch.pid};
+  // il premio è comunque riscattato e si passa al successivo: l'esito decide solo la penitenza
+  G.prizes[p[0]]={name:w.name,ok:!!ok};
+  const k=w.pid||'nome:'+w.name.toLowerCase(),t=G.tab[k]||(G.tab[k]={name:w.name,p:0,s:0});t.name=w.name;t.p++;if(ok)t.s++;
+  if(openPrize()>=0)sfx(ok?'ok':'no');
   G.ch=null;clearInterval(tick);tick=null;render();save();
   setTimeout(processQueue,1500);
 }
@@ -820,44 +1741,77 @@ function speak(t){
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';speechSynthesis.speak(u)}catch(e){}
 }
 function draw(){
-  if(!canWrite||G.ch)return;
+  if(!canWrite||G.ch||G.att||gameOver())return;
   const left=[];for(let n=1;n<=90;n++)if(!G.drawn.includes(n))left.push(n);
   if(!left.length)return;
   const n=left[Math.floor(Math.random()*left.length)];
-  G.drawn=[...G.drawn,n];G.started=true;render();save();speak(`${n}. ${S[n][1]}`);
+  G.drawn=[...G.drawn,n];G.started=true;render();save();sfx('estratto');speak(`${n}. ${S[n][1]}`);
 }
-$('draw').onclick=draw;
+$('draw').onclick=()=>gameOver()?newGame():draw();
+$('endNew').onclick=()=>newGame();
+$('endNo').onclick=()=>$('dEnd').classList.remove('open');
 const prizesAwarded=()=>Object.keys(G.prizes).length>0;
-$('undo').onclick=()=>{if(!G.drawn.length||G.ch)return;
+$('undo').onclick=()=>{if(!G.drawn.length||G.ch||G.att)return;
   if(prizesAwarded()&&!confirm('Un premio è già stato assegnato: togliere l\'ultimo numero non lo revoca. Continuare?'))return;
   G.drawn=G.drawn.slice(0,-1);render();save()};
 $('reset').onclick=()=>$('dNew').classList.add('open');
 $('dNewNo').onclick=()=>$('dNew').classList.remove('open');
-$('dNewOk').onclick=()=>{if(G.ch)return;claims=[];G={...empty(),pen:G.pen||'sorsi',code};$('dNew').classList.remove('open');render();save()};
+$('dNewOk').onclick=()=>newGame();
+function newGame(){if(G.ch||view!=='presentatore')return;claims=[];clearTimeout(attT);$('dEnd').classList.remove('open');G={...empty(),pen:G.pen||'sorsi',used:G.used,off:G.off,tab:G.tab,game:G.game+(prizesAwarded()?1:0),code};$('dNew').classList.remove('open');
+  // partita nuova, cartelle nuove per chi è collegato; nessuno viene scollegato
+  const on=new Set(Object.values(players).map(x=>x.pid));
+  for(const k of Object.keys(cardBook)){if(on.has(k))cardBook[k].cards=dealCards(cardBook[k].cards.length);else delete cardBook[k]}
+  render();save();Object.keys(players).forEach(p=>{if(bookOf(p))sendCards(p)})}
 $('voice').onchange=e=>{voice=e.target.checked;keep()};
+$('snd').onchange=e=>{snd=e.target.checked;keep();if(snd)sfx('estratto')};
+$('types').innerHTML=Object.keys(GRUPPI).map(k=>`<label class="t"><input type="checkbox" value="${k}"> ${k}</label>`).join('');
+$('types').onchange=()=>{const off=[...document.querySelectorAll('#types input')].filter(e=>!e.checked).map(e=>e.value);
+  const all=off.length===Object.keys(GRUPPI).length;$('typesErr').hidden=!all;if(!all)G.off=off;render();save()};
+$('bSet').onclick=()=>{$('typesErr').hidden=true;$('dSet').classList.add('open')};
+$('setOk').onclick=()=>$('dSet').classList.remove('open');
+// schermo intero, dove il browser lo permette
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,root=document.documentElement;
+$('bFs').hidden=!(root.requestFullscreen||root.webkitRequestFullscreen);
+$('bFs').onclick=()=>{try{const r=fsEl()?(document.exitFullscreen||document.webkitExitFullscreen).call(document):(root.requestFullscreen||root.webkitRequestFullscreen).call(root);if(r&&r.catch)r.catch(()=>{})}catch(e){}};
+for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{$('bFs').textContent=fsEl()?'Esci da schermo intero':'Schermo intero'});
+// chiudere la pagina del presentatore scollega tutti: meglio chiedere prima
+let ricarico=false;
+const inGioco=()=>view==='presentatore'&&!ricarico&&(playerList().length>0||(isLocked()&&!gameOver()));
+addEventListener('beforeunload',e=>{if(inGioco()){e.preventDefault();e.returnValue=''}});
+$('sub').onclick=e=>{if(e.target.closest('a')&&inGioco()&&!confirm('Se esci, i telefoni si scollegano. La partita resta salvata e la puoi riprendere dalla schermata iniziale. Uscire?'))e.preventDefault()};
 $('pen').onchange=e=>{G.pen=e.target.value;render();save()};
 function toggleCell(n){
-  if(!canWrite||!loaded||G.ch)return;
+  if(!canWrite||!loaded||G.ch||G.att)return;
   const i=G.drawn.indexOf(n);
   if(i>=0&&prizesAwarded()&&!confirm('Un premio è già stato assegnato: togliere questo numero non lo revoca. Continuare?'))return;
   G.drawn=i>=0?G.drawn.filter(x=>x!==n):[...G.drawn,n];if(i<0)G.started=true;
-  render();save();if(i<0)speak(`${n}. ${S[n][1]}`);
+  render();save();if(i<0){sfx('estratto');speak(`${n}. ${S[n][1]}`)}
 }
 $('board').onclick=e=>{const c=e.target.closest('.cell');if(c)toggleCell(+c.dataset.n)};
 $('board').onkeydown=e=>{const c=e.target.closest('.cell');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleCell(+c.dataset.n)}};
 let winLv=0;
 $('hPrizes').onclick=e=>{const b=e.target.closest('.prize');if(!b||b.disabled)return;winLv=+b.dataset.p;$('dWinT').textContent=`${P[winLv][1]} · sfida ${P[winLv][4].toLowerCase()}`;$('wname').value='';$('dWin').classList.add('open');$('wname').focus()};
 $('dWinNo').onclick=()=>$('dWin').classList.remove('open');
-function launchFor(name,lv){
-  const c=makeChallenge(lv,G.used);
-  G.used=[...G.used,c.q].slice(-300);
-  G.ch={lv,name,t:c.t,q:c.q,a:c.a,show:false,at:Date.now(),endsAt:0};
+// duel: elenco {name,pid} di chi ha fatto lo stesso premio insieme
+function pesca(lv,pid,duel){
+  const opt={n:playerList().length||Infinity,tel:Object.values(players).some(p=>p.pid===pid),off:G.off,duel:!!duel},c=makeChallenge(lv,G.used,opt);
+  // se il testo dice quanti secondi ci sono, il tempo è quello
+  const m=/(?:hai|ha|in|per|entro) (\d+) secondi/i.exec(c.q),sec=m&&+m[1]>=8&&+m[1]<=120?+m[1]:P[lv][3];
+  G.used=[...G.used,chKey(c)].slice(-400);peek=false;
+  return{t:c.t,q:c.q,a:c.a,show:false,at:Date.now(),endsAt:0,sec};
+}
+function launchFor(name,lv,pid,duel){
+  if(G.ch||G.att||lv!==openPrize())return; // una sfida alla volta, solo per il premio in palio
+  $('dWin').classList.remove('open');
+  G.ch={lv,name,pid:pid||'',...(duel?{duel}:{}),...pesca(lv,pid,duel)};
   render();save();
 }
-function launch(){$('dWin').classList.remove('open');launchFor($('wname').value.trim()||'Senza nome',winLv)}
+function swapCh(){if(!G.ch)return;G.ch={...G.ch,...pesca(G.ch.lv,G.ch.pid,G.ch.duel)};render();save()}
+function launch(){$('dWin').classList.remove('open');const name=$('wname').value.trim()||'Senza nome',same=Object.values(players).filter(p=>p.name.toLowerCase()===name.toLowerCase());
+  launchFor(name,winLv,same.length===1?same[0].pid:'')} // nome scritto a mano: se è un giocatore collegato, la sfida va al suo telefono
 $('dWinOk').onclick=launch;
 $('wname').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();launch()}};
-document.addEventListener('keydown',e=>{if(view==='presentatore'&&e.code==='Space'&&e.target===document.body){e.preventDefault();draw()}});
+document.addEventListener('keydown',e=>{if(view==='presentatore'&&e.code==='Space'&&e.target===document.body&&!document.querySelector('.ov.open')){e.preventDefault();draw()}});
 
 /* ---------- azioni giocatore ---------- */
 let nameT=null;
@@ -875,9 +1829,18 @@ function cover(t){
   const c=document.querySelector(`.cn[data-c="${i}"][data-n="${n}"]`);if(c)c.focus();
 }
 $('cards').onclick=e=>cover(e.target.closest('.cn'));
+$('cardPrev').onclick=()=>{if(me.cards.length){cardIdx=(cardIdx-1+me.cards.length)%me.cards.length;render()}};
+$('cardNext').onclick=()=>{if(me.cards.length){cardIdx=(cardIdx+1)%me.cards.length;render()}};
+$('cardInd').onclick=e=>{const b=e.target.closest('button');if(b){cardIdx=+b.dataset.i;render()}};
+let touchX=null;
+// 'touchend' si ascolta sulla casella toccata: se intanto la cartella viene ridisegnata, l'evento non risale
+$('cards').addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;
+  e.target.addEventListener('touchend',ev=>{if(touchX===null||me.cards.length<2)return;
+    const dx=ev.changedTouches[0].clientX-touchX;touchX=null;
+    if(Math.abs(dx)>60){cardIdx=(cardIdx+(dx<0?1:-1)+me.cards.length)%me.cards.length;render()}},{once:true,passive:true})},{passive:true});
 $('cards').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cover(e.target.closest('.cn'))}};
 
-route();
+initPid().then(route,route);
 }
 </script>
 </body>
