@@ -92,3 +92,42 @@ test('300 sfide per livello senza ripetizioni e senza testi rotti', () => {
     }
   }
 });
+
+// Le sfide devono seguire la data del giorno in cui si gioca, non quella in cui sono state scritte
+test('date, anno e periodo vengono dall\'orologio', () => {
+  const src = script.slice(script.indexOf('const S=['), script.indexOf('const P=[["ambo"')) + '\nreturn makeChallenge;';
+  const gg = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
+  const mm = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+  for (const [y, m, d, h] of [[2026, 11, 18, 11], [2026, 11, 31, 23], [2027, 0, 1, 1], [2027, 6, 15, 21], [2027, 11, 31, 22], [2028, 1, 29, 20]]) {
+    const now = new Date(y, m, d, h);
+    class Finta extends Date { constructor(...a) { a.length ? super(...a) : super(now); } static now() { return +now; } }
+    const make = new Function('Date', src)(Finta), anno = m === 11 ? y + 1 : y;
+    let oggi = 0, cal = 0;
+    for (let i = 0; i < 12000; i++) {
+      const c = make(i % 5, []);
+      assert.doesNotMatch(c.q, /[{}]|stasera|stanotte|undefined|NaN/);
+      let x = /^Oggi è (\S+) (\S+) (\S+): che giorno della settimana (sarà tra)?\D*(\d+) giorni/.exec(c.q);
+      if (x) {
+        oggi++;
+        assert.equal(`${x[1]} ${parseInt(x[2])} ${x[3]}`, `${gg[now.getDay()]} ${d} ${mm[m]}`);
+        assert.equal(c.a, gg[new Date(y, m, d + (x[4] ? 1 : -1) * x[5], 12).getDay()], c.q);
+      } else assert.doesNotMatch(c.q, /^Oggi/);
+      if (c.t !== 'Calendario') continue;
+      for (const a of c.q.match(/\b20\d\d\b/g) || []) { cal++; assert.equal(+a, anno); }
+      const giorno = /(?:il |l')(\d+)°? (\S+) \d{4}/.exec(c.q);
+      if (/^Nel calendario/.test(c.q)) assert.equal(c.a, gg[new Date(anno, mm.indexOf(giorno[2]), +giorno[1], 12).getDay()], c.q);
+      if (/^Che numero ha/.test(c.q)) assert.equal(+c.a, Math.round((Date.UTC(anno, mm.indexOf(giorno[2]), +giorno[1]) - Date.UTC(anno, 0, 0)) / 864e5), c.q);
+      x = /^Quanti giorni ha (\S+) /.exec(c.q);
+      if (x) assert.equal(+c.a, new Date(anno, mm.indexOf(x[1]) + 1, 0).getDate());
+    }
+    assert.ok(oggi && cal);
+  }
+});
+
+test('con pochi giocatori o senza telefono niente sfide impossibili', () => {
+  for (let i = 0; i < 8000; i++) {
+    const c = makeChallenge(i % 5, [], 2, false);
+    assert.doesNotMatch(c.q, /Telefono senza fili|Mimo a catena|Tre persone del tavolo|segno zodiacale di 3|due vicini|Simone dice/);
+    assert.doesNotMatch(c.q, /leggi solo tu|leggi solo|lo leggi/);
+  }
+});

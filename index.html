@@ -369,7 +369,7 @@ body.play #todo{font-size:15px;color:var(--ink);line-height:1.35}
   </div>
 </div>
 <p class="note" id="note"></p>
-<p class="note">Versione 18 dicembre (4) · layout per schermi grandi</p>
+<p class="note">Versione 18 dicembre (5) · sfide con la data vera</p>
 </main>
 
 <div class="rot" role="alert"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="30" y="10" width="40" height="80" rx="8" fill="none" stroke="#f5c13b" stroke-width="6"/><circle cx="50" cy="80" r="4" fill="#f5c13b"/></svg><b>Gira il telefono<br>in orizzontale</b><span>Le cartelle si giocano con il telefono di lato.</span></div>
@@ -427,9 +427,9 @@ const SB=[
 ["Quiz","Quanti minuti ci sono in un'ora e mezza?","90"],
 ["Prova","Fai un brindisi in rima per tutto il tavolo."],
 ["Prova","Fai il conto alla rovescia da 10 come un telecronista al gol decisivo."],
-["Prova","Imita la risata di qualcuno del tavolo: gli altri indovinano chi."],
+["Prova","Imita la risata di qualcuno del tavolo: gli altri indovinano chi.","",3],
 ["Prova","Fai gli auguri di buon anno con la voce di un cartone animato."],
-["Prova","Inventa un soprannome per ognuno dei tuoi due vicini di posto."]
+["Prova","Inventa un soprannome per ognuno dei tuoi due vicini di posto.","",3]
 ],
 // 1 Terno · media
 [
@@ -451,10 +451,10 @@ const SB=[
 ["Quiz","Quanti anni dura il mandato del Presidente della Repubblica?","7"],
 ["Quiz","Quanti giocatori ha in campo una squadra di calcio?","11"],
 ["Quiz","Quale gas respiriamo per vivere?","L'ossigeno"],
-["Prova","Racconta l'anno appena passato in 3 parole: il tavolo vota se valgono."],
-["Prova","Imita un altro giocatore: il tavolo deve indovinare chi è entro 30 secondi."],
+["Prova","Racconta {passato} in 3 parole: il tavolo vota se valgono."],
+["Prova","Imita un altro giocatore: il tavolo deve indovinare chi è entro 30 secondi.","",3],
 ["Prova","Canta un ritornello famoso sostituendo ogni parola con «tombola»: il tavolo indovina la canzone."],
-["Prova","Fai la previsione del tempo per il nuovo anno, come al telegiornale."]
+["Prova","Fai le previsioni del tempo per {nuovo}, come al telegiornale."]
 ],
 // 2 Quaterna · impegnativa
 [
@@ -500,7 +500,7 @@ const SB=[
 ["Quiz","Qual è la capitale della Nuova Zelanda?","Wellington"],
 ["Quiz","Quanti lati ha un dodecagono?","12"],
 ["Prova","Racconta una storia di un minuto che usi 5 parole scelte dal tavolo."],
-["Prova","Indovina il segno zodiacale di 3 persone del tavolo: almeno 2 giusti."],
+["Prova","Indovina il segno zodiacale di 3 persone del tavolo: almeno 2 giusti.","",4],
 ["Prova","Elenca 10 capitali europee in 20 secondi."]
 ],
 // 4 Tombola · estrema
@@ -508,18 +508,22 @@ const SB=[
 ["Prova","Discorso di fine anno da Capo dello Stato: un minuto, serissimo, senza ridere."],
 ["Prova","Balla 30 secondi su una canzone scelta dal tavolo: alla fine tutti devono unirsi a te."],
 ["Prova","Fai indovinare 5 parole al tavolo in 60 secondi senza mai pronunciarle."],
-["Prova","Brindisi finale: una cosa bella dell'anno per ogni persona al tavolo."],
+["Prova","Brindisi finale: di' una cosa bella successa negli ultimi dodici mesi per ogni persona al tavolo."],
 ["Prova","Canta l'inizio di una canzone scelta dal tavolo senza sbagliare le parole."],
-["Prova","Racconta l'anno di un'altra persona del tavolo come se fosse un film d'azione."],
+["Prova","Racconta gli ultimi dodici mesi di un'altra persona del tavolo come se fosse un film d'azione."],
 ["Indovinello","Si può mantenere solo dopo averla data.","La parola (una promessa)"],
 ["Quiz","In che anno è iniziata la Rivoluzione francese?","1789"],
 ["Quiz","Quante sinfonie ha composto Beethoven?","9"],
-["Quiz","Qual è la capitale del Kazakistan?","Astana"],
-["Quiz","Quanti elementi ha la tavola periodica?","118"],
+["Quiz","Qual è la capitale del Liechtenstein?","Vaduz"],
+["Quiz","Qual è il numero atomico dell'oro?","79"],
 ["Quiz","Qual è il punto più profondo degli oceani?","La Fossa delle Marianne"],
 ["Quiz","Quante sono le cantiche della Divina Commedia e come si chiamano?","3: Inferno, Purgatorio, Paradiso"],
 ["Quiz","Chi ha scolpito il David conservato a Firenze?","Michelangelo"]
 ]];
+
+// Periodo dell'anno: a dicembre l'anno vecchio non è ancora finito, a gennaio quello nuovo è già iniziato
+const PERIODO=()=>{const m=new Date().getMonth();return m===11?{passato:"l'anno che sta finendo",nuovo:"l'anno nuovo"}:m===0?{passato:"l'anno appena finito",nuovo:"il nuovo anno"}:{passato:"gli ultimi dodici mesi",nuovo:"i prossimi dodici mesi"}};
+const risolvi=q=>q.replace(/\{(passato|nuovo)\}/g,(_,k)=>PERIODO()[k]);
 
 const LET="ABCDEFGILMNOPRST";
 const CAT=[["animali","cibi","colori","nomi di persona","cose che trovi in cucina"],
@@ -535,7 +539,7 @@ const MIMO=[["un gatto","un pinguino","un cameriere","uno che stappa lo spumante
 const MIMOT=["un animale o un personaggio","un mestiere","il titolo di un film","un proverbio","il titolo di una canzone"];
 const REV=[["ANNO","FESTA","LUNA","VINO","NEVE"],["BRINDISI","REGALO","CENONE","PRANZO","ZAMPONE"],["MEZZANOTTE","PANETTONE","LENTICCHIE"],["CAPODANNO","SPUMANTE","FUOCHI D'ARTIFICIO"],["PRECIPITEVOLISSIMEVOLMENTE","TOMBOLA DI CAPODANNO"]];
 const RIME=["anno","festa","notte","vino","cuore","mare","sole","neve","luna","amore"];
-const TEMI=["il tuo piatto preferito","l'anno appena finito","i tuoi buoni propositi","il tuo viaggio dei sogni","il cenone di stasera","la persona alla tua destra","il tuo primo ricordo","perché i calzini spariscono"];
+const TEMI=["il tuo piatto preferito","{passato}","i tuoi buoni propositi","il tuo viaggio dei sogni","il cenone di Capodanno","la persona alla tua destra","il tuo primo ricordo","perché i calzini spariscono"];
 const SCIO=["Trentatré trentini entrarono a Trento tutti e trentatré trotterellando","Sopra la panca la capra campa, sotto la panca la capra crepa","Apelle figlio di Apollo fece una palla di pelle di pollo","Tigre contro tigre","Il papà di Pippo pippa la pipa"];
 
 function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
@@ -552,7 +556,7 @@ lv=>{let q,a;
   return["Calcolo",`Calcola a mente in 10 secondi: ${q}`,String(a)]},
 lv=>{const w=R(REV[lv]);return["Gioco lampo",`Di' «${w}» al contrario, lettera per lettera, senza scriverla.`,[...w].reverse().join('')]},
 lv=>{const w=R(RIME),n=[2,3,4,5,6][lv];return["Gioco lampo",`Trova ${n} parole che fanno rima con «${w}» in 20 secondi.`]},
-lv=>{const s=[15,20,30,45,60][lv];return["Prova",`Parla per ${s} secondi ${diArt(R(TEMI))} senza fermarti e senza dire «ehm».`]},
+lv=>{const s=[15,20,30,45,60][lv];return["Prova",`Parla per ${s} secondi ${diArt(risolvi(R(TEMI)))} senza fermarti e senza dire «ehm».`]},
 lv=>{const k=[1,2,3,3,5][lv];return["Scioglilingua",`Ripeti ${k===1?'una volta':k+' volte di fila'}, veloce e senza sbagliare: «${R(SCIO)}».`]},
 lv=>{const s=[30,30,45,60,60][lv],o=shuffle(MIMO[lv]);return["Mimo",`Mima ${MIMOT[lv]} che leggi solo tu sul tuo telefono. Il tavolo ha ${s} secondi per indovinare, e tu non parli.`,`Da mimare: ${o[0]} (oppure ${o[1]})`]},
 lv=>{const s=[15,20,30,45,60][lv];return["Prova",`Resta serio per ${s} secondi mentre il tavolo prova a farti ridere.`]},
@@ -583,13 +587,16 @@ const X_ALF2="ABCDEFGILMNOPRSTUV";
 const X_VOC="aeiouàèéìòù";
 const X_GIORNI=["lunedì","martedì","mercoledì","giovedì","venerdì","sabato","domenica"];
 const X_MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
-const X_GGM=[31,28,31,30,31,30,31,31,30,31,30,31]; // 2027: non bisestile
+// La data si legge dall'orologio del presentatore quando parte la sfida, mai scritta a mano
+const X_anno=()=>{const d=new Date();return d.getFullYear()+(d.getMonth()===11?1:0)}; // a dicembre si parla già dell'anno che arriva
+const X_ggm=y=>[31,(y%4===0&&y%100!==0)||y%400===0?29:28,31,30,31,30,31,31,30,31,30,31];
+const X_gset=(y,m,d)=>X_GIORNI[(new Date(Date.UTC(y,m,d)).getUTCDay()+6)%7];
 const X_dd=d=>d===1?'1°':String(d);
 const X_il=d=>d===8||d===11?`l'${d}`:`il ${X_dd(d)}`;
 const X_dal=d=>d===8||d===11?`dall'${d}`:`dal ${X_dd(d)}`;
 const X_al=d=>d===8||d===11?`all'${d}`:`al ${X_dd(d)}`;
 const X_del=n=>n===8||n===11?`dell'${n}`:`del ${n}`;
-const X_doy=(m,d)=>X_sum(X_GGM.slice(0,m))+d;
+const X_doy=(y,m,d)=>X_sum(X_ggm(y).slice(0,m))+d;
 
 // Parole comuni, solo lettere dell'alfabeto italiano (niente accenti, J, K, W, X, Y), raggruppate per iniziale
 const X_ABC={
@@ -621,7 +628,7 @@ const X_yr=y=>y<0?`${-y} a.C.`:y<1000?`${y} d.C.`:String(y);
 const X_CAP=[
 [["Francia","Parigi"],["Spagna","Madrid"],["Germania","Berlino"],["Regno Unito","Londra"],["Portogallo","Lisbona"],["Grecia","Atene"],["Austria","Vienna"],["Russia","Mosca"],["Giappone","Tokyo"],["Irlanda","Dublino"],["Belgio","Bruxelles"],["Stati Uniti","Washington"],["Cina","Pechino"],["Argentina","Buenos Aires"]],
 [["Norvegia","Oslo"],["Svezia","Stoccolma"],["Danimarca","Copenaghen"],["Finlandia","Helsinki"],["Polonia","Varsavia"],["Ungheria","Budapest"],["Repubblica Ceca","Praga"],["Turchia","Ankara"],["Messico","Città del Messico"],["Canada","Ottawa"],["Croazia","Zagabria"],["Romania","Bucarest"],["Brasile","Brasilia"],["India","Nuova Delhi"],["Corea del Sud","Seul"]],
-[["Bulgaria","Sofia"],["Serbia","Belgrado"],["Slovacchia","Bratislava"],["Slovenia","Lubiana"],["Islanda","Reykjavík"],["Marocco","Rabat"],["Perù","Lima"],["Cile","Santiago del Cile"],["Colombia","Bogotá"],["Kenya","Nairobi"],["Thailandia","Bangkok"],["Albania","Tirana"],["Cuba","L'Avana"],["Malta","La Valletta"],["Tunisia","Tunisi"],["Algeria","Algeri"],["Venezuela","Caracas"],["Iran","Teheran"]],
+[["Bulgaria","Sofia"],["Serbia","Belgrado"],["Slovacchia","Bratislava"],["Slovenia","Lubiana"],["Islanda","Reykjavík"],["Marocco","Rabat"],["Perù","Lima"],["Cile","Santiago del Cile"],["Colombia","Bogotá"],["Kenya","Nairobi"],["Thailandia","Bangkok"],["Albania","Tirana"],["Cuba","L'Avana"],["Malta","La Valletta"],["Tunisia","Tunisi"],["Algeria","Algeri"],["Venezuela","Caracas"]],
 [["Nuova Zelanda","Wellington"],["Vietnam","Hanoi"],["Filippine","Manila"],["Pakistan","Islamabad"],["Etiopia","Addis Abeba"],["Nigeria","Abuja"],["Uruguay","Montevideo"],["Paraguay","Asunción"],["Ecuador","Quito"],["Lituania","Vilnius"],["Lettonia","Riga"],["Estonia","Tallinn"],["Bosnia ed Erzegovina","Sarajevo"],["Macedonia del Nord","Skopje"],["Montenegro","Podgorica"],["Cipro","Nicosia"],["Arabia Saudita","Riad"],["Giordania","Amman"],["Libano","Beirut"],["Siria","Damasco"],["Iraq","Baghdad"],["Libia","Tripoli"]],
 [["Mongolia","Ulan Bator"],["Azerbaigian","Baku"],["Georgia","Tbilisi"],["Armenia","Erevan"],["Bielorussia","Minsk"],["Moldavia","Chișinău"],["Nepal","Kathmandu"],["Bhutan","Thimphu"],["Laos","Vientiane"],["Cambogia","Phnom Penh"],["Madagascar","Antananarivo"],["Ghana","Accra"],["Senegal","Dakar"],["Mali","Bamako"],["Niger","Niamey"],["Burkina Faso","Ouagadougou"],["Ruanda","Kigali"],["Uganda","Kampala"],["Zambia","Lusaka"],["Zimbabwe","Harare"],["Mozambico","Maputo"],["Angola","Luanda"],["Namibia","Windhoek"],["Botswana","Gaborone"],["Honduras","Tegucigalpa"],["Nicaragua","Managua"],["Costa Rica","San José"],["Giamaica","Kingston"],["Uzbekistan","Tashkent"],["Qatar","Doha"],["Oman","Mascate"],["Afghanistan","Kabul"]]];
 
@@ -686,7 +693,7 @@ lv=>{const v=RI(0,2),P=X_pl;let q,a;
 
 // X5 Storia: anni di eventi certi
 lv=>{const E=X_STO;
-  if(lv===0){const [e,y]=R(E),o=[y];while(o.length<3){const d=y+(Math.random()<.5?-1:1)*RI(5,60);if(!o.includes(d)&&(y<0?d<0:d>0)&&d<=2026)o.push(d)}o.sort((a,b)=>a-b);
+  if(lv===0){const [e,y]=R(E),o=[y];while(o.length<3){const d=y+(Math.random()<.5?-1:1)*RI(5,60);if(!o.includes(d)&&(y<0?d<0:d>0)&&d<=new Date().getFullYear())o.push(d)}o.sort((a,b)=>a-b);
     return["Storia",`Storia: ${e}. In che anno? ${X_yr(o[0])}, ${X_yr(o[1])} o ${X_yr(o[2])}?`,X_yr(y)]}
   if(lv===1){const [e,y]=R(E);return["Storia",`Storia: ${e}. In che anno? Vale anche se sbagli di 5 anni al massimo.`,X_yr(y)]}
   if(lv===2){const [e,y]=R(E);return["Storia",`Storia: ${e}. In che anno? Serve l'anno esatto.`,X_yr(y)]}
@@ -815,16 +822,18 @@ lv=>{const it=[],seen=new Set(),c=[4,5,4,4,5][lv];
   const o=it.slice().sort((x,y)=>x[1]*y[2]-y[1]*x[2]);let d;do{d=X_shuf(it)}while(d.every((x,i)=>x===o[i]));
   return["Calcolo",`Metti in ordine dal più piccolo al più grande, in ${[15,20,25,35,45][lv]} secondi: ${d.map(x=>x[0]).join('; ')}.`,o.map(x=>x[0]).join('; ')]},
 
-// X25 Giorni della settimana
-lv=>{const g=RI(0,6),N=RI(...[[2,13],[14,40],[41,150],[151,400],[401,1000]][lv]),f=Math.random()<.5;
-  return["Calendario",`Oggi è ${X_GIORNI[g]}: che giorno ${f?`sarà tra ${N} giorni`:`era ${N} giorni fa`}? Hai ${[10,15,20,30,40][lv]} secondi.`,X_GIORNI[((g+(f?N:-N))%7+7)%7]]},
+// X25 Giorni della settimana: metà partono dalla data vera di oggi, metà da un giorno dichiarato come ipotesi
+lv=>{const N=RI(...[[2,13],[14,40],[41,150],[151,400],[401,1000]][lv]),f=Math.random()<.5,t=`Hai ${[10,15,20,30,40][lv]} secondi.`,vero=Math.random()<.5,o=new Date();
+  const g=vero?(o.getDay()+6)%7:RI(0,6),a=X_GIORNI[((g+(f?N:-N))%7+7)%7];
+  if(vero)return["Calendario",`Oggi è ${X_GIORNI[g]} ${X_dd(o.getDate())} ${X_MESI[o.getMonth()]}: che giorno della settimana ${f?`sarà tra ${N} giorni`:`era ${N} giorni fa`}? ${t}`,a];
+  return["Calendario",`Parti da un ${X_GIORNI[g]}: che giorno della settimana è ${N} giorni ${f?'dopo':'prima'}? ${t}`.replace('un domenica','una domenica'),a]},
 
 // X26 Orologio e conto alla mezzanotte
 lv=>{const s=[10,15,20,30,40][lv];
-  if(lv<2){const h=lv===0?23:R([21,22]),m=RI(1,59);return["Calcolo",`Sono le ${h}:${X_p2(m)} del 31 dicembre. Quanti minuti mancano alla mezzanotte? Hai ${s} secondi.`,String((24-h)*60-m)]}
-  if(lv===2){const h=RI(0,23),m=RI(0,59),dh=RI(1,9),dm=RI(5,55),t=(h*60+m+dh*60+dm)%1440;return["Calcolo",`Sono le ${X_p2(h)}:${X_p2(m)}. Che ore saranno tra ${X_pl(dh,'ora','ore')} e ${dm} minuti? Hai ${s} secondi.`,`${X_p2(Math.floor(t/60))}:${X_p2(t%60)}`]}
+  if(lv<2){const h=lv===0?23:R([21,22]),m=RI(1,59);return["Calcolo",`Immagina che siano le ${h}:${X_p2(m)} del 31 dicembre: quanti minuti mancano alla mezzanotte? Hai ${s} secondi.`,String((24-h)*60-m)]}
+  if(lv===2){const h=RI(0,23),m=RI(0,59),dh=RI(1,9),dm=RI(5,55),t=(h*60+m+dh*60+dm)%1440;return["Calcolo",`Un orologio segna le ${X_p2(h)}:${X_p2(m)}. Che ore segnerà dopo ${X_pl(dh,'ora','ore')} e ${dm} minuti? Hai ${s} secondi.`,`${X_p2(Math.floor(t/60))}:${X_p2(t%60)}`]}
   const h=lv===3?23:R([21,22,23]),m=RI(0,59),sc=RI(1,59);
-  return["Calcolo",`Sono le ${h}:${X_p2(m)}:${X_p2(sc)} del 31 dicembre. Quanti secondi mancano alla mezzanotte? Hai ${s} secondi.`,String(86400-(h*3600+m*60+sc))]},
+  return["Calcolo",`Immagina che siano le ${h}:${X_p2(m)}:${X_p2(sc)} del 31 dicembre: quanti secondi mancano alla mezzanotte? Hai ${s} secondi.`,String(86400-(h*3600+m*60+sc))]},
 
 // X27 Alfabeto italiano (21 lettere)
 lv=>{const A=X_ALF,pre="Nell'alfabeto italiano (21 lettere, senza J, K, W, X, Y)";
@@ -866,16 +875,16 @@ lv=>{const K=Object.keys(X_ABC),n=[4,5,6,5,6][lv];let w;
 lv=>{const k=[2,2,3,3,4][lv],mx=[3,5,6,9,12][lv],an=X_pick(X_ZAMPE,k),c=an.map(()=>RI(2,mx));
   return["Calcolo",`In una fattoria ci sono ${X_list(an.map((a,i)=>`${c[i]} ${c[i]===1?a[0]:a[1]}`))}. Quante zampe ci sono in tutto? Hai ${[15,20,25,30,40][lv]} secondi.`,String(X_sum(an.map((a,i)=>a[2]*c[i])))]},
 
-// X32 Calendario 2027
-lv=>{const s=[10,20,30,40,45][lv];
-  if(lv===0){const m=RI(0,11);if(Math.random()<.5)return["Calendario",`Quanti giorni ha ${X_MESI[m]} 2027? Hai ${s} secondi.`,String(X_GGM[m])];
-    const m1=RI(0,10);return["Calendario",`Quanti giorni ci sono in tutto in ${X_MESI[m1]} e ${X_MESI[m1+1]} 2027? Hai ${s} secondi.`,String(X_GGM[m1]+X_GGM[m1+1])]}
-  if(lv===1){const m1=RI(0,10),d1=RI(1,X_GGM[m1]-1),m2=m1+RI(0,1);let d2;do{d2=RI(1,X_GGM[m2])}while(X_doy(m2,d2)<=X_doy(m1,d1));
-    return["Calendario",`Quanti giorni passano ${X_dal(d1)} ${X_MESI[m1]} ${X_al(d2)} ${X_MESI[m2]} 2027? Il giorno di partenza non si conta. Hai ${s} secondi.`,String(X_doy(m2,d2)-X_doy(m1,d1))]}
-  if(lv<4){const m=lv===2?RI(0,3):RI(4,11),d=RI(1,X_GGM[m]);
-    return["Calendario",`Che numero ha ${X_il(d)} ${X_MESI[m]} 2027 tra i giorni dell'anno? Il 1° gennaio è il numero 1. Hai ${s} secondi.`,String(X_doy(m,d))]}
-  const m=RI(1,11),d=RI(1,X_GGM[m]);
-  return["Calendario",`Il 1° gennaio 2027 è un venerdì. Che giorno della settimana sarà ${X_il(d)} ${X_MESI[m]} 2027? Hai ${s} secondi.`,X_GIORNI[(new Date(Date.UTC(2027,m,d)).getUTCDay()+6)%7]]}
+// X32 Calendario dell'anno in corso (a dicembre, di quello che arriva)
+lv=>{const s=[10,20,30,40,45][lv],y=X_anno(),G=X_ggm(y);
+  if(lv===0){const m=RI(0,11);if(Math.random()<.5)return["Calendario",`Quanti giorni ha ${X_MESI[m]} ${y}? Hai ${s} secondi.`,String(G[m])];
+    const m1=RI(0,10);return["Calendario",`Quanti giorni ci sono in tutto in ${X_MESI[m1]} e ${X_MESI[m1+1]} ${y}? Hai ${s} secondi.`,String(G[m1]+G[m1+1])]}
+  if(lv===1){const m1=RI(0,10),d1=RI(1,G[m1]-1),m2=m1+RI(0,1);let d2;do{d2=RI(1,G[m2])}while(X_doy(y,m2,d2)<=X_doy(y,m1,d1));
+    return["Calendario",`Quanti giorni passano ${X_dal(d1)} ${X_MESI[m1]} ${X_al(d2)} ${X_MESI[m2]} ${y}? Il giorno di partenza non si conta. Hai ${s} secondi.`,String(X_doy(y,m2,d2)-X_doy(y,m1,d1))]}
+  if(lv<4){const m=lv===2?RI(0,3):RI(4,11),d=RI(1,G[m]);
+    return["Calendario",`Che numero ha ${X_il(d)} ${X_MESI[m]} ${y} tra i giorni dell'anno? Il 1° gennaio è il numero 1. Hai ${s} secondi.`,String(X_doy(y,m,d))]}
+  const m=RI(1,11),d=RI(1,G[m]);
+  return["Calendario",`Nel calendario del ${y} il 1° gennaio è ${X_gset(y,0,1)}. Che giorno della settimana è ${X_il(d)} ${X_MESI[m]} ${y}? Hai ${s} secondi.`,X_gset(y,m,d)]}
 );
 
 // Altre sfide fisse, controllate una per una
@@ -919,7 +928,7 @@ lv=>{const s=[10,20,30,40,45][lv];
 ["Prova", "Scrivi il tuo nome in aria con la punta del naso: il tavolo deve riuscire a leggerlo."],
 ["Prova", "Di' «Buon anno» in 3 lingue diverse dall'italiano, senza aiuti dal tavolo."],
 ["Prova", "A occhi chiusi, riconosci al tatto l'oggetto innocuo che il tavolo ti mette in mano: hai un solo tentativo."],
-["Prova", "A occhi chiusi, di' di che colore sono i vestiti dei tuoi due vicini di posto."],
+["Prova", "A occhi chiusi, di' di che colore sono i vestiti dei tuoi due vicini di posto.","",3],
 ["Prova", "Fai il verso di 3 animali diversi, uno dopo l'altro: il tavolo deve riconoscerli tutti."],
 ["Mimo", "Mima tre cose che fai ogni mattina appena sveglio, scelte da te: il tavolo ha 30 secondi per indovinarle, e tu non parli."],
 ["Mimo", "Mima uno sport a tua scelta senza alzarti dalla sedia: il tavolo ha 30 secondi per indovinarlo."],
@@ -931,7 +940,7 @@ lv=>{const s=[10,20,30,40,45][lv];
 ["Gioco di gruppo", "Di' tre cose su di te, due vere e una falsa: il tavolo si accorda su una sola risposta, e se non indovina quella falsa hai vinto."],
 ["Gioco di gruppo", "Gioco dello specchio: per 20 secondi copia come uno specchio ogni gesto del vicino di destra, senza perderne nessuno."],
 ["Gioco di gruppo", "Braccio di ferro con i pollici contro il vicino di destra: vinci se ti aggiudichi 2 manche su 3."],
-["Gioco di gruppo", "Batti le mani a ritmo con il tavolo e, a ogni battito, di' il nome di una persona presente, senza saltarne né ripeterne nessuna."],
+["Gioco di gruppo", "Batti le mani a ritmo con il tavolo e, a ogni battito, di' il nome di una persona presente, senza saltarne né ripeterne nessuna.","",3],
 ["Gioco di gruppo", "Gara di sguardi con il vicino di sinistra: chi ride o distoglie gli occhi per primo perde, e tu devi resistere."],
 ["Gioco lampo", "Di' i dodici mesi dell'anno in ordine, entro 10 secondi."],
 ["Gioco lampo", "Di' i giorni della settimana al contrario, partendo da domenica, entro 10 secondi."],
@@ -944,7 +953,7 @@ lv=>{const s=[10,20,30,40,45][lv];
 ["Indovinello", "Più è caldo, più è fresco: che cos'è?", "Il pane"],
 ["Indovinello", "Ha un cappello ma non ha la testa, ha un piede ma non porta scarpe: che cos'è?", "Il fungo"],
 ["Indovinello", "Lava tutto, ma più la usi e più diventa sporca: che cos'è?", "L'acqua"],
-["Indovinello", "Ha 12 mesi e 365 giorni, e stanotte a mezzanotte se ne va: che cos'è?", "L'anno (quello vecchio)"],
+["Indovinello", "Nasce a gennaio, muore a dicembre e tutti festeggiano quando se ne va: che cos'è?", "L'anno vecchio"],
 ["Indovinello", "È piena di buchi, eppure trattiene l'acqua: che cos'è?", "La spugna"],
 ["Indovinello", "Cammina a quattro zampe al mattino, su due a mezzogiorno e su tre la sera: chi è?", "L'uomo (l'enigma della Sfinge)"],
 ["Indovinello", "Quale parola è scritta sempre sbagliata in ogni vocabolario?", "«Sbagliata»"],
@@ -956,7 +965,7 @@ lv=>{const s=[10,20,30,40,45][lv];
 ["Indovinello", "Che cosa c'è alla fine dell'arcobaleno?", "La lettera O"],
 ["Indovinello", "Quante volte puoi togliere 5 da 25?", "Una sola volta (dopo togli da 20)"],
 ["Quiz", "Come si chiamano i tre Re Magi?", "Gaspare, Melchiorre e Baldassarre"],
-["Quiz", "In quale città si tiene il Festival della canzone italiana?", "Sanremo"],
+["Quiz", "In quale città è nato, nel 1951, il Festival della canzone italiana?", "Sanremo"],
 ["Quiz", "Quale animale è il simbolo del WWF?", "Il panda gigante"],
 ["Quiz", "Qual è il mammifero più grande del mondo?", "La balenottera azzurra"],
 ["Quiz", "Quale vulcano domina il golfo di Napoli?", "Il Vesuvio"],
@@ -984,7 +993,7 @@ lv=>{const s=[10,20,30,40,45][lv];
 ["Prova", "Guarda il tavolo per 10 secondi, poi chiudi gli occhi: il tavolo sposta un oggetto e tu devi dire quale."],
 ["Prova", "A occhi chiusi, riconosci al tatto tre oggetti innocui che il tavolo ti mette in mano."],
 ["Prova", "Spiega a un alieno come si allacciano le scarpe, in 30 secondi e senza usare le mani."],
-["Prova", "Fai l'oroscopo del nuovo anno ai tuoi due vicini di posto, con amore, lavoro e fortuna."],
+["Prova", "Fai ai tuoi due vicini di posto l'oroscopo per {nuovo}, con amore, lavoro e fortuna.","",3],
 ["Prova", "Il vicino di destra ti elenca a voce 8 oggetti: ripetili tutti nello stesso ordine, senza errori."],
 ["Mimo", "Mima di montare un mobile senza istruzioni: il tavolo ha 30 secondi per capire cosa stai facendo."],
 ["Mimo", "Mima un tuo hobby senza parlare: il tavolo ha 45 secondi per indovinarlo."],
@@ -1045,17 +1054,17 @@ lv=>{const s=[10,20,30,40,45][lv];
 ["Prova", "Fai restare un cucchiaio appeso al tuo naso per 10 secondi: hai 60 secondi di tentativi."],
 ["Prova", "Lancia un tappo o una pallina di carta dentro un bicchiere vuoto messo a un braccio di distanza: hai 3 tentativi per fare centro."],
 ["Prova", "Piega un tovagliolo in 60 secondi fino a farne un cigno, un fiore o una barchetta: il tavolo deve riconoscere cosa hai fatto."],
-["Prova", "Fai un minuto di cabaret sul cenone di stasera: devi strappare almeno tre risate al tavolo."],
+["Prova", "Fai un minuto di cabaret sul cenone di Capodanno: devi strappare almeno tre risate al tavolo."],
 ["Prova", "Racconta in un minuto la trama di un film famoso come se fosse una fiaba per bambini, senza dire nomi: il tavolo deve indovinare il film."],
 ["Mimo", "Spiega solo a gesti come si gioca a tombola, come a un turista straniero: hai un minuto e il tavolo giudica se si capisce."],
 ["Mimo", "Mima un intero cenone di Capodanno, dall'antipasto ai fuochi di mezzanotte, in 60 secondi: il tavolo deve riconoscere almeno tre momenti."],
 ["Mimo", "Mima uno sport olimpico a tua scelta senza parlare: il tavolo ha 60 secondi per indovinare quale."],
 ["Mimo", "Mima un elettrodomestico mentre è in funzione: il tavolo ha 60 secondi per indovinare quale, e tu non fai rumori."],
-["Mimo", "Il tuo vicino di destra ti sussurra il titolo di un libro famoso: mimalo parola per parola, e il resto del tavolo ha 60 secondi per indovinarlo."],
+["Mimo", "Il tuo vicino di destra ti sussurra il titolo di un libro famoso: mimalo parola per parola, e il resto del tavolo ha 60 secondi per indovinarlo.","",3],
 ["Gioco di gruppo", "Catena di sillabe: a giro ognuno dice una parola che inizia con l'ultima sillaba della precedente. Cominci tu e devi reggere tre giri: se esiti più di 3 secondi, hai perso."],
-["Gioco di gruppo", "Il tavolo sceglie in segreto una persona presente: chiedi a ciascuno «se fosse un animale, cosa sarebbe?» e simili, e hai 60 secondi per indovinare chi è."],
+["Gioco di gruppo", "Il tavolo sceglie in segreto una persona presente: chiedi a ciascuno «se fosse un animale, cosa sarebbe?» e simili, e hai 60 secondi per indovinare chi è.","",4],
 ["Gioco di gruppo", "Gioco della valigia: «Per l'anno nuovo metto in valigia...». A giro ognuno aggiunge un oggetto e tu ripeti tutta la lista, fino a 10 oggetti senza errori."],
-["Gioco di gruppo", "Tre persone del tavolo raccontano un fatto su di sé, ma una sola si è inventata tutto: hai 60 secondi di domande per scoprire chi mente."],
+["Gioco di gruppo", "Tre persone del tavolo raccontano un fatto su di sé, ma una sola si è inventata tutto: hai 60 secondi di domande per scoprire chi mente.","",4],
 ["Gioco di gruppo", "Gioco del contrario: per 60 secondi il tavolo ti dà ordini semplici, come «alza la mano» o «guarda in alto», e tu devi fare sempre l'opposto."],
 ["Gioco lampo", "Di' i dodici mesi dell'anno al contrario, da dicembre a gennaio, in 12 secondi e senza saltarne uno."],
 ["Gioco lampo", "Recita l'alfabeto italiano di 21 lettere (senza J, K, W, X, Y) al contrario, dalla Z alla A, in 20 secondi e senza errori."],
@@ -1096,7 +1105,7 @@ lv=>{const s=[10,20,30,40,45][lv];
 ["Prova", "Recita l'alfabeto italiano (21 lettere) al contrario, dalla Z alla A, in 20 secondi e senza saltare lettere.", "Z V U T S R Q P O N M L I H G F E D C B A"],
 ["Prova", "Elenca i 12 mesi dell'anno in ordine alfabetico in 30 secondi: il tavolo controlla che l'ordine sia giusto.", "Agosto, aprile, dicembre, febbraio, gennaio, giugno, luglio, maggio, marzo, novembre, ottobre, settembre"],
 ["Prova", "Conta da 1 a 30 alternando italiano e inglese (uno, two, tre, four...) senza mai sbagliare lingua né numero."],
-["Prova", "Racconta in 20 secondi cosa hai fatto oggi senza usare nessuna parola che contiene la lettera A: il tavolo ascolta e controlla."],
+["Prova", "Racconta in 20 secondi la tua giornata, dal risveglio a questo momento, senza usare nessuna parola che contiene la lettera A: il tavolo ascolta e controlla."],
 ["Prova", "Costruisci in 60 secondi una torre di almeno 6 oggetti infrangibili presi dal tavolo: deve restare in piedi da sola per 5 secondi."],
 ["Prova", "Tieni un cucchiaino in equilibrio sul naso per 10 secondi, senza toccarlo con le mani."],
 ["Prova", "Metti 3 monete sul dorso della mano, lanciale in aria e riprendile tutte al volo con la stessa mano: hai 3 tentativi."],
@@ -1159,17 +1168,17 @@ lv=>{const s=[10,20,30,40,45][lv];
 ["Prova", "Chiudi gli occhi e di' «stop» quando pensi che sia passato esattamente un minuto: il presentatore cronometra e puoi sbagliare al massimo di 3 secondi."],
 ["Prova", "Fai ridere il presentatore entro 60 secondi, senza toccarlo e senza parolacce: decide il tavolo se ha riso davvero."],
 ["Prova", "Di' il mese di compleanno di ogni persona seduta al tavolo: puoi sbagliarne al massimo uno."],
-["Gioco di gruppo", "Orchestra umana: assegna a ogni persona del tavolo un suono da fare con voce, mani o posate e dirigete un brano famoso finché il presentatore non lo riconosce, entro 90 secondi."],
-["Gioco di gruppo", "Storia a catena: tu dici la prima parola e ognuno ne aggiunge una a giro; entro 90 secondi la storia deve chiudersi con «buon anno» e avere senso per il tavolo."],
-["Gioco di gruppo", "Telefono senza fili: inventa una frase di almeno 10 parole e sussurrala al vicino; se arriva all'ultimo del giro identica, hai vinto."],
+["Gioco di gruppo", "Orchestra umana: assegna a ogni persona del tavolo un suono da fare con voce, mani o posate e dirigete un brano famoso finché il presentatore non lo riconosce, entro 90 secondi.","",3],
+["Gioco di gruppo", "Storia a catena: tu dici la prima parola e ognuno ne aggiunge una a giro; entro 90 secondi la storia deve chiudersi con «buon anno» e avere senso per il tavolo.","",3],
+["Gioco di gruppo", "Telefono senza fili: inventa una frase di almeno 10 parole e sussurrala al vicino; se arriva all'ultimo del giro identica, hai vinto.","",4],
 ["Gioco di gruppo", "Mentre ti tappi le orecchie, il tavolo sceglie un oggetto nella stanza: poi hai 90 secondi per trovarlo indicando con il dito, e tutti dicono solo «acqua», «fuochino» o «fuoco»."],
 ["Gioco di gruppo", "Catena di sillabe: parti da «Capodanno» e a giro ognuno dice una parola che inizia con l'ultima sillaba della precedente; servono 2 giri completi senza intoppi."],
-["Gioco di gruppo", "Al tuo «tre», tutti dicono insieme una parola legata al Capodanno: avete 3 tentativi perché almeno metà del tavolo dica la stessa parola."],
-["Gioco di gruppo", "Fai «Simone dice» con tutto il tavolo per 60 secondi, solo con gesti da seduti: vinci se almeno 3 persone sbagliano."],
+["Gioco di gruppo", "Al tuo «tre», tutti dicono insieme una parola legata al Capodanno: avete 3 tentativi perché almeno metà del tavolo dica la stessa parola.","",3],
+["Gioco di gruppo", "Fai «Simone dice» con tutto il tavolo per 60 secondi, solo con gesti da seduti: vinci se almeno 3 persone sbagliano.","",5],
 ["Mimo", "Mima in 90 secondi un'intera notte di Capodanno, dall'arrivo degli ospiti ai fuochi di mezzanotte, senza parlare: il tavolo deve riconoscere almeno 5 momenti."],
 ["Mimo", "Scegli tu 3 sport olimpici e mimali uno dopo l'altro senza parlare: il tavolo deve indovinarli tutti entro 90 secondi."],
-["Mimo", "Mima la tua giornata di oggi, dal risveglio a questo momento, senza parlare: il tavolo deve ricostruire almeno 6 azioni nell'ordine giusto."],
-["Mimo", "Mimo a catena: inventa un mimo di 10 secondi e mostralo solo al vicino, che lo ripete al successivo mentre gli altri non guardano; se l'ultimo indovina cosa mimavi, hai vinto."],
+["Mimo", "Mima la tua giornata, dal risveglio a questo momento, senza parlare: il tavolo deve ricostruire almeno 6 azioni nell'ordine giusto."],
+["Mimo", "Mimo a catena: inventa un mimo di 10 secondi e mostralo solo al vicino, che lo ripete al successivo mentre gli altri non guardano; se l'ultimo indovina cosa mimavi, hai vinto.","",4],
 ["Gioco lampo", "Trova in 30 secondi una parola italiana che contenga tutte e cinque le vocali."],
 ["Gioco lampo", "Di' «buon anno» in 6 lingue diverse in 30 secondi: il tavolo può contestare quelle sbagliate."],
 ["Gioco lampo", "Conta all'indietro da 100 togliendo 7 ogni volta (100, 93, 86…) fino all'ultimo numero positivo, in 30 secondi e senza errori."]]].forEach((l,i)=>SB[i].push(...l));
@@ -1183,16 +1192,18 @@ const PEN={
 // Algoritmo: 20% banca fissa, 80% generatori; nessuna sfida ripetuta finché ce n'è una nuova.
 // Le sfide con un segreto (mimi, liste da ricordare) hanno lo stesso testo ma contenuto diverso: conta anche quello.
 const chKey=c=>/^(Mimo|Memoria)$/.test(c.t)||/«Sbircia»/.test(c.q)?c.q+'|'+c.a:c.q;
-function makeChallenge(lv,used){
-  const seen=new Set(used),bank=b=>({t:b[0],q:b[1],a:b[2]||''});
+// n: giocatori collegati (alcune sfide ne richiedono un minimo, quarto campo della banca).
+// tel: chi gioca ha il telefono collegato; senza, niente mimi da leggere sul telefono.
+function makeChallenge(lv,used,n=Infinity,tel=true){
+  const seen=new Set(used),bank=b=>({t:b[0],q:risolvi(b[1]),a:b[2]||''}),B=SB[lv].filter(b=>(b[3]||2)<=Math.max(n,2));
   for(let k=0;k<300;k++){
     let c;
-    if(Math.random()<.2)c=bank(R(SB[lv]));
-    else{const x=R(TPL)(lv);c={t:x[0],q:x[1],a:x[2]||''}}
+    if(Math.random()<.2)c=bank(R(B));
+    else{const x=R(TPL)(lv);c={t:x[0],q:x[1],a:x[2]||''};if(!tel&&c.t==='Mimo')continue}
     if(!seen.has(chKey(c)))return c;
   }
-  const left=SB[lv].map(bank).filter(c=>!seen.has(chKey(c)));
-  return left.length?R(left):bank(R(SB[lv]));
+  const left=B.map(bank).filter(c=>!seen.has(chKey(c)));
+  return left.length?R(left):bank(R(B));
 }
 
 const P=[["ambo","Ambo",2,30,"Facile"],["terno","Terno",3,45,"Media"],["quaterna","Quaterna",4,60,"Impegnativa"],["cinquina","Cinquina",5,75,"Difficile"],["tombola","Tombola",15,90,"Estrema"]];
@@ -1709,14 +1720,15 @@ $('hPrizes').onclick=e=>{const b=e.target.closest('.prize');if(!b||b.disabled)re
 $('dWinNo').onclick=()=>$('dWin').classList.remove('open');
 function launchFor(name,lv,pid){
   if(G.ch||lv!==openPrize())return; // una sfida alla volta, solo per il premio in palio
-  const c=makeChallenge(lv,G.used);
+  const np=playerList().length,c=makeChallenge(lv,G.used,np||Infinity,Object.values(players).some(p=>p.pid===pid));
   // se il testo dice quanti secondi ci sono, il tempo è quello
   const m=/(?:hai|ha|in|per|entro) (\d+) secondi/i.exec(c.q),sec=m&&+m[1]>=8&&+m[1]<=120?+m[1]:P[lv][3];
   G.used=[...G.used,chKey(c)].slice(-400);peek=false;$('dWin').classList.remove('open');
   G.ch={lv,name,pid:pid||'',t:c.t,q:c.q,a:c.a,show:false,at:Date.now(),endsAt:0,sec};
   render();save();
 }
-function launch(){$('dWin').classList.remove('open');launchFor($('wname').value.trim()||'Senza nome',winLv)}
+function launch(){$('dWin').classList.remove('open');const name=$('wname').value.trim()||'Senza nome',same=Object.values(players).filter(p=>p.name.toLowerCase()===name.toLowerCase());
+  launchFor(name,winLv,same.length===1?same[0].pid:'')} // nome scritto a mano: se è un giocatore collegato, la sfida va al suo telefono
 $('dWinOk').onclick=launch;
 $('wname').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();launch()}};
 document.addEventListener('keydown',e=>{if(view==='presentatore'&&e.code==='Space'&&e.target===document.body&&!document.querySelector('.ov.open')){e.preventDefault();draw()}});
