@@ -374,7 +374,7 @@ body.play #todo{font-size:15px;color:var(--ink);line-height:1.35}
   </div>
 </div>
 <p class="note" id="note"></p>
-<p class="note">Versione 18 dicembre (12) · spareggi, classifica, suoni e collegamento tra reti diverse</p>
+<p class="note">Versione 18 dicembre (13) · collegamento cifrato tra reti diverse</p>
 </main>
 
 <div class="rot" role="alert"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="30" y="10" width="40" height="80" rx="8" fill="none" stroke="#f5c13b" stroke-width="6"/><circle cx="50" cy="80" r="4" fill="#f5c13b"/></svg><b>Gira il telefono<br>in orizzontale</b><span>Le cartelle si giocano con il telefono di lato.</span></div>
@@ -1299,28 +1299,28 @@ function level(card,set){
 
 /* ---------- collegamento tramite relè pubblici (funziona su reti diverse) ---------- */
 // Il computer del presentatore fa da centrale: tiene la partita e la manda a ogni telefono.
-// Presentatore e telefoni non si collegano direttamente (tra reti diverse spesso fallisce):
-// si scambiano messaggi tramite broker MQTT pubblici su WebSocket sicuro. Ci si collega a
-// più broker insieme e ogni messaggio viaggia su tutti: basta che uno risponda, e i doppioni
-// vengono scartati. Così funziona anche se una rete blocca qualche porta.
-const PFX='tombola-capodanno-2027';
-const BROKERS=[['mqtt.eclipseprojects.io',443],['broker.hivemq.com',8884],['broker.emqx.io',8084],['test.mosquitto.org',8081]];
+// Presentatore e telefoni non si collegano direttamente (tra reti diverse spesso fallisce): si
+// scambiano messaggi tramite relè MQTT pubblici, gestiti da aziende diverse. Ogni messaggio viaggia
+// su tutti: basta che uno risponda. I relè sono aperti a chiunque, quindi i messaggi sono cifrati.
+const PFX='tombola-capodanno';
+// public/public sono le credenziali che shiftr.io pubblica per il suo relè di prova
+const BROKERS=[['broker.hivemq.com',8884,'/mqtt'],['broker.emqx.io',8084,'/mqtt'],['public.cloud.shiftr.io',443,'/mqtt','public','public']];
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ';
 const newCode=()=>Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join('');
 const cleanCode=v=>String(v||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,6);
-let mqs=[],code='',players={},claims=[],fresh=new Set(),cardBook={},seenMsg=new Set();
+let rete=null,code='',players={},waiting={},claims=[],fresh=new Set(),cardBook={},hostLock=null,cid='';
 let keepAliveT=null,watchT=null,lastMsgAt=0,wakeLock=null,closedGame=false;
 // Schermo sempre acceso durante la partita: se il telefono si blocca, il collegamento cade.
 async function keepAwake(){try{if('wakeLock' in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>wakeLock=null)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;keepAwake();
   if(view==='presentatore')broadcast();
-  if(view==='giocatore'&&!closedGame)sendHello();});
+  if(view==='giocatore')sendHello();});
 function setLive(k){const e=$('live');e.dataset.k=k;
   e.textContent={wait:'Collegamento…',
     on:view==='presentatore'?(G.started||G.drawn.length?`Partita in corso · ${G.drawn.length} estratti`:'Partita aperta: i giocatori possono entrare')
       :view==='giocatore'?(closedGame?'In attesa della prossima partita':'Collegato al tabellone'):'Pronto',
     off:'Non collegato'}[k]}
-function setConn(msg){const c=$('conn');c.hidden=!msg;c.textContent=msg||''}
+function setConn(msg){const c=$('conn');c.hidden=!msg;if(c.textContent!==(msg||''))c.textContent=msg||''}
 function normalize(g){g=JSON.parse(JSON.stringify(g||{}));
   g.used=Array.isArray(g.used)?g.used.filter(x=>typeof x==='string'):[];
   if(!['sorsi','pegni','no'].includes(g.pen))g.pen='sorsi';
@@ -1340,100 +1340,146 @@ function sanitizeState(g){const c=JSON.parse(JSON.stringify(g));c.used=[];
   if(c.ch){if(!c.ch.show)c.ch.a='';delete c.ch.pid;if(c.ch.duel)c.ch.duel=c.ch.duel.map(d=>({name:d.name}))}return c}
 // Stato per un telefono: chi deve mimare riceve, solo lui, che cosa mimare. Il tempo viaggia come
 // millisecondi rimasti, così non conta se l'orologio del telefono è sfasato.
-const topicState=()=>`${PFX}/${code}/state`;
-const topicHost=()=>`${PFX}/${code}/host`;
-const topicPlayer=pid=>`${PFX}/${code}/p/${pid}`;
-function pub(topic,msg,retain){msg._id=Math.random().toString(36).slice(2)+Date.now().toString(36);
-  const body=JSON.stringify(msg);
-  mqs.forEach(c=>{if(c.isConnected())try{const m=new Paho.Message(body);m.destinationName=topic;m.qos=1;m.retained=!!retain;c.send(m)}catch(e){}})}
+// Chiave e canale si ricavano dal codice partita: sul relè il codice non compare mai.
+async function chiavi(c){
+  const e=new TextEncoder(),base=await crypto.subtle.importKey('raw',e.encode(c),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode('tombola-capodanno'),iterations:300000},base,384);
+  return{key:await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['encrypt','decrypt']),
+    root:[...new Uint8Array(bits.slice(32))].map(x=>x.toString(16).padStart(2,'0')).join('')}}
+async function sigilla(key,topic,testo){
+  const e=new TextEncoder(),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:e.encode(topic)},key,e.encode(testo)));
+  const out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);return out}
+async function apri(key,topic,b){
+  return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12),additionalData:new TextEncoder().encode(topic)},key,b.slice(12)))}
+// Canale di un destinatario ('host' o l'id di un telefono): l'id non si legge dal nome del canale.
+async function canale(r,chi){
+  if(!r.nomi[chi]){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(r.root+chi));
+    r.nomi[chi]=`${PFX}/${r.root}/${[...new Uint8Array(h)].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join('')}`}
+  return r.nomi[chi]}
+function invia(r,topic,bytes){r.clients.forEach(c=>{if(c.isConnected())try{const m=new Paho.Message(bytes);m.destinationName=topic;m.qos=0;c.send(m)}catch(e){}})}
+const numera=(r,m)=>{m._n=r.last=Math.max(r.last+1,Date.now());return JSON.stringify(m)};
+// I messaggi partono in fila e numerati: chi riceve scarta doppioni e messaggi arrivati in ritardo.
+function pub(chi,msg){const r=rete;if(!r||!r.key)return;const testo=numera(r,msg);
+  r.tx=r.tx.then(async()=>{const t=await canale(r,chi),b=await sigilla(r.key,t,testo);if(rete!==r)return;invia(r,t,b);
+    // saluto già pronto: mentre la pagina si chiude non c'è tempo di cifrarlo
+    if(view==='giocatore')r.bye=await sigilla(r.key,t,numera(r,{type:'bye',pid,cid}))}).catch(()=>{})}
+function saluta(){const r=rete;if(r&&r.bye)invia(r,r.tHost,r.bye)}
+const inRete=()=>navigator.onLine!==false&&!!rete&&rete.clients.some(c=>c.isConnected());
 function stateFor(pid){const g=sanitizeState(G),ch=G.ch,pl=players[pid];
   if(ch){if(ch.endsAt)g.ch.left=ch.endsAt-Date.now();
     g.ch.mine=!!pl&&(ch.duel?ch.duel.some(d=>d.pid===pl.pid):!!ch.pid&&pl.pid===ch.pid);
     if(ch.t==='Mimo'&&ch.pid&&pl&&pl.pid===ch.pid)g.ch.secret=ch.a}
-  return{type:'state',G:g,players:playerList()}}
-function sendToPlayer(pid,msg){pub(topicPlayer(pid),msg)}
-function sendState(pid){sendToPlayer(pid,stateFor(pid))}
+  // le cartelle viaggiano con lo stato: un messaggio perso non può lasciare cartelle vecchie sul telefono
+  return{type:'state',G:g,players:playerList(),...(pl&&bookOf(pid)?{cards:bookOf(pid).cards}:{closed:true})}}
+function sendState(pid){pub(pid,stateFor(pid))}
 const isLocked=()=>!!G.started||G.drawn.length>0;
 const bookOf=pid=>Object.prototype.hasOwnProperty.call(cardBook,pid)?cardBook[pid]:null;
 
-function persistHost(){try{localStorage.setItem(KEY+'-g-'+code,JSON.stringify(G));localStorage.setItem(KEY+'-cards-'+code,JSON.stringify(cardBook));localStorage.setItem(KEY+'-host',code)}catch(e){}}
-function sendCards(pid){sendToPlayer(pid,{type:'cards',cards:cardBook[pid].cards})}
+function persistHost(){if(!canWrite)return;try{localStorage.setItem(KEY+'-g-'+code,JSON.stringify(G));localStorage.setItem(KEY+'-cards-'+code,JSON.stringify(cardBook));localStorage.setItem(KEY+'-host',code)}catch(e){}}
 const dealCards=n=>Array.from({length:Math.min(6,Math.max(1,n|0||1))},()=>genCard());
 function assignCards(pid,name,n,sid){
   const b=bookOf(pid);
   if(!b)cardBook[pid]={name,sid,cards:dealCards(n)};
   else{if(!isLocked()&&b.sid!==sid)b.cards=dealCards(n);b.sid=sid;b.name=name}
-  persistHost();sendCards(pid);
+  persistHost();
 }
 function playerList(){return Object.values(players).map(p=>p.name)}
-function broadcast(){if(view!=='presentatore')return;
-  pub(topicState(),{type:'state',G:sanitizeState(G),players:playerList()},true);
-  Object.keys(players).forEach(sendState)}
+function broadcast(){if(view!=='presentatore'||!canWrite)return;
+  for(const k of[...Object.keys(players),...Object.keys(waiting)])sendState(k)}
 function save(){if(view!=='presentatore')return;persistHost();broadcast()}
 
 function leave(){
   clearInterval(keepAliveT);clearInterval(watchT);clearTimeout(attT);keepAliveT=watchT=null;lastMsgAt=0;
-  const old=mqs;mqs=[];old.forEach(c=>{try{c.disconnect()}catch(e){}});seenMsg.clear();
-  players={};claims=[];code='';loaded=false;synced=false;ref=null;G=empty();
+  saluta();scollega();if(hostLock){hostLock.abort();hostLock=null}
+  players={};waiting={};claims=[];code='';loaded=false;synced=false;canWrite=true;ref=null;G=empty();
 }
-// Ci si collega a tutti i broker insieme: onConnect scatta per ognuno che risponde,
-// i messaggi in arrivo da più broker vengono deduplicati per id.
-function connectBrokers(topics,onConnect,onMessage){
+function scollega(){const r=rete;rete=null;if(r)r.clients.forEach(c=>{try{c.disconnect()}catch(e){}})}
+// Si collega a tutti i relè insieme e ascolta il canale di `chi`. suCollegato scatta per ogni relè che risponde.
+function collega(chi,suCollegato,suMessaggio){
   if(!window.Paho){setLive('off');setConn('Non riesco a caricare il collegamento: controlla la connessione a internet e ricarica la pagina.');return}
-  BROKERS.forEach(([host,port])=>{try{
-    const client=new Paho.Client(host,port,'/mqtt','tombola-'+Math.random().toString(36).slice(2,12));
-    mqs.push(client);
-    client.onMessageArrived=m=>{
-      let d;try{d=JSON.parse(m.payloadString)}catch(e){return}
-      if(d._id){if(seenMsg.has(d._id))return;seenMsg.add(d._id);
-        if(seenMsg.size>500)seenMsg=new Set([...seenMsg].slice(-250))}
-      onMessage(m.destinationName,d)};
-    client.onConnectionLost=()=>{if(mqs.includes(client))setTimeout(()=>connectOne(client),3000)};
-    const connectOne=c=>{try{c.connect({useSSL:true,timeout:9,keepAliveInterval:30,cleanSession:true,
-      onSuccess:()=>{if(!mqs.includes(c))return;topics.forEach(t=>{try{c.subscribe(t,{qos:1})}catch(e){}});onConnect()},
-      onFailure:()=>{if(mqs.includes(c))setTimeout(()=>connectOne(c),4000)}})}catch(e){}};
-    connectOne(client);
-  }catch(e){setConn('Errore di collegamento: '+e.message)}});
+  if(!window.crypto||!crypto.subtle){setLive('off');setConn('Questo browser non può cifrare i messaggi: aggiornalo e apri la pagina dal suo indirizzo https.');return}
+  const r=rete={key:null,clients:[],last:0,visti:new Map(),nomi:{},tx:Promise.resolve(),rx:Promise.resolve(),da:Date.now(),at:0,bye:null};
+  chiavi(code).then(async k=>{
+    Object.assign(r,k);const mio=await canale(r,chi);r.tHost=await canale(r,'host');if(rete!==r)return;
+    for(const[host,port,path,user,pass]of BROKERS){
+      const c=new Paho.Client(host,port,path,'tmb-'+Math.random().toString(36).slice(2,12));r.clients.push(c);
+      const riprova=ms=>setTimeout(()=>{if(rete===r&&!c.isConnected())prova()},ms);
+      const prova=()=>{try{c.connect({useSSL:true,timeout:8,keepAliveInterval:10,cleanSession:true,...(user?{userName:user,password:pass}:{}),
+        onSuccess:()=>{if(rete!==r){try{c.disconnect()}catch(e){}return}
+          c.subscribe(mio,{qos:0,onSuccess:()=>{if(rete!==r)return;r.at=r.at||Date.now();suCollegato()}})},
+        onFailure:()=>riprova(4000)})}catch(e){riprova(4000)}};
+      c.onConnectionLost=()=>{if(rete===r)riprova(2000)};
+      c.onMessageArrived=m=>{const b=m.payloadBytes;r.rx=r.rx.then(async()=>{
+        let d;try{d=JSON.parse(await apri(r.key,mio,b))}catch(e){return} // non è della nostra partita
+        if(rete!==r||!d||typeof d!=='object')return;
+        const da=String(d.pid||d.hid||'host');if(!(d._n>(r.visti.get(da)||0)))return;r.visti.set(da,d._n);
+        suMessaggio(d)}).catch(e=>console.error(e))};
+      prova();
+    }
+  }).catch(e=>{setLive('off');setConn('Errore di collegamento: '+e.message)});
 }
 
 /* presentatore */
+// Una partita può avere un solo tabellone aperto: due manderebbero ai telefoni numeri diversi.
 function startHost(c){
-  const isNew=fresh.has(c);
-  leave();code=c;
-  G={...empty(),code:c};
-  cardBook={};
-  if(!isNew){try{const g=JSON.parse(localStorage.getItem(KEY+'-g-'+c));if(g){G=normalize(g);G.att=null}
-    const b=JSON.parse(localStorage.getItem(KEY+'-cards-'+c));if(b&&typeof b==='object')cardBook=b}catch(e){}}
-  loaded=true;canWrite=true;setLive('wait');setConn('');
-  connectBrokers([topicHost()],()=>{
-    synced=true;ref=true;fresh.delete(c);setLive('on');setConn('');persistHost();broadcast();render();keepAwake();
-    clearInterval(keepAliveT);keepAliveT=setInterval(()=>{const now=Date.now();
-      for(const k of Object.keys(players))if(now-players[k].lastSeen>75000)delete players[k];
-      broadcast()},8000);
-  },(t,d)=>{if(t===topicHost())onPlayerMsg(d)});
+  leave();code=c;canWrite=false;G={...empty(),code:c};cardBook={};setLive('wait');setConn('');
+  if(!navigator.locks){avvia(c);render();return}
+  const a=hostLock=new AbortController();let libera=false;
+  setTimeout(()=>{if(!libera&&!a.signal.aborted){setLive('off');setConn('Questa partita è già aperta in un\'altra scheda: continua di là, oppure chiudi quella scheda e il tabellone passa qui.')}},1000);
+  navigator.locks.request(KEY+'-host-'+c,{signal:a.signal},()=>new Promise(fine=>{
+    if(a.signal.aborted)return fine();libera=true;a.signal.addEventListener('abort',()=>fine());avvia(c)})).catch(()=>{});
   render();
 }
+function avvia(c){
+  const nuova=fresh.has(c),hid=rnd();let pronto=false,giro=0;setLive('wait');setConn('');
+  if(!nuova){try{const g=JSON.parse(localStorage.getItem(KEY+'-g-'+c));if(g){G=normalize(g);G.att=null}
+    const b=JSON.parse(localStorage.getItem(KEY+'-cards-'+c));if(b&&typeof b==='object')cardBook=b}catch(e){}}
+  loaded=true;
+  const via=()=>{pronto=canWrite=synced=true;ref=true;fresh.delete(c);persistHost();controlla();render();keepAwake();processQueue()};
+  const controlla=()=>{
+    if(inRete()){if(pronto){setLive('on');setConn('')}}
+    else if(rete&&(rete.at||navigator.onLine===false||Date.now()-rete.da>12000)){setLive('off');setConn('Questo computer non è collegato: i telefoni non ricevono i numeri. Controlla internet, intanto riprovo da solo.')}};
+  collega('host',()=>{
+    if(pronto){controlla();broadcast();return}
+    if(nuova)return via();
+    // partita ripresa: prima chiede se un altro dispositivo la sta già conducendo
+    pub('host',{type:'host',hid});const r=rete;setTimeout(()=>{if(rete===r&&!pronto)via()},2000);
+  },d=>{
+    if(d.hid){if(d.hid===hid)return;
+      if(d.type==='host'&&pronto)pub('host',{type:'busy',to:d.hid,hid});
+      if(d.type==='busy'&&d.to===hid&&!pronto){clearInterval(keepAliveT);scollega();setLive('off');setConn(`La partita ${c} è già aperta su un altro dispositivo: continua da lì, oppure tocca Esci e creane una nuova.`)}
+      return}
+    if(pronto)onPlayerMsg(d)});
+  clearInterval(keepAliveT);keepAliveT=setInterval(()=>{const now=Date.now();let usciti=false;controlla();
+    for(const k of Object.keys(players))if(now-players[k].lastSeen>30000){delete players[k];usciti=true}
+    for(const k of Object.keys(waiting))if(now-waiting[k]>30000)delete waiting[k];
+    if(usciti)render();if(++giro%4===0||usciti)broadcast()},2000);
+  render();
+}
+addEventListener('offline',()=>{if(view&&rete){if(view==='giocatore')synced=false;setLive('off');setConn('Manca internet su questo dispositivo: riprovo da solo appena torna.')}});
 function onPlayerMsg(d){
   if(!d||typeof d!=='object')return;
+  const pid=String(d.pid||'');if(!/^[\w-]{8,64}$/.test(pid))return;
+  const pl=players[pid],now=Date.now();
+  if(d.type==='bye'){if(pl&&pl.cid===d.cid){delete players[pid];broadcast();render()}delete waiting[pid];return}
   // telefono collegato ma non in elenco: chiedigli di ripresentarsi
-  const who=pid=>sendToPlayer(pid,{type:'who'});
-  if(d.type==='ping'){const p=String(d.pid||'').slice(0,64);
-    if(players[p]){players[p].lastSeen=Date.now();sendState(p)}else if(bookOf(p))who(p);return}
+  const who=()=>pub(pid,{type:'who'}),fuori=isLocked()&&!bookOf(pid);
+  if(fuori){const prima=waiting[pid];waiting[pid]=now;if(!prima||d.type==='hello')sendState(pid);return}
+  if(d.type==='ping'){if(pl&&pl.cid===d.cid)pl.lastSeen=now;else who();return}
   const name=String(d.name||'').replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,30)||'Senza nome';
-  const pid=String(d.pid||'').slice(0,64);
-  if(d.type==='hello'){if(!pid)return;
-    if(isLocked()&&!bookOf(pid)){sendToPlayer(pid,{type:'closed'});return}
-    players[pid]={name,pid,lastSeen:Date.now()};if(G.tab[pid])G.tab[pid].name=name;assignCards(pid,name,d.n,String(d.sid||''));broadcast();render();return}
+  if(d.type==='hello'){delete waiting[pid];
+    players[pid]={name,pid,cid:d.cid,lastSeen:now};if(G.tab[pid])G.tab[pid].name=name;assignCards(pid,name,d.n,String(d.sid||''));broadcast();render();return}
   if(d.type==='cards'){ // aggiungere/togliere cartelle solo prima della prima estrazione
-    const pl=players[pid];if(!pl||isLocked()||!bookOf(pid))return;
-    pl.lastSeen=Date.now();
-    const k=Math.min(6,Math.max(1,d.n|0||1)),cards=cardBook[pl.pid].cards;
+    if(!pl||isLocked()||!bookOf(pid))return;
+    pl.lastSeen=now;
+    const k=Math.min(6,Math.max(1,d.n|0||1)),cards=cardBook[pid].cards;
     while(cards.length<k)cards.push(genCard());
-    cards.length=k;persistHost();sendCards(pid);return}
+    cards.length=k;persistHost();sendState(pid);return}
   if(d.type==='claim'){
     const lv=+d.lv;if(!(lv>=0&&lv<5)||G.prizes[P[lv][0]])return;
-    const pl=players[pid];if(!pl||!bookOf(pid)){who(pid);return}
-    pl.lastSeen=Date.now();
+    if(!pl||!bookOf(pid)){who();return}
+    pl.lastSeen=now;
     const marks=Array.isArray(d.marks)?d.marks:[];
     // verifica sulle cartelle assegnate dal presentatore, non su quelle dichiarate dal telefono
     const set=new Set(G.drawn);let best=-1;
@@ -1451,18 +1497,15 @@ function onPlayerMsg(d){
 function startPlayer(c){
   const old=code===c&&loaded?G:null; // stesso tavolo: durante il ricollegamento restano a schermo gli ultimi numeri
   leave();code=c;closedGame=false;loadMine(c);if(old){G=old;loaded=true}
-  setLive('wait');setConn('');startWatchdog();
-  connectBrokers([topicState(),topicPlayer(pid)],()=>{
-    claimed={};lastMsgAt=Date.now();if(!closedGame)setConn('');sendHello();keepAwake();
-  },(t,d)=>{
-    lastMsgAt=Date.now();
-    if(d.type==='closed'){closedGame=true;me.cards=[];setLive('on');
-      setConn('La partita è già iniziata: non puoi entrare adesso. Resta su questa pagina: quando il presentatore azzera i numeri entri da solo.');render();return}
-    if(d.type==='cards'&&Array.isArray(d.cards)){closedGame=false;setConn('');setLive('on');me.cards=d.cards.filter(x=>Array.isArray(x)&&x.length===27);nCards=me.cards.length||nCards;keep();render();return}
+  setLive('wait');setConn('');cid=rnd();startWatchdog();
+  collega(pid,()=>{claimed={};sendHello()},d=>{
     if(d.type==='who'){claimed={};sendHello();return}
-    if(d.type!=='state')return;G=normalize(d.G);loaded=true;synced=true;ref=true;setLive('on');if(!closedGame)setConn('');
+    if(d.type!=='state')return;
+    lastMsgAt=Date.now();G=normalize(d.G);loaded=synced=true;ref=true;closedGame=!!d.closed;setLive('on');
+    setConn(closedGame?'La partita è già iniziata: non puoi entrare adesso. Resta su questa pagina: quando il presentatore azzera i numeri entri da solo.':'');
     if(G.ch&&G.ch.left!=null)G.ch.endsAt=Date.now()+Number(G.ch.left);
-    if(closedGame&&!isLocked())sendHello();
+    if(closedGame){me.cards=[];if(!isLocked())sendHello()}
+    else if(Array.isArray(d.cards)){me.cards=d.cards.filter(x=>Array.isArray(x)&&x.length===27);nCards=me.cards.length||nCards;keep()}
     render();
   });
   render();
@@ -1470,17 +1513,21 @@ function startPlayer(c){
 function startWatchdog(){
   clearInterval(watchT);keepAwake();
   watchT=setInterval(()=>{
-    if(view!=='giocatore')return;
-    sendToHost({type:'ping',pid});
-    if(!me.cards.length&&!closedGame)sendHello();
-    if(synced&&!G.ch){claimed={};render()}
-    if(loaded&&Date.now()-lastMsgAt>20000){synced=false;setLive('wait');
-      setConn('Il presentatore non risponde: controlla che la sua pagina sia aperta. Intanto riprovo…');sendHello()}
-  },8000);
+    if(view!=='giocatore'||!rete)return;
+    const now=Date.now(),zitto=lastMsgAt?now-lastMsgAt>20000:rete.at&&now-rete.at>6000;
+    if(!inRete()){if(rete.at||navigator.onLine===false||now-rete.da>12000){synced=false;setLive('off');setConn('Problema di rete: controlla che il telefono sia collegato a internet. Intanto riprovo da solo.')}return}
+    if(zitto){synced=false;setLive('wait');
+      setConn(lastMsgAt?'Il presentatore non risponde: controlla che la sua pagina sia aperta. Intanto riprovo…'
+        :`Nessuna partita aperta con il codice ${code}. Controlla il codice con il presentatore: intanto riprovo da solo.`);
+      render();sendHello();return}
+    sendToHost({type:'ping'});
+    if(synced&&!me.cards.length&&!closedGame)sendHello(); // cartelle mai arrivate: richiedile
+    if(synced&&!G.ch){claimed={};render()} // richiesta di premio andata persa: rimandala
+  },4000);
 }
-function sendToHost(m){if(!m.pid)m.pid=pid;if(!m.name)m.name=me.name||'Senza nome';pub(topicHost(),m)}
-function sendHello(){sendToHost({type:'hello',name:me.name||'Senza nome',pid,sid,n:me.cards.length||nCards})}
-function claim(lv){sendToHost({type:'claim',lv,name:me.name||'Senza nome',pid,marks:me.cards.map((_,i)=>me.marks.m[i]||[])});claimed[G.gid+':'+lv]=1;render()}
+function sendToHost(m){pub('host',{...m,pid,cid,name:me.name||'Senza nome'})}
+function sendHello(){sendToHost({type:'hello',sid,n:me.cards.length||nCards})}
+function claim(lv){sendToHost({type:'claim',lv,marks:me.cards.map((_,i)=>me.marks.m[i]||[])});claimed[G.gid+':'+lv]=1;render()}
 let claimed={};
 let cardIdx=0;
 
@@ -1513,7 +1560,7 @@ function drawInvite(){
 }
 addEventListener('hashchange',route);
 // chi chiude la pagina sparisce subito dall'elenco; se il browser la ripesca dalla memoria, si ricarica
-addEventListener('pagehide',()=>{mqs.forEach(c=>{try{c.disconnect()}catch(e){}})});
+addEventListener('pagehide',()=>{saluta();scollega()});
 addEventListener('pageshow',e=>{if(e.persisted){ricarico=true;location.reload()}});
 $('goHost').onclick=()=>{const c=newCode();fresh.add(c);$('hErr').hidden=true;location.hash='host-'+c};
 function join(){
@@ -1540,7 +1587,7 @@ function processQueue(){
   claims=claims.filter(x=>x.lv>=nx&&!G.prizes[P[x.lv][0]]);
   const q=claims.filter(x=>x.lv===nx);
   if(!q.length){if(G.att){G.att=null;clearTimeout(attT);render();save()}return}
-  const set=new Set(G.drawn),rivali=Object.values(players).some(p=>!q.some(x=>x.pid===p.pid)&&bookOf(p.pid)&&cardBook[p.pid].cards.some(c=>level(c,set)>=nx));
+  const set=new Set(G.drawn),rivali=Object.values(players).some(p=>Date.now()-p.lastSeen<20000&&!q.some(x=>x.pid===p.pid)&&bookOf(p.pid)&&cardBook[p.pid].cards.some(c=>level(c,set)>=nx));
   if(!rivali)return assegna();
   const nuova=!G.att;
   G.att={lv:nx,names:q.map(x=>x.name)};
@@ -1768,7 +1815,7 @@ function newGame(){if(G.ch||view!=='presentatore')return;claims=[];clearTimeout(
   // partita nuova, cartelle nuove per chi è collegato; nessuno viene scollegato
   const on=new Set(Object.values(players).map(x=>x.pid));
   for(const k of Object.keys(cardBook)){if(on.has(k))cardBook[k].cards=dealCards(cardBook[k].cards.length);else delete cardBook[k]}
-  render();save();Object.keys(players).forEach(p=>{if(bookOf(p))sendCards(p)})}
+  render();save()}
 $('voice').onchange=e=>{voice=e.target.checked;keep()};
 $('snd').onchange=e=>{snd=e.target.checked;keep();if(snd)sfx('estratto')};
 $('types').innerHTML=Object.keys(GRUPPI).map(k=>`<label class="t"><input type="checkbox" value="${k}"> ${k}</label>`).join('');
