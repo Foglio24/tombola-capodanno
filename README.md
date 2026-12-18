@@ -9,15 +9,17 @@ presentatore fa da centrale e i telefoni si collegano direttamente a lui
 1. Apri `index.html` (o la pagina pubblicata) sul computer collegato alla TV e
    tocca **Crea una partita**. Tieni la pagina aperta per tutta la partita.
 2. I giocatori inquadrano il QR o aprono il link dal telefono, scrivono il
-   proprio nome e il codice. Le cartelle le assegna il presentatore e restano
-   le stesse anche ricaricando la pagina; si possono aggiungere o togliere
-   (fino a 6) solo prima della prima estrazione.
+   proprio nome e il codice. Le cartelle le assegna il presentatore, a caso:
+   riaprendo la pagina prima dell'inizio se ne ricevono di nuove, dalla prima
+   estrazione restano quelle. Si possono aggiungere o togliere (fino a 6) solo
+   prima della prima estrazione. Chi arriva a partita iniziata aspetta sulla
+   pagina ed entra da solo quando il presentatore azzera i numeri.
 3. Il presentatore estrae i numeri (pulsante o barra spaziatrice). Sui telefoni
    i numeri usciti lampeggiano: il giocatore li copre toccandoli.
 4. Chi fa ambo, terno, quaterna, cinquina o tombola riceve in automatico una
    sfida sempre più difficile, mostrata su tutti gli schermi con il tempo che
-   scorre ovunque. Se la supera vince il premio, altrimenti il premio resta in
-   palio e tocca al prossimo. Penitenze a scelta: sorsi, pegni o nessuna.
+   scorre ovunque. Che la superi o no, il premio è andato e si passa al
+   successivo: l'esito decide solo la penitenza. Penitenze a scelta: sorsi, pegni o nessuna.
 
 ## Note tecniche
 
@@ -28,7 +30,9 @@ presentatore fa da centrale e i telefoni si collegano direttamente a lui
   Se il presentatore chiude la pagina, i telefoni restano in attesa.
 - Le vincite sono verificate dal presentatore sulle cartelle che ha assegnato
   lui, non su quelle dichiarate dal telefono. La risposta di una sfida viene
-  inviata ai telefoni solo quando il presentatore la mostra.
+  inviata ai telefoni solo quando il presentatore la mostra; lui può vederla
+  prima con "Sbircia". Nei mimi, che cosa mimare arriva solo al telefono di chi
+  gioca.
 - Il codice partita non è una password: chi lo conosce può entrare. È pensato
   per una serata tra amici, non per partite pubbliche.
 

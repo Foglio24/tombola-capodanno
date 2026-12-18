@@ -17,8 +17,8 @@ function extract(name) {
   }
   throw new Error(`${name} non chiusa`);
 }
-const { genCard, level, sanitizeState, normalize } = new Function(
-  `${extract('genCard')}\n${extract('level')}\n${extract('sanitizeState')}\n${extract('normalize')}\nreturn {genCard, level, sanitizeState, normalize};`
+const { shuffle, genCard, level, sanitizeState, normalize } = new Function(
+  `${extract('shuffle')}\n${extract('genCard')}\n${extract('level')}\n${extract('sanitizeState')}\n${extract('normalize')}\nreturn {shuffle, genCard, level, sanitizeState, normalize};`
 )();
 
 test('le cartelle sono valide: 15 numeri, 5 per riga, decine giuste', () => {
@@ -59,4 +59,36 @@ test('normalize scarta numeri estratti non validi e sfide rotte', () => {
   assert.deepEqual(g.drawn, [5, 7]);
   assert.equal(g.ch, null);
   assert.equal(g.pen, 'sorsi');
+});
+
+test('i numeri escono sulle cartelle con la stessa frequenza', () => {
+  const count = {};
+  const tot = 20000;
+  for (let i = 0; i < tot; i++) for (const n of genCard()) if (n) count[n] = (count[n] || 0) + 1;
+  for (let col = 0; col < 9; col++) {
+    const lo = col ? col * 10 : 1, hi = col === 8 ? 90 : col * 10 + 9;
+    const vals = [];
+    for (let n = lo; n <= hi; n++) vals.push(count[n]);
+    const avg = vals.reduce((a, b) => a + b) / vals.length;
+    assert.ok(vals.every(v => Math.abs(v - avg) < avg * 0.12), `colonna ${col}: ${vals}`);
+  }
+});
+
+// Sfide: dalla banca dati fino a makeChallenge
+const { makeChallenge, chKey } = new Function(
+  script.slice(script.indexOf('const S=['), script.indexOf('const P=[["ambo"')) + '\nreturn {makeChallenge, chKey};'
+)();
+
+test('300 sfide per livello senza ripetizioni e senza testi rotti', () => {
+  for (let lv = 0; lv < 5; lv++) for (let g = 0; g < 10; g++) {
+    const used = [];
+    for (let i = 0; i < 300; i++) {
+      const c = makeChallenge(lv, used);
+      assert.ok(c.t && c.q);
+      assert.doesNotMatch(`${c.t} ${c.q} ${c.a}`, /undefined|NaN|\[object|\$\{/);
+      assert.ok(c.q.length <= 260, c.q);
+      assert.ok(!used.includes(chKey(c)), `livello ${lv}, ripetuta: ${c.q}`);
+      used.push(chKey(c));
+    }
+  }
 });
