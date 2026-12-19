@@ -268,6 +268,13 @@ body.play #todo{font-size:15px;color:var(--ink);line-height:1.35}
  .box{padding:14px 18px;gap:8px}.chq{font-size:21px}.hero{padding:14px 0}
 }
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+.avvisi{position:fixed;z-index:90;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:6px;pointer-events:none;width:max-content;max-width:calc(100vw - 20px)}
+.avviso{margin:0;background:var(--gold);color:var(--goldink);font-weight:700;font-size:16px;padding:8px 16px 8px 13px;border-radius:6px;box-shadow:0 6px 16px #0007;display:flex;align-items:center;gap:8px;animation:scende .3s cubic-bezier(.2,.9,.3,1.3) both;transition:opacity .35s,transform .35s}
+.avviso::before{content:"";width:9px;height:9px;border-radius:50%;background:#1d9a54;flex:none}
+.avviso.esce{background:var(--paper);color:var(--brown)}.avviso.esce::before{background:var(--red)}
+.avviso.via{opacity:0;transform:translateY(-8px)}
+@keyframes scende{from{opacity:0;transform:translateY(-14px) rotate(-2deg)}}
+@media(prefers-reduced-motion:reduce){.avviso{animation:none;transition:none}}
 </style>
 </head>
 <body class="home">
@@ -1261,7 +1268,7 @@ let nCards=1;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s){me.name=s.name||'';nCards=Math.min(6,Math.max(1,s.n|0||1));voice=s.voice!==false;snd=s.snd!==false}}catch(e){}
 // Le cartelle le assegna il presentatore e restano salvate sul telefono per questa partita.
 function keep(){try{localStorage.setItem(KEY,JSON.stringify({name:me.name,n:me.cards.length||nCards,voice,snd}));
-  if(code&&view==='giocatore')localStorage.setItem(KEY+'-me-'+code+pid,JSON.stringify({cards:me.cards,marks:me.marks}))}catch(e){}}
+  if(code&&view==='giocatore'){localStorage.setItem(KEY+'-me-'+code+pid,JSON.stringify({cards:me.cards,marks:me.marks}));localStorage.setItem(KEY+'-meT-'+code+pid,String(Date.now()))}}catch(e){}}
 function loadMine(c){me.cards=[];me.marks={gid:0,m:[]};
   try{const d=JSON.parse(localStorage.getItem(KEY+'-me-'+c+pid));if(d&&Array.isArray(d.cards)){me.cards=d.cards.filter(x=>Array.isArray(x)&&x.length===27);if(d.marks)me.marks=d.marks}}catch(e){}}
 
@@ -1309,6 +1316,30 @@ const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ';
 const newCode=()=>Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join('');
 const cleanCode=v=>String(v||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,6);
 let rete=null,code='',players={},waiting={},claims=[],fresh=new Set(),cardBook={},hostLock=null,cid='';
+/* Avvisi di chi entra e chi esce. Viaggiano dentro lo stato, che si rimanda di continuo: un messaggio a parte
+   si potrebbe perdere. Chi esce si annuncia dopo 8 secondi, perché chi ricarica la pagina esce e rientra subito. */
+let avvisi=[],nAvv=0,uscite={},quieto=0,lettoAvv=null;
+function avviso(testo,ms){let box=document.querySelector('.avvisi');
+  if(!box){box=document.createElement('div');box.className='avvisi';box.setAttribute('role','status');box.setAttribute('aria-live','polite');document.body.append(box)}
+  const el=document.createElement('p');el.className='avviso'+(/^Esce /.test(testo)?' esce':'');el.textContent=testo;box.append(el);
+  while(box.children.length>3)box.firstChild.remove();
+  setTimeout(()=>{el.classList.add('via');setTimeout(()=>el.remove(),400)},ms||4200)}
+function avvisa(testo){avvisi.push({n:nAvv=Math.max(nAvv+1,Date.now()),testo});if(avvisi.length>8)avvisi.shift();avviso(testo);broadcast()}
+function leggiAvvisi(a){if(!Array.isArray(a))return;const ultimo=a.reduce((n,x)=>Math.max(n,+x.n||0),0);
+  if(lettoAvv!==null)for(const x of a)if(x.n>lettoAvv&&typeof x.testo==='string')avviso(x.testo.slice(0,60));
+  lettoAvv=Math.max(lettoAvv||0,ultimo)}
+/* Una partita vive solo sul dispositivo del presentatore. Finché la sua pagina è aperta, ogni 30 secondi
+   annota «c'è qualcuno»: se l'annotazione ha più di 5 minuti la partita è rimasta vuota e si cancella. */
+const SCADE=5*60000;
+const segnaVivo=c=>{try{localStorage.setItem(KEY+'-vivo-'+c,String(Date.now()))}catch(e){}};
+const scaduta=c=>{let t=0;try{t=+localStorage.getItem(KEY+'-vivo-'+c)||0}catch(e){}return!(Date.now()-t<SCADE)};
+function dimentica(c){try{for(const k of[KEY+'-g-'+c,KEY+'-cards-'+c,KEY+'-vivo-'+c])localStorage.removeItem(k);if(localStorage.getItem(KEY+'-host')===c)localStorage.removeItem(KEY+'-host')}catch(e){}}
+// all'apertura: via le partite vuote da più di 5 minuti e le cartelle dei giocatori non toccate da 12 ore
+try{for(const k of Object.keys(localStorage)){
+  const g=k.startsWith(KEY+'-g-')&&k.slice((KEY+'-g-').length);if(g&&scaduta(g))dimentica(g);
+  const m=k.startsWith(KEY+'-me-')&&k.slice((KEY+'-me-').length);
+  if(m&&!(Date.now()-(+localStorage.getItem(KEY+'-meT-'+m)||0)<12*3600000)){localStorage.removeItem(k);localStorage.removeItem(KEY+'-meT-'+m)}}
+  const h=localStorage.getItem(KEY+'-host');if(h&&scaduta(h))dimentica(h)}catch(e){}
 let keepAliveT=null,watchT=null,lastMsgAt=0,wakeLock=null,closedGame=false;
 // Schermo sempre acceso durante la partita: se il telefono si blocca, il collegamento cade.
 async function keepAwake(){try{if('wakeLock' in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>wakeLock=null)}}catch(e){}}
@@ -1371,7 +1402,7 @@ function stateFor(pid){const g=sanitizeState(G),ch=G.ch,pl=players[pid];
     g.ch.mine=!!pl&&(ch.duel?ch.duel.some(d=>d.pid===pl.pid):!!ch.pid&&pl.pid===ch.pid);
     if(ch.t==='Mimo'&&ch.pid&&pl&&pl.pid===ch.pid)g.ch.secret=ch.a}
   // le cartelle viaggiano con lo stato: un messaggio perso non può lasciare cartelle vecchie sul telefono
-  return{type:'state',G:g,players:playerList(),...(pl&&bookOf(pid)?{cards:bookOf(pid).cards}:{closed:true})}}
+  return{type:'state',G:g,players:playerList(),avvisi,...(pl&&bookOf(pid)?{cards:bookOf(pid).cards}:{closed:true})}}
 function sendState(pid){pub(pid,stateFor(pid))}
 const isLocked=()=>!!G.started||G.drawn.length>0;
 const bookOf=pid=>Object.prototype.hasOwnProperty.call(cardBook,pid)?cardBook[pid]:null;
@@ -1433,10 +1464,12 @@ function startHost(c){
 }
 function avvia(c){
   const nuova=fresh.has(c),hid=rnd();let pronto=false,giro=0;setLive('wait');setConn('');
+  if(!nuova&&scaduta(c)){dimentica(c);location.hash='';setTimeout(()=>avviso(`La partita ${c} è stata cancellata: era vuota da più di 5 minuti.`,8000),60);return}
+  avvisi=[];uscite={};quieto=nuova?0:Infinity;
   if(!nuova){try{const g=JSON.parse(localStorage.getItem(KEY+'-g-'+c));if(g){G=normalize(g);G.att=null}
     const b=JSON.parse(localStorage.getItem(KEY+'-cards-'+c));if(b&&typeof b==='object')cardBook=b}catch(e){}}
   loaded=true;
-  const via=()=>{pronto=canWrite=synced=true;ref=true;fresh.delete(c);persistHost();controlla();render();keepAwake();processQueue()};
+  const via=()=>{pronto=canWrite=synced=true;ref=true;fresh.delete(c);segnaVivo(c);if(!nuova)quieto=Date.now()+15000;persistHost();controlla();render();keepAwake();processQueue()};
   const controlla=()=>{
     if(inRete()){if(pronto){setLive('on');setConn('')}}
     else if(rete&&(rete.at||navigator.onLine===false||Date.now()-rete.da>12000)){setLive('off');setConn('Questo computer non è collegato: i telefoni non ricevono i numeri. Controlla internet, intanto riprovo da solo.')}};
@@ -1452,7 +1485,9 @@ function avvia(c){
       return}
     if(pronto)onPlayerMsg(d)});
   clearInterval(keepAliveT);keepAliveT=setInterval(()=>{const now=Date.now();let usciti=false;controlla();
-    for(const k of Object.keys(players))if(now-players[k].lastSeen>30000){delete players[k];usciti=true}
+    for(const k of Object.keys(players))if(now-players[k].lastSeen>30000){if(now>quieto)uscite[k]={name:players[k].name,t:now};delete players[k];usciti=true}
+    for(const k of Object.keys(uscite))if(now-uscite[k].t>8000){const x=uscite[k];delete uscite[k];avvisa(`Esce ${x.name}`)}
+    if(pronto&&giro%15===14)segnaVivo(c);
     for(const k of Object.keys(waiting))if(now-waiting[k]>30000)delete waiting[k];
     if(usciti)render();if(++giro%4===0||usciti)broadcast()},2000);
   render();
@@ -1462,13 +1497,14 @@ function onPlayerMsg(d){
   if(!d||typeof d!=='object')return;
   const pid=String(d.pid||'');if(!/^[\w-]{8,64}$/.test(pid))return;
   const pl=players[pid],now=Date.now();
-  if(d.type==='bye'){if(pl&&pl.cid===d.cid){delete players[pid];broadcast();render()}delete waiting[pid];return}
+  if(d.type==='bye'){if(pl&&pl.cid===d.cid){if(now>quieto)uscite[pid]={name:pl.name,t:now};delete players[pid];broadcast();render()}delete waiting[pid];return}
   // telefono collegato ma non in elenco: chiedigli di ripresentarsi
   const who=()=>pub(pid,{type:'who'}),fuori=isLocked()&&!bookOf(pid);
   if(fuori){const prima=waiting[pid];waiting[pid]=now;if(!prima||d.type==='hello')sendState(pid);return}
   if(d.type==='ping'){if(pl&&pl.cid===d.cid)pl.lastSeen=now;else who();return}
   const name=String(d.name||'').replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,30)||'Senza nome';
   if(d.type==='hello'){delete waiting[pid];
+    if(uscite[pid])delete uscite[pid];else if(!pl&&now>quieto)avvisa(`Entra ${name}`);
     players[pid]={name,pid,cid:d.cid,lastSeen:now};if(G.tab[pid])G.tab[pid].name=name;assignCards(pid,name,d.n,String(d.sid||''));broadcast();render();return}
   if(d.type==='cards'){ // aggiungere/togliere cartelle solo prima della prima estrazione
     if(!pl||isLocked()||!bookOf(pid))return;
@@ -1497,11 +1533,11 @@ function onPlayerMsg(d){
 function startPlayer(c){
   const old=code===c&&loaded?G:null; // stesso tavolo: durante il ricollegamento restano a schermo gli ultimi numeri
   leave();code=c;closedGame=false;loadMine(c);if(old){G=old;loaded=true}
-  setLive('wait');setConn('');cid=rnd();startWatchdog();
+  setLive('wait');setConn('');cid=rnd();lettoAvv=null;startWatchdog();
   collega(pid,()=>{claimed={};sendHello()},d=>{
     if(d.type==='who'){claimed={};sendHello();return}
     if(d.type!=='state')return;
-    lastMsgAt=Date.now();G=normalize(d.G);loaded=synced=true;ref=true;closedGame=!!d.closed;setLive('on');
+    lastMsgAt=Date.now();G=normalize(d.G);loaded=synced=true;ref=true;closedGame=!!d.closed;setLive('on');leggiAvvisi(d.avvisi);
     setConn(closedGame?'La partita è già iniziata: non puoi entrare adesso. Resta su questa pagina: quando il presentatore azzera i numeri entri da solo.':'');
     if(G.ch&&G.ch.left!=null)G.ch.endsAt=Date.now()+Number(G.ch.left);
     if(closedGame){me.cards=[];if(!isLocked())sendHello()}
@@ -1548,7 +1584,7 @@ function route(){
   document.body.classList.toggle('home',!view);document.body.classList.toggle('host',view==='presentatore');
   if(view==='presentatore')drawInvite();
   $('note').textContent=view==='presentatore'?'Tieni questa pagina aperta per tutta la partita: è lei a collegare i telefoni.':view==='giocatore'?'Tieni il telefono in orizzontale. Se riapri la pagina prima dell\'inizio ricevi cartelle nuove; a partita iniziata restano le tue.':'';
-  try{const l=localStorage.getItem(KEY+'-host');$('resume').hidden=!l;$('resume').dataset.c=l||'';$('resume').textContent=l?`Riprendi la tua partita ${l}`:''}catch(e){$('resume').hidden=true}
+  try{let l=localStorage.getItem(KEY+'-host');if(l&&scaduta(l))l='';$('resume').hidden=!l;$('resume').dataset.c=l||'';$('resume').textContent=l?`Riprendi la tua partita ${l}`:''}catch(e){$('resume').hidden=true}
   render();
 }
 function joinLink(){return location.href.split('#')[0]+'#gioca-'+code}
