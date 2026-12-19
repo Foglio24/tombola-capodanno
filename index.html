@@ -1334,12 +1334,14 @@ const SCADE=5*60000;
 const segnaVivo=c=>{try{localStorage.setItem(KEY+'-vivo-'+c,String(Date.now()))}catch(e){}};
 const scaduta=c=>{let t=0;try{t=+localStorage.getItem(KEY+'-vivo-'+c)||0}catch(e){}return!(Date.now()-t<SCADE)};
 function dimentica(c){try{for(const k of[KEY+'-g-'+c,KEY+'-cards-'+c,KEY+'-vivo-'+c])localStorage.removeItem(k);if(localStorage.getItem(KEY+'-host')===c)localStorage.removeItem(KEY+'-host')}catch(e){}}
-// all'apertura: via le partite vuote da più di 5 minuti e le cartelle dei giocatori non toccate da 12 ore
+// all'apertura: via le partite vuote da più di 5 minuti e le cartelle dei giocatori non toccate da 12 ore.
+// Un codice mai visto non è scaduto: è una partita nuova aperta dalla home di Foglio's Game.
+const scadute=new Set();
 try{for(const k of Object.keys(localStorage)){
-  const g=k.startsWith(KEY+'-g-')&&k.slice((KEY+'-g-').length);if(g&&scaduta(g))dimentica(g);
+  const g=k.startsWith(KEY+'-g-')&&k.slice((KEY+'-g-').length);if(g&&scaduta(g)){dimentica(g);scadute.add(g)}
   const m=k.startsWith(KEY+'-me-')&&k.slice((KEY+'-me-').length);
   if(m&&!(Date.now()-(+localStorage.getItem(KEY+'-meT-'+m)||0)<12*3600000)){localStorage.removeItem(k);localStorage.removeItem(KEY+'-meT-'+m)}}
-  const h=localStorage.getItem(KEY+'-host');if(h&&scaduta(h))dimentica(h)}catch(e){}
+  const h=localStorage.getItem(KEY+'-host');if(h&&scaduta(h)){dimentica(h);scadute.add(h)}}catch(e){}
 let keepAliveT=null,watchT=null,lastMsgAt=0,wakeLock=null,closedGame=false;
 // Schermo sempre acceso durante la partita: se il telefono si blocca, il collegamento cade.
 async function keepAwake(){try{if('wakeLock' in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>wakeLock=null)}}catch(e){}}
@@ -1464,12 +1466,13 @@ function startHost(c){
 }
 function avvia(c){
   const nuova=fresh.has(c),hid=rnd();let pronto=false,giro=0;setLive('wait');setConn('');
-  if(!nuova&&scaduta(c)){dimentica(c);location.hash='';setTimeout(()=>avviso(`La partita ${c} è stata cancellata: era vuota da più di 5 minuti.`,8000),60);return}
-  avvisi=[];uscite={};quieto=nuova?0:Infinity;
+  if(!nuova&&scadute.has(c)){location.hash='';setTimeout(()=>avviso(`La partita ${c} è stata cancellata: era vuota da più di 5 minuti.`,8000),60);return}
+  let ripresa=false;try{ripresa=!nuova&&!!localStorage.getItem(KEY+'-g-'+c)}catch(e){}
+  avvisi=[];uscite={};quieto=ripresa?Infinity:0; // dopo una ripresa tutti rientrano insieme: niente avvisi per 15 secondi
   if(!nuova){try{const g=JSON.parse(localStorage.getItem(KEY+'-g-'+c));if(g){G=normalize(g);G.att=null}
     const b=JSON.parse(localStorage.getItem(KEY+'-cards-'+c));if(b&&typeof b==='object')cardBook=b}catch(e){}}
   loaded=true;
-  const via=()=>{pronto=canWrite=synced=true;ref=true;fresh.delete(c);segnaVivo(c);if(!nuova)quieto=Date.now()+15000;persistHost();controlla();render();keepAwake();processQueue()};
+  const via=()=>{pronto=canWrite=synced=true;ref=true;fresh.delete(c);segnaVivo(c);if(ripresa)quieto=Date.now()+15000;persistHost();controlla();render();keepAwake();processQueue()};
   const controlla=()=>{
     if(inRete()){if(pronto){setLive('on');setConn('')}}
     else if(rete&&(rete.at||navigator.onLine===false||Date.now()-rete.da>12000)){setLive('off');setConn('Questo computer non è collegato: i telefoni non ricevono i numeri. Controlla internet, intanto riprovo da solo.')}};
@@ -1487,7 +1490,7 @@ function avvia(c){
   clearInterval(keepAliveT);keepAliveT=setInterval(()=>{const now=Date.now();let usciti=false;controlla();
     for(const k of Object.keys(players))if(now-players[k].lastSeen>30000){if(now>quieto)uscite[k]={name:players[k].name,t:now};delete players[k];usciti=true}
     for(const k of Object.keys(uscite))if(now-uscite[k].t>8000){const x=uscite[k];delete uscite[k];avvisa(`Esce ${x.name}`)}
-    if(pronto&&giro%15===14)segnaVivo(c);
+    if(pronto)segnaVivo(c);
     for(const k of Object.keys(waiting))if(now-waiting[k]>30000)delete waiting[k];
     if(usciti)render();if(++giro%4===0||usciti)broadcast()},2000);
   render();
@@ -1595,6 +1598,8 @@ function drawInvite(){
   q.hidden=!q.firstChild;
 }
 addEventListener('hashchange',route);
+// i timer delle schede nascoste rallentano: appena il tabellone torna visibile si annota subito che c'è
+document.addEventListener('visibilitychange',()=>{if(view==='presentatore'&&code&&canWrite&&synced)segnaVivo(code)});
 // chi chiude la pagina sparisce subito dall'elenco; se il browser la ripesca dalla memoria, si ricarica
 addEventListener('pagehide',()=>{saluta();scollega()});
 addEventListener('pageshow',e=>{if(e.persisted){ricarico=true;location.reload()}});
