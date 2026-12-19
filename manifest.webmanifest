@@ -1,0 +1,18 @@
+{
+  "name": "Tombola di Capodanno",
+  "short_name": "Tombola",
+  "description": "Tombola a più giocatori: il tabellone sulla TV, le cartelle sui telefoni.",
+  "lang": "it",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#0f4438",
+  "theme_color": "#0f4438",
+  "icons": [
+    { "src": "icone/icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone/icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icone/icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
