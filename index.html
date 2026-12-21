@@ -188,13 +188,14 @@ button.prize.next:hover{background:#ffc94f}
 .cards{flex:1;min-height:0}
 .card{height:100%;display:flex;flex-direction:column;background:var(--paper);color:var(--brown);border-radius:14px;padding:10px 12px 12px;box-shadow:0 5px 0 #cdb782}
 .card.win{box-shadow:0 5px 0 #a56f00,0 0 0 4px var(--gold)}
-.card p{margin:0 0 6px;font-size:14px;line-height:1.2;color:var(--brownsoft)}
+.card p{display:flex;justify-content:space-between;gap:4px 12px;margin:0 0 6px;font-size:14px;line-height:1.2;color:var(--brownsoft)}
 .card p b{color:var(--redink);font-size:16px}
+.card p span{white-space:nowrap}.card p .copri{background:var(--gold);color:var(--goldink);font-weight:700;border-radius:99px;padding:1px 10px;margin:-1px 0}
 .cg{flex:1;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:2px;background:var(--redink);border:2px solid var(--redink);border-radius:8px;overflow:hidden}
 .cn{display:grid;place-items:center;background:#fffaf0;color:var(--brown);font-size:clamp(16px,min(7.4vh,3.7vw),48px);cursor:pointer;user-select:none;-webkit-tap-highlight-color:#0000}
 .cn.x{background:var(--paper2);cursor:default}
 /* coperto: un gettone rosso sopra il numero */
-.cn.on{color:#fff;background:radial-gradient(circle closest-side,var(--red) 93%,#0000 96%),#fffaf0}
+.cn.on{color:#fff;background:radial-gradient(circle closest-side,#0000 84%,#ffffff66 86% 89%,#0000 91%),radial-gradient(circle closest-side,var(--red) 93%,#0000 96%),#fffaf0}
 .cn.sug{background:var(--gold);color:var(--goldink);animation:sug 1s ease-in-out infinite}
 .cn.no{animation:no .3s}
 @keyframes sug{50%{background:#ffe7a6}}
@@ -202,6 +203,7 @@ button.prize.next:hover{background:#ffc94f}
 .cardind{display:flex;gap:6px;justify-content:center}
 .cardind:empty{display:none}
 .cardind button{min-height:40px;min-width:44px;padding:4px 8px;font-size:15px;flex:0 1 68px;background:var(--deep);color:var(--soft)}
+.cardind button i{font-style:normal;font-size:13px;font-weight:700;margin-left:6px;padding:1px 6px;border-radius:99px;background:var(--red);color:#fff}
 .cardind button.cur{background:var(--paper);color:var(--brown);font-weight:700}
 .cardind button.todo{background:var(--gold);color:var(--goldink);animation:sug 1s ease-in-out infinite}
 .cardind button.cur.todo{box-shadow:0 0 0 3px var(--paper)}
@@ -261,23 +263,83 @@ body.play #todo{font-size:15px;color:var(--ink);line-height:1.35}
 .rot b{font-family:var(--slab);font-weight:400;font-size:30px;line-height:1.1}
 .rot svg{width:110px;height:110px;animation:turn 1.8s ease-in-out infinite}
 @keyframes turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+/* una sfida si legge anche con il telefono dritto: di lato servono solo le cartelle */
+#ov.open{z-index:10}
 @media(orientation:portrait) and (max-width:760px) and (pointer:coarse){body.play .rot{display:flex}}
+/* telefono dritto: chi conduce ha tutto in una schermata, con Estrai sempre sotto il pollice */
+@media(max-width:700px){
+ main{padding:12px 12px 24px}
+ .hd{gap:4px 10px;margin-bottom:10px}.hd h1{flex:1;font-size:22px}.hd .schermo{order:1}.hd>p{order:2;flex:1 0 100%;margin:0;display:flex;align-items:center;gap:8px;font-size:14px}
+ .hd .live{margin:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.hd #sub{flex:none;margin-left:auto;white-space:nowrap}.hd .parola{display:none}
+ .hero{padding:10px 0 18px}.hero p{margin-top:16px;font-size:16px}.pick{gap:14px}.card2{padding:18px;gap:8px}.card2>b{font-size:24px}
+ .levels{gap:6px;margin-top:22px}.levels div,.levels div:nth-child(n){display:grid;grid-template-columns:6.2em 1fr;align-items:center;gap:10px;padding:8px 12px}.levels b{font-size:16px}
+ .ov{padding:10px}.box{padding:18px 16px;gap:12px}.chq{font-size:clamp(19px,5.6vw,24px)}
+}
+@media(max-width:700px) and (orientation:portrait){
+ #vHost .top{grid-template-columns:104px minmax(0,1fr);gap:8px 14px;align-items:center}
+ #vHost :is(.side,.stage){display:contents}
+ #vHost .top>*>*{grid-column:1/-1;margin:0;order:5}
+ #vHost #ball{grid-area:1/1/3/2;width:104px;height:104px;box-shadow:inset 0 0 0 5px #e7cc94,inset 0 0 0 8px var(--red),0 5px 0 var(--woodedge),0 10px 16px #0005}#vHost #big{font-size:48px}
+ #vHost #smorfia{grid-area:1/2;text-align:left;min-height:0;align-self:end}#vHost #hist{grid-area:2/2;justify-content:flex-start;flex-wrap:nowrap;overflow:hidden;align-self:start}
+ #vHost #hAtt{order:1}#vHost .board{order:2;gap:4px;padding:9px;grid-template-columns:repeat(5,minmax(0,1fr)) 4px repeat(5,minmax(0,1fr));border-radius:14px}#vHost .sep{height:2px}#vHost .cell{border-radius:7px;font-size:clamp(13px,4.2vw,22px)}
+ #vHost #hPrizes{order:3;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#vHost .tpremi,#vHost .lungo,#vHost .stage>.hint{display:none}
+ #vHost .prize{min-height:50px;padding:5px 2px;align-items:center;justify-content:center;border:0;border-radius:10px;text-align:center}#vHost .prize :is(b,small){max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#vHost .prize b{font-size:clamp(10.5px,3.05vw,15px)}#vHost .prize small{font-size:clamp(10.5px,3vw,13px)}
+ #vHost .prize.done{box-shadow:inset 0 -4px 0 var(--red)}#vHost .prize.next{box-shadow:0 3px 0 #a56f00}
+ #vHost .count{order:4}#vHost #hCount{order:4;font-size:17px;margin-top:4px}#vHost #hPlayers{order:4}
+ #vHost #draw{order:9;position:sticky;bottom:max(10px,env(safe-area-inset-bottom));z-index:2;box-shadow:0 5px 0 #7d0f18,0 0 0 10px var(--bg)}
+ #vHost.lobby .invite{order:1;padding:16px;gap:14px;border-radius:14px}#vHost.lobby .invite>div:last-child{align-items:center;text-align:center;gap:8px;flex:1 1 100%}#vHost.lobby .invite p{font-size:15px;line-height:1.35}#vHost.lobby #qr{padding:10px}#vHost.lobby .link{display:none}#vHost.lobby .invite h2{font-size:23px}#vHost.lobby #qr :is(img,canvas){width:min(30dvh,210px)}#vHost.lobby #hPrizes{display:none}
+}
+/* telefono di lato: numero uscito a sinistra, cartella grande, schede delle cartelle a destra */
 @media(orientation:landscape) and (max-height:560px){
- body.play main{padding:8px 12px 12px;height:100dvh;max-width:none;display:flex;flex-direction:column}
- body.play .hd{margin-bottom:6px;flex:none}body.play h1{font-size:20px}body.play .hd p{font-size:14px}
- body.play .status{flex:none;margin-bottom:6px;padding:6px 10px;font-size:14px}
+ .hd{gap:10px;margin-bottom:6px;flex:none;flex-wrap:nowrap}.hd h1{font-size:19px;flex:0 1 auto}.hd p,.hd>p{flex:0 1 auto;order:0;margin-left:auto;font-size:14px;display:flex;align-items:center;gap:8px;white-space:nowrap}.hd .schermo{min-height:36px;order:0}
+ .hd .parola{display:none}.hd .live{margin:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;font-size:13px;padding:2px 10px}.hd #sub{flex:none}.hd a{padding:8px 4px}
+ :is(body.play,body.host) main{padding:7px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));height:100dvh;max-width:none;display:flex;flex-direction:column}
+ :is(body.play,body.host) .note{display:none}:is(body.play,body.host) .status{flex:none;margin-bottom:6px;padding:5px 10px;font-size:14px}
+ :is(body.play,body.host) .smorfia{min-height:0;line-height:1.2}:is(body.play,body.host) .smorfia b{font-size:15px}:is(body.play,body.host) .smorfia span{font-size:13px}
  body.play #vPlay{flex:1;min-height:0}
- body.play .playlayout{height:100%;grid-template-columns:minmax(140px,20vw) minmax(0,1fr);gap:10px}
- body.play .pright{gap:6px}body.play .pright:not(.one){grid-template-columns:32px minmax(0,1fr) 32px}body.play .navbtn{font-size:26px;min-height:0}
- body.play .card{padding:6px 7px 7px}body.play .card p{margin-bottom:4px}
- body.play .pleft{overflow-y:auto;gap:8px;scrollbar-width:none}
- body.play .ball.sm{width:84px;height:84px;margin-bottom:8px}body.play .ball.sm .big{font-size:40px}
- body.play .smorfia{min-height:0}body.play .smorfia b{font-size:15px}body.play .smorfia span{font-size:13px}
- body.play .phist i:nth-child(n+5){display:none}body.play .phist i{font-size:13px;min-width:28px;padding:2px 4px}
- body.play .prizes .prize:not(.next){display:none}body.play .prize{min-height:0;padding:6px 10px}body.play .prize b{font-size:17px}body.play .prize small{font-size:13px}
- body.play .banner{padding:8px 10px;font-size:14px}body.play .banner b{font-size:18px}
- body.play .note{display:none}
- .box{padding:14px 18px;gap:8px}.chq{font-size:21px}.hero{padding:14px 0}
+ body.play .playlayout{height:100%;grid-template-columns:clamp(126px,19vw,190px) minmax(0,1fr);gap:10px}
+ body.play .pright,body.play .pright:not(.one){grid-template-columns:minmax(0,1fr)}body.play .navbtn{display:none}
+ body.play .cardwrap{flex-direction:row;gap:8px}body.play .cards{min-width:0}
+ body.play .cardind{flex-direction:column;justify-content:stretch;gap:5px;width:46px;flex:none;padding-bottom:5px}
+ body.play .cardind button{flex:1 1 0;min-height:0;min-width:0;max-height:64px;padding:0;position:relative;font:400 19px/1 var(--slab)}body.play .cardind button i{position:absolute;top:2px;right:2px;margin:0;min-width:17px;padding:0 4px;font:700 11px/17px Rubik,system-ui,sans-serif}
+ body.play .card{padding:5px 7px 7px}body.play .card p{margin-bottom:4px;align-items:center}
+ body.play .cn{font-size:clamp(16px,min(11.4vh,4.1vw),48px)}body.play .cn.on{font-size:clamp(14px,min(9.6vh,3.3vw),40px)}
+ body.play .pleft{overflow-y:auto;gap:7px;scrollbar-width:none}body.play .ptop{gap:5px}
+ body.play .ball.sm{--b:clamp(84px,30vh,124px);width:var(--b);height:var(--b);margin:0 auto 6px}body.play .ball.sm .big{font-size:calc(var(--b)*.47)}
+ body.play .phist{flex-wrap:nowrap;gap:4px}body.play .phist i:nth-child(n+5){display:none}body.play .phist i{font-size:13px;min-width:27px;padding:2px 3px}
+ /* il premio in palio, e sotto una tacca per ognuno dei cinque */
+ body.play .prizes{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto;padding-bottom:5px;flex:none}body.play .prize{min-height:0}body.play .prize:not(.next){flex:1;height:7px;padding:0;border:0;border-radius:99px;font-size:0;overflow:hidden;background:var(--well)}body.play .prize:not(.next) *{font-size:0;line-height:0}body.play .prize.done{background:var(--red)}
+ body.play .prize.next{order:-1;flex:1 0 100%;padding:5px 10px 6px;border-radius:10px;line-height:1.15}body.play .prize.next b{font-size:18px}body.play .prize.next small{font-size:12.5px}body.play .prize .lungo{display:none}
+ body.play .playlayout:not(.pre) :is(#todo,.pleft>label,#pname){display:none}
+ body.play .avvisa :is(.smorfia,.phist,.prizes){display:none}body.play .finita .ball{display:none}
+ body.play .banner{padding:8px 10px;font-size:13.5px;line-height:1.3}body.play .banner b{font-size:19px;line-height:1.15;margin-bottom:3px}
+ body.play .rank{gap:0}body.play .rank li{padding:2px 0;font-size:14px}body.play .pleft .small{margin-top:7px}
+ body.play .pre .pleft{gap:6px}body.play .pre #todo{font-size:13.5px;line-height:1.3}body.play .pre #pname{min-height:42px}body.play .pre #cardBtns{gap:6px}body.play .pre #cardBtns button{min-height:44px;font-size:14px;padding:4px}
+ /* tabellone da un telefono di lato */
+ body.host #vHost{flex:1;min-height:0}
+ body.host .top{height:100%;grid-template-columns:clamp(136px,21vw,200px) minmax(0,1fr) clamp(120px,18vw,180px);grid-template-rows:minmax(0,1fr);gap:10px}body.host .top>.side:last-child{grid-column:auto}
+ body.host .side{overflow-y:auto;scrollbar-width:none;gap:7px;min-height:0;padding-bottom:6px}body.host .side>*{flex:none}body.host .count{display:none}
+ body.host .ball{width:76px;height:76px;margin:0 auto 4px;box-shadow:inset 0 0 0 5px #e7cc94,inset 0 0 0 7px var(--red),0 5px 0 var(--woodedge)}body.host .big{font-size:40px}
+ body.host #draw{min-height:48px;font-size:18px;flex:none;padding:0 8px}body.host .hist{flex-wrap:nowrap;overflow:hidden;justify-content:flex-start;flex:none}body.host .hist i{font-size:13px;min-width:27px;padding:2px 3px}
+ body.host .side .row>*{padding:4px 6px;font-size:14px;line-height:1.15;min-height:42px}body.host .wait{font-size:14px;line-height:1.35}
+ body.host .stage{min-height:0}body.host .stage>.hint,body.host .tpremi{display:none}
+ body.host .board{min-height:0;line-height:1;gap:3px;padding:7px;border-radius:12px;grid-template-columns:repeat(5,minmax(0,1fr)) 4px repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr)) 2px repeat(3,minmax(0,1fr)) 2px repeat(3,minmax(0,1fr))}body.host .sep{height:auto}body.host .cell{aspect-ratio:auto;border-radius:6px;font-size:min(5.6vh,2.7vw)}
+ body.host .prizes{gap:4px;flex:none}body.host .prize{min-height:0;padding:4px 10px;border-radius:9px;line-height:1.15}body.host .prize b{font-size:16px}body.host .prize small{font-size:12.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.host .prize .lungo{display:none}
+ body.host .side h2{font-size:16px}body.host .who-in{max-height:none}body.host .who-in i{font-size:13px;padding:2px 9px}
+ body.host .invite{flex-wrap:nowrap;padding:12px;gap:12px;border-radius:14px;min-height:0}body.host .invite>div:last-child{flex:1 1 0;max-width:none;gap:6px}body.host #qr{padding:8px}body.host #qr :is(img,canvas){width:min(48vh,19vw)}
+ body.host .invite h2{font-size:19px}body.host .invite p{font-size:13.5px;line-height:1.3}body.host .invite .link{display:none}body.host #hCode{font-size:clamp(22px,4.6vw,40px)}
+ /* inizio */
+ .hero{padding:8px 0 12px}.tiles i{font-size:24px}.hero p{display:none}.card2{padding:14px 18px;gap:6px}.card2>b{font-size:22px}.card2>span{font-size:14px;line-height:1.35}.card2 input,#jcode{min-height:42px}#jcode{font-size:24px}.card2.join>span{display:none}.card2 .main{min-height:48px;font-size:18px;margin-top:4px}.card2 .push{margin-top:auto}
+ body.home main{padding-top:6px}
+ /* sfida: tempo in alto a destra, testo a tutta larghezza */
+ .ov{padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left))}.box{padding:12px 16px;gap:7px}
+ #chBox{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,24%);column-gap:16px}#chBox>*{grid-column:1/-1}
+ #chBox .chhead{grid-area:1/1;padding-bottom:6px;align-self:stretch}#chBox .chhead b{font-size:26px}#chBox .chhead span{font-size:14px}#chBox .timer{grid-area:1/2;gap:10px}#chBox .timer b{font-size:28px}#chBox .timer>i{height:10px}
+ #chBox .who{font-size:17px}.chq{font-size:clamp(18px,6.2vh,24px)}.ans{padding:8px 12px;font-size:16px}#chBox .small{font-size:13.5px;line-height:1.3}#chBox .row{gap:8px}#chBox button{min-height:42px;font-size:15px;padding:0 10px}
+}
+@media(orientation:landscape) and (max-height:310px){
+ body.play .ball.sm{--b:70px}body.play .ptop{gap:3px}body.play .smorfia b{font-size:14px}body.play .smorfia span{font-size:12px}body.play .prize.next{padding-block:3px 4px}body.play .pleft{gap:4px}body.play .pre #todo{font-size:13px}body.play .pre #pname{min-height:38px}
+ .box{gap:5px;padding-block:9px}.chq{font-size:16.5px;line-height:1.18}.ans{font-size:14px;padding-block:6px}#chBox .who{font-size:15px}#chBox .chhead b{font-size:22px}#chBox .small{font-size:12.5px}#chBox button{min-height:40px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 .avvisi{position:fixed;z-index:90;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:6px;pointer-events:none;width:max-content;max-width:calc(100vw - 20px)}
@@ -354,7 +416,7 @@ body.play #todo{font-size:15px;color:var(--ink);line-height:1.35}
       <p class="hint">Tocca un numero per segnarlo o toglierlo a mano.</p>
     </div>
     <div class="side">
-      <h2>Premi</h2>
+      <h2 class="tpremi">Premi</h2>
       <div class="prizes" id="hPrizes"></div>
       <h2 id="hCount"></h2>
       <div class="who-in" id="hPlayers"></div>
@@ -394,7 +456,7 @@ body.play #todo{font-size:15px;color:var(--ink);line-height:1.35}
   </div>
 </div>
 <p class="note" id="note"></p>
-<p class="note">Versione 19 dicembre (14.4) · collegamento cifrato tra reti diverse</p>
+<p class="note">Versione 22 dicembre (15) · collegamento cifrato tra reti diverse</p>
 </main>
 
 <div class="rot" role="alert"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="30" y="10" width="40" height="80" rx="8" fill="none" stroke="#f5c13b" stroke-width="6"/><circle cx="50" cy="80" r="4" fill="#f5c13b"/></svg><b>Gira il telefono<br>in orizzontale</b><span>Le cartelle si giocano con il telefono di lato.</span></div>
@@ -1603,7 +1665,7 @@ function route(){
   setLive($('live').dataset.k);
   if(!view&&!$('jname').value)$('jname').value=me.name;
   $('vChoose').hidden=!!view;$('vHost').hidden=view!=='presentatore';$('vPlay').hidden=view!=='giocatore';
-  $('sub').innerHTML=view?`Partita <b class="code">${esc(code)}</b> · <a href="#">Esci</a>`:'Ogni vincita è una sfida';
+  $('sub').innerHTML=view?`<span class="parola">Partita </span><b class="code">${esc(code)}</b> · <a href="#">Esci</a>`:'Ogni vincita è una sfida';
   document.querySelector('h1').textContent=view==='giocatore'?me.name:'Tombola di Capodanno';
   $('hCode').textContent=code;
   document.body.classList.toggle('home',!view);document.body.classList.toggle('host',view==='presentatore');
@@ -1688,6 +1750,8 @@ function sfx(k){
 const buzz=x=>{try{if(navigator.vibrate)navigator.vibrate(x)}catch(e){}}; // su iPhone il browser non lo permette
 
 function smorfiaHTML(n){return n?`<b>${esc(S[n][0])}</b><span>${esc(S[n][1])}</span>`:'<b>In attesa</b><span>Il primo numero sta per uscire</span>'}
+// riscrive solo se è cambiato: un tocco non va perso se intanto arriva un aggiornamento
+function metti(el,html){if(el._html!==html){el._html=html;el.innerHTML=html}}
 function openPrize(){return P.findIndex(p=>!G.prizes[p[0]])}
 
 function render(){
@@ -1746,15 +1810,26 @@ function renderHost(){
   document.querySelectorAll('#types input').forEach(e=>{e.checked=!G.off.includes(e.value)});
   if(document.activeElement!==$('pen'))$('pen').value=G.pen||'sorsi';$('pen').disabled=!canWrite||!loaded;
   const nx=openPrize();
-  $('hPrizes').innerHTML=P.map((p,i)=>{
+  metti($('hPrizes'),P.map((p,i)=>{
     const w=G.prizes[p[0]];
-    return `<button class="prize${w?' done':''}${i===nx?' next':''}" data-p="${i}" ${w||busy||!canWrite||i!==nx?'disabled':''}><b>${p[1]}</b><small>${w?'Vinto da '+esc(w.name)+(w.ok===false?' · penitenza':' · sfida superata'):i===nx?`In palio ora · sfida ${p[4].toLowerCase()}`:`Sfida ${p[4].toLowerCase()}`}</small></button>`;
-  }).join('');
+    return `<button class="prize${w?' done':''}${i===nx?' next':''}" data-p="${i}" ${w||busy||!canWrite||i!==nx?'disabled':''}><b>${p[1]}</b><small>${w?`<span class="lungo">Vinto da </span>${esc(w.name)}<span class="lungo"> · ${w.ok===false?'penitenza':'sfida superata'}</span>`:i===nx?`In palio<span class="lungo"> ora · sfida ${p[4].toLowerCase()}</span>`:`<span class="lungo">Sfida </span>${p[4].toLowerCase()}`}</small></button>`;
+  }).join(''));
 const pl=playerList();$('hCount').textContent=pl.length===1?'1 giocatore':`${pl.length} giocatori`;
   $('hPlayers').innerHTML=pl.length?pl.map(n=>`<i>${esc(n)}</i>`).join(''):'<span class="hint">Nessuno collegato per ora.</span>';
 const r=rankHTML(6);$('hRankT').hidden=!r;$('hRank').innerHTML=r;
 }
 
+// quanti numeri mancano a questa cartella per il premio in palio
+const PER=["l'ambo",'il terno','la quaterna','la cinquina','la tombola'];
+function mancano(c,cov,nx){
+  const righe=[0,1,2].map(r=>c.slice(r*9,r*9+9).filter(n=>n&&cov.has(n)).length);
+  return nx===4?15-righe[0]-righe[1]-righe[2]:nx+2-Math.max(...righe);
+}
+function notaCartella(c,cov,usciti,nx){
+  const da=c.filter(n=>n&&usciti.has(n)&&!cov.has(n)),k=nx<0?0:mancano(c,cov,nx);
+  if(da.length)return `<span class="copri">${da.length>3?`Copri ${da.length} numeri`:`Copri ${da.length===1?'il ':''}${X_list(da)}`}</span>`;
+  return usciti.size&&k>0?`<span>Per ${PER[nx]} ${k===1?'manca 1 numero':`mancano ${k} numeri`}</span>`:'';
+}
 function renderPlay(){
   const set=new Set(G.drawn),last=G.drawn[G.drawn.length-1];
   $('pBig').textContent=last??'–';
@@ -1774,14 +1849,14 @@ function renderPlay(){
   });
   cardIdx=Math.min(cardIdx,Math.max(0,me.cards.length-1));
   const i=cardIdx,c=me.cards[i],lv=levels[i];
-  $('cards').innerHTML=c?`<div class="card${nx>=0&&lv>=nx?' win':''}"><p>Cartella ${i+1}${lv>=0?` · <b>${P[lv][1]}</b>`:''}</p><div class="cg">${c.map(n=>{
+  const cov=new Set((me.marks.m[i]||[]).filter(x=>set.has(x)));
+  metti($('cards'),c?`<div class="card${nx>=0&&lv>=nx?' win':''}"><p><span>Cartella ${i+1}${lv>=0?` · <b>${P[lv][1]}</b>`:''}</span>${notaCartella(c,cov,set,nx)}</p><div class="cg">${c.map(n=>{
       if(!n)return '<div class="cn x"></div>';
-      const cov=new Set((me.marks.m[i]||[]).filter(x=>set.has(x)));
       const on=cov.has(n),sug=set.has(n)&&!on;
       return `<div class="cn${on?' on':''}${sug?' sug':''}" role="button" tabindex="0" data-c="${i}" data-n="${n}" aria-pressed="${on}">${n}</div>`;
-    }).join('')}</div></div>`:`<div class="card"><p>${closedGame?'Partita in corso: entri alla prossima.':'In attesa delle tue cartelle…'}</p></div>`;
+    }).join('')}</div></div>`:`<div class="card"><p>${closedGame?'Partita in corso: entri alla prossima.':'In attesa delle tue cartelle…'}</p></div>`);
   document.querySelector('.pright').classList.toggle('one',me.cards.length<2);
-  $('cardInd').innerHTML=me.cards.length>1?me.cards.map((_,k)=>`<button data-i="${k}" class="${k===i?'cur':''}${todos[k]?' todo':''}" aria-label="Cartella ${k+1}${todos[k]?`, ${todos[k]} da coprire`:''}">${k+1}${todos[k]?` · ${todos[k]}`:''}</button>`).join(''):'';
+  metti($('cardInd'),me.cards.length>1?me.cards.map((_,k)=>`<button data-i="${k}" class="${k===i?'cur':''}${todos[k]?' todo':''}" aria-label="Cartella ${k+1}${todos[k]?`, ${todos[k]} da coprire`:''}">${k+1}${todos[k]?`<i>${todos[k]}</i>`:''}</button>`).join(''):'');
   $('cardPrev').disabled=me.cards.length<2;
   $('cardNext').disabled=me.cards.length<2;
   $('pHist').innerHTML=G.drawn.slice(-12).reverse().map(n=>`<i>${n}</i>`).join('');
@@ -1792,14 +1867,15 @@ function renderPlay(){
   document.querySelector('.playlayout').classList.toggle('pre',!locked&&!!me.cards.length); // prima dell'inizio: nome e cartelle in vista
   if(!locked&&me.cards.length)$('todo').textContent='Scegli quante cartelle vuoi: dal primo numero estratto sono bloccate.';
   $('todo').hidden=nx<0;
-  const b=$('pBanner');
+  const b=$('pBanner'),gioco=document.querySelector('.playlayout').classList;
+  gioco.toggle('finita',nx<0);gioco.toggle('avvisa',nx<0||!!G.att||best>=nx&&loaded);
   if(nx>=0&&best>=nx&&loaded){
     const k=G.gid+':'+nx;
     if(!claimed[k]&&synced)setTimeout(()=>{if(!claimed[k])claim(nx)},0);
-    b.innerHTML=`<div class="banner"><b>${P[nx][1]}!</b>${synced?'Inviato in automatico: la tua sfida sta per comparire su tutti gli schermi.':'Appena torna il collegamento lo invio al tabellone.'}</div>`;
-  }else if(G.att&&nx>=0)b.innerHTML=`<div class="banner"><b>${P[nx][1]}!</b>${esc(X_list(G.att.names))}. Se ce l'hai anche tu, coprilo subito.</div>`;
-  else b.innerHTML=nx<0?'<div class="banner"><b>Partita finita</b>Resta qui: alla prossima ricevi cartelle nuove.</div>'+(rank().length?`<p class="small">Premi della serata</p><ol class="rank">${rankHTML(3,true)}</ol>`:''):'';
-  $('pPrizes').innerHTML=P.map((p,i)=>{const w=G.prizes[p[0]];return `<div class="prize${w?' done':''}${i===nx?' next':''}"><b>${p[1]}</b><small>${w?'Vinto da '+esc(w.name)+(w.ok===false?' · penitenza':''):i===nx?'In palio ora · sfida '+p[4].toLowerCase():'Sfida '+p[4].toLowerCase()}</small></div>`}).join('');
+    metti(b,`<div class="banner"><b>${P[nx][1]}!</b>${synced?'La tua sfida sta per comparire su tutti gli schermi.':'Appena torna il collegamento lo invio al tabellone.'}</div>`);
+  }else if(G.att&&nx>=0)metti(b,`<div class="banner"><b>${P[nx][1]}!</b>${esc(X_list(G.att.names))}. Se ce l'hai anche tu, coprilo subito.</div>`);
+  else metti(b,nx<0?'<div class="banner"><b>Partita finita</b>Resta qui: alla prossima ricevi cartelle nuove.</div>'+(rank().length?`<p class="small">Premi della serata</p><ol class="rank">${rankHTML(3,true)}</ol>`:''):'');
+  metti($('pPrizes'),P.map((p,i)=>{const w=G.prizes[p[0]];return `<div class="prize${w?' done':''}${i===nx?' next':''}"><b>${p[1]}</b><small>${w?'Vinto da '+esc(w.name)+(w.ok===false?' · penitenza':''):i===nx?'In palio ora<span class="lungo"> · sfida '+p[4].toLowerCase()+'</span>':'Sfida '+p[4].toLowerCase()}</small></div>`}).join(''));
 }
 
 /* ---------- sfida a schermo ---------- */
@@ -1813,19 +1889,20 @@ function renderCh(){
   const p=P[ch.lv],c={t:ch.t,q:ch.q,a:ch.a},pen=PEN[G.pen];
   const host=view==='presentatore'&&canWrite;
   const key=G.gid+':'+ch.at;
-  $('chBox').innerHTML=`
+  metti($('chBox'),`
     <div class="chhead"><b>${p[1]}</b><span>${esc(c.t)} · sfida ${p[4].toLowerCase()}</span></div>
     <div class="who">${ch.duel?`Spareggio tra ${X_list(ch.duel.map(d=>`<b>${esc(d.name)}</b>`))}`:ch.mine?'<b>Tocca a te!</b>':`Tocca ${/^[aà]/i.test(ch.name)?'ad':'a'} <b>${esc(ch.name)}</b>`}</div>
     <div class="chq">${esc(c.q)}</div>
     ${c.a&&(ch.show||(host&&peek))?`<div class="ans">${/^Da |^Parol|^Gesti/.test(c.a)?'':'Risposta: '}${esc(c.a)}</div>`:''}
     ${!host&&ch.secret&&!ch.show?`<div class="ans">Solo per te. ${esc(ch.secret)}</div>`:''}
-    <div class="timer"><b id="tmr">${chLeft(ch)}</b><i><i id="tbar" style="width:${chPct(ch)}%"></i></i></div>
+    <div class="timer"><b id="tmr"></b><i><i id="tbar"></i></i></div>
     ${host?`<div class="row">${c.a&&!ch.show?`<button id="chPeek" aria-pressed="${peek}">${peek?'Nascondi':'Sbircia'}</button>`:''}${c.a&&!ch.show?'<button id="chShow">Mostra la risposta a tutti</button>':''}<button id="chTime">${ch.endsAt?'Riavvia il tempo':'Avvia il tempo'}</button><button id="chSwap">Cambia sfida</button></div>
       ${ch.duel?`<div class="row" id="chWin">${ch.duel.map((d,i)=>`<button class="main" data-i="${i}">Vince ${esc(d.name)}</button>`).join('')}</div>`
       :`<div class="row"><button id="chNo">${pen?'Non superata · penitenza':'Non superata'}</button><button class="main" id="chOk">Superata</button></div>`}`
      :`<div class="small">${ch.duel?'Rispondete ad alta voce: decide il presentatore.':'Il tavolo giudica, il presentatore decide.'}</div>`}
     ${ch.duel?`<div class="small">Il premio va a chi ${ch.t==='Spareggio'?'vince':'risponde giusto per primo'}.</div>`:''}
-    ${pen?`<div class="small">${ch.duel?'Chi vince':'Se la superi'}: ${esc(pen.win[ch.lv][0].toLowerCase()+pen.win[ch.lv].slice(1))}. ${ch.duel?'Chi perde':'Se non la superi'}: ${G.pen==='sorsi'?'bevi '+esc(pen.lose[ch.lv]):esc(pen.lose[ch.lv])}.</div>`:''}`;
+    ${pen?`<div class="small">${ch.duel?'Chi vince':'Se la superi'}: ${esc(pen.win[ch.lv][0].toLowerCase()+pen.win[ch.lv].slice(1))}. ${ch.duel?'Chi perde':'Se non la superi'}: ${G.pen==='sorsi'?'bevi '+esc(pen.lose[ch.lv]):esc(pen.lose[ch.lv])}.</div>`:''}`);
+  $('tmr').textContent=chLeft(ch);$('tbar').style.width=chPct(ch)+'%';
   ov.classList.toggle('still',key===lastCh);ov.classList.add('open'); // la carta entra una volta sola
   if(key!==lastCh){lastCh=key;
     if(host){sfx('vincita');setTimeout(()=>{if(G.ch&&G.ch.at===ch.at)speak(`${ch.duel?`Spareggio per ${p[1]}:`:`${p[1]} per`} ${ch.name}. ${c.q}`)},650)}
