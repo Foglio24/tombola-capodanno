@@ -163,3 +163,13 @@ test('i messaggi si aprono solo con lo stesso codice, sullo stesso canale', asyn
   await assert.rejects(apri(altra.key, 'canale', chiuso));
   await assert.rejects(apri(b.key, 'altro canale', chiuso));
 });
+
+test('le parole da leggere allo sfidato vanno a un altro telefono, mai al suo', () => {
+  const players = { a: { pid: 'a', name: 'Anna' }, b: { pid: 'b', name: 'Bea' } };
+  const lettore = new Function('players', `${extract('lettore')}\nreturn lettore`)(players);
+  const ch = { t: 'Memoria', q: 'Memoria: il presentatore legge tre parole', a: 'Da leggere: x', pid: 'a' };
+  for (let i = 0; i < 20; i++) assert.equal(lettore(ch).pid, 'b');
+  assert.equal(lettore({ ...ch, t: 'Cultura', q: 'Capitale?' }), null);
+  delete players.b; assert.equal(lettore({ ...ch }), null);
+  assert.ok(!('let' in sanitizeState({ ch: { ...ch, let: 'b' }, tab: {} }).ch));
+});

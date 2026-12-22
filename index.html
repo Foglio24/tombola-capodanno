@@ -57,7 +57,7 @@ button:disabled{opacity:.45;cursor:default}
 button:focus-visible,.cell:focus-visible,.cn:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 input[type=text],select{font:16px Rubik,system-ui,sans-serif;min-height:48px;border-radius:12px;border:2px solid #0000;padding:0 14px;background:var(--paper);color:var(--brown);width:100%}
 select{appearance:none;-webkit-appearance:none;padding-right:38px;background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%234a3424' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center/12px}
-input::placeholder{color:#9a8268}
+input::placeholder{color:var(--brownsoft)}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 .row>*{flex:1}
 label.t{display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer}
@@ -146,6 +146,7 @@ button.prize.next:hover{background:#ffc94f}
 #qr img,#qr canvas{width:min(40vh,300px);height:auto}
 .invite .link{font-size:14px;overflow-wrap:anywhere;color:var(--brownsoft)}
 .invite button{background:var(--paper2);color:var(--brown)}
+.invite .azioni{display:flex;flex-wrap:wrap;gap:8px}.invite .wa{display:grid;place-items:center;min-height:48px;padding:0 18px;border-radius:12px;background:#0b6e4f;color:#fff;font-weight:700;text-decoration:none}
 /* misure legate allo spazio della colonna centrale (cqw), non allo schermo */
 @container (min-width:640px){
  .invite{flex-wrap:nowrap;padding:24px 4cqw;gap:4cqw}
@@ -222,7 +223,7 @@ body.play #todo{font-size:15px;color:var(--ink);line-height:1.35}
 
 /* sfida: una carta pescata dal mazzo */
 .ov{position:fixed;inset:0;background:#041a15d9;display:none;place-items:center;padding:16px;z-index:5;overflow:auto}
-.ov.open{display:grid}
+.ov.open{display:grid}.ov:focus{outline:0}
 .box{background:var(--paper);color:var(--brown);border-radius:20px;padding:clamp(18px,3vw,36px);max-width:900px;width:100%;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 0 #cdb782,0 30px 60px #0008}
 .ov.open .box{animation:deal .35s cubic-bezier(.2,.9,.3,1)}
 #ov.still .box{animation:none}
@@ -265,7 +266,7 @@ body.play #todo{font-size:15px;color:var(--ink);line-height:1.35}
 @keyframes turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 /* una sfida si legge anche con il telefono dritto: di lato servono solo le cartelle */
 #ov.open{z-index:10}
-@media(orientation:portrait) and (max-width:760px) and (pointer:coarse){body.play .rot{display:flex}}
+@media(orientation:portrait) and (max-width:760px) and (pointer:coarse){body.play:not(.dritto) .rot{display:flex}}
 /* telefono dritto: chi conduce ha tutto in una schermata, con Estrai sempre sotto il pollice */
 @media(max-width:700px){
  main{padding:12px 12px 24px}
@@ -287,7 +288,7 @@ body.play #todo{font-size:15px;color:var(--ink);line-height:1.35}
  #vHost .prize.done{box-shadow:inset 0 -4px 0 var(--red)}#vHost .prize.next{box-shadow:0 3px 0 #a56f00}
  #vHost .count{order:4}#vHost #hCount{order:4;font-size:17px;margin-top:4px}#vHost #hPlayers{order:4}
  #vHost #draw{order:9;position:sticky;bottom:max(10px,env(safe-area-inset-bottom));z-index:2;box-shadow:0 5px 0 #7d0f18,0 0 0 10px var(--bg)}
- #vHost.lobby .invite{order:1;padding:16px;gap:14px;border-radius:14px}#vHost.lobby .invite>div:last-child{align-items:center;text-align:center;gap:8px;flex:1 1 100%}#vHost.lobby .invite p{font-size:15px;line-height:1.35}#vHost.lobby #qr{padding:10px}#vHost.lobby .link{display:none}#vHost.lobby .invite h2{font-size:23px}#vHost.lobby #qr :is(img,canvas){width:min(30dvh,210px)}#vHost.lobby #hPrizes{display:none}
+ #vHost.lobby .invite{order:1;padding:16px;gap:14px;border-radius:14px}#vHost.lobby .invite>div:last-child{align-items:center;text-align:center;gap:8px;flex:1 1 100%}#vHost.lobby .invite p{font-size:15px;line-height:1.35}#vHost.lobby .azioni{justify-content:center}#chBox .aiuti{display:grid;grid-template-columns:1fr 1fr}#vHost.lobby .azioni>*{padding-inline:14px}#vHost.lobby #qr{padding:10px}#vHost.lobby .link{display:none}#vHost.lobby .invite h2{font-size:23px}#vHost.lobby #qr :is(img,canvas){width:min(30dvh,210px)}#vHost.lobby #hPrizes{display:none}
 }
 /* telefono di lato: numero uscito a sinistra, cartella grande, schede delle cartelle a destra */
 @media(orientation:landscape) and (max-height:560px){
@@ -409,7 +410,7 @@ body.play #todo{font-size:15px;color:var(--ink);line-height:1.35}
           <p>Inquadrate il QR con il telefono, oppure scrivete questo codice:</p>
           <b id="hCode"></b>
           <p class="link" id="jLink"></p>
-          <button id="copyLink">Copia il link</button>
+          <div class="azioni"><a class="wa" id="wa" target="_blank" rel="noopener">Manda su WhatsApp</a><button id="copyLink">Copia il link</button></div>
         </div>
       </div>
       <div class="board" id="board"></div>
@@ -456,21 +457,21 @@ body.play #todo{font-size:15px;color:var(--ink);line-height:1.35}
   </div>
 </div>
 <p class="note" id="note"></p>
-<p class="note">Versione 22 dicembre (16) · collegamento cifrato tra reti diverse</p>
+<p class="note">Versione 22 dicembre (17) · collegamento cifrato tra reti diverse</p>
 </main>
 
-<div class="rot" role="alert"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="30" y="10" width="40" height="80" rx="8" fill="none" stroke="#f5c13b" stroke-width="6"/><circle cx="50" cy="80" r="4" fill="#f5c13b"/></svg><b>Gira il telefono<br>in orizzontale</b><span>Le cartelle si giocano con il telefono di lato.</span></div>
+<div class="rot" role="alert"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="30" y="10" width="40" height="80" rx="8" fill="none" stroke="#f5c13b" stroke-width="6"/><circle cx="50" cy="80" r="4" fill="#f5c13b"/></svg><b>Gira il telefono<br>in orizzontale</b><span>Le cartelle si giocano meglio con il telefono di lato. Se lo schermo non gira, togli il blocco della rotazione.</span><button id="dritto">Gioca così, in verticale</button></div>
 <!-- Sfida (tutti) -->
-<div class="ov" id="ov"><div class="box" id="chBox"></div></div>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Sfida" tabindex="-1"><div class="box" id="chBox"></div></div>
 
 <!-- Dialoghi presentatore -->
-<div class="ov dlg" id="dWin"><div class="box">
+<div class="ov dlg" id="dWin" role="dialog" aria-modal="true" aria-label="Chi ha vinto" tabindex="-1"><div class="box">
   <p class="lv" id="dWinT"></p>
   <label for="wname">Chi ha vinto?</label>
   <input type="text" id="wname" placeholder="Nome del vincitore" maxlength="30">
   <div class="row"><button id="dWinNo">Annulla</button><button class="main" id="dWinOk">Lancia la sfida</button></div>
 </div></div>
-<div class="ov dlg" id="dEnd"><div class="confetti" aria-hidden="true" id="conf"></div><div class="box">
+<div class="ov dlg" id="dEnd" role="dialog" aria-modal="true" aria-label="Fine partita" tabindex="-1"><div class="confetti" aria-hidden="true" id="conf"></div><div class="box">
   <h2 id="endT"></h2>
   <ul id="endL"></ul>
   <p class="lv" id="endRT" hidden>Classifica della serata</p>
@@ -479,7 +480,7 @@ body.play #todo{font-size:15px;color:var(--ink);line-height:1.35}
   <button id="endNo">Guarda il tabellone</button>
   <p class="small">Tutti restano collegati e ricevono cartelle nuove. Chi è arrivato tardi può entrare.</p>
 </div></div>
-<div class="ov dlg" id="dSet"><div class="box">
+<div class="ov dlg" id="dSet" role="dialog" aria-modal="true" aria-label="Impostazioni" tabindex="-1"><div class="box">
   <p class="lv">Impostazioni</p>
   <div class="row"><label class="t"><input type="checkbox" id="voice" checked> Annuncia a voce</label><label class="t"><input type="checkbox" id="snd" checked> Suoni</label></div>
   <label for="pen">Penitenze</label>
@@ -489,7 +490,7 @@ body.play #todo{font-size:15px;color:var(--ink);line-height:1.35}
   <p class="err" id="typesErr" role="alert" hidden>Lascia acceso almeno un tipo di sfida.</p>
   <button class="main" id="setOk">Fatto</button>
 </div></div>
-<div class="ov dlg" id="dNew"><div class="box">
+<div class="ov dlg" id="dNew" role="dialog" aria-modal="true" aria-label="Azzera numeri" tabindex="-1"><div class="box">
   <p>Azzerare i numeri? Tabellone, premi e sfide ripartono da capo. I giocatori restano collegati e ricevono cartelle nuove.</p>
   <div class="row"><button id="dNewNo">Annulla</button><button class="main" id="dNewOk">Azzera numeri</button></div>
 </div></div>
@@ -1452,7 +1453,7 @@ function normalize(g){g=JSON.parse(JSON.stringify(g||{}));
 // Ai telefoni la risposta della sfida arriva solo quando il presentatore la mostra.
 function sanitizeState(g){const c=JSON.parse(JSON.stringify(g));c.used=[];
   c.tab=Object.values(c.tab||{}); // gli id dei telefoni non escono dal presentatore
-  if(c.ch){if(!c.ch.show)c.ch.a='';delete c.ch.pid;if(c.ch.duel)c.ch.duel=c.ch.duel.map(d=>({name:d.name}))}return c}
+  if(c.ch){if(!c.ch.show)c.ch.a='';delete c.ch.pid;delete c.ch.let;if(c.ch.duel)c.ch.duel=c.ch.duel.map(d=>({name:d.name}))}return c}
 // Stato per un telefono: chi deve mimare riceve, solo lui, che cosa mimare. Il tempo viaggia come
 // millisecondi rimasti, così non conta se l'orologio del telefono è sfasato.
 // Chiave e canale si ricavano dal codice partita: sul relè il codice non compare mai.
@@ -1484,9 +1485,18 @@ const inRete=()=>navigator.onLine!==false&&!!rete&&rete.clients.some(c=>c.isConn
 function stateFor(pid){const g=sanitizeState(G),ch=G.ch,pl=players[pid];
   if(ch){if(ch.endsAt)g.ch.left=ch.endsAt-Date.now();
     g.ch.mine=!!pl&&(ch.duel?ch.duel.some(d=>d.pid===pl.pid):!!ch.pid&&pl.pid===ch.pid);
-    if(ch.t==='Mimo'&&ch.pid&&pl&&pl.pid===ch.pid)g.ch.secret=ch.a}
+    if(ch.t==='Mimo'&&ch.pid&&pl&&pl.pid===ch.pid)g.ch.secret=ch.a;
+    const l=lettore(ch);if(l){g.ch.legge=l.name;if(pl&&pl.pid===l.pid)g.ch.secret=ch.a}}
   // le cartelle viaggiano con lo stato: un messaggio perso non può lasciare cartelle vecchie sul telefono
   return{type:'state',G:g,players:playerList(),avvisi,...(pl&&bookOf(pid)?{cards:bookOf(pid).cards}:{closed:true})}}
+// Parole, liste e gesti da leggere allo sfidato: sul tabellone, che spesso è la TV, li vedrebbe anche lui.
+// Arrivano solo sul telefono di un altro giocatore, che fa da lettore. Senza altri telefoni resta «Sbircia».
+function lettore(ch){
+  if(!ch||!ch.a||!ch.pid||ch.duel||!(ch.t==='Memoria'||/«Sbircia»/.test(ch.q)))return null;
+  const altri=Object.values(players).filter(p=>p.pid!==ch.pid);
+  let l=altri.find(p=>p.pid===ch.let);if(!l&&altri.length){l=altri[Math.floor(Math.random()*altri.length)];ch.let=l.pid}
+  return l||null}
+const conLettore=(q,nome)=>nome?q.replace(/\b[Ii]l presentatore\b/,()=>nome).replace(/ \((la|le|li) vede toccando «Sbircia»\)/,(_,x)=>` (${x} vede sul suo telefono)`):q;
 function sendState(pid){pub(pid,stateFor(pid))}
 const isLocked=()=>!!G.started||G.drawn.length>0;
 const bookOf=pid=>Object.prototype.hasOwnProperty.call(cardBook,pid)?cardBook[pid]:null;
@@ -1507,6 +1517,7 @@ function save(){if(view!=='presentatore')return;persistHost();broadcast()}
 function leave(){
   clearInterval(keepAliveT);clearInterval(watchT);clearTimeout(attT);keepAliveT=watchT=null;lastMsgAt=0;
   saluta();scollega();if(hostLock){hostLock.abort();hostLock=null}
+  document.querySelectorAll('.ov.dlg.open').forEach(e=>e.classList.remove('open')); // le finestre del tabellone non restano sopra la home
   players={};waiting={};claims=[];code='';loaded=false;synced=false;canWrite=true;ref=null;G=empty();
 }
 function scollega(){const r=rete;rete=null;if(r)r.clients.forEach(c=>{try{c.disconnect()}catch(e){}})}
@@ -1528,7 +1539,8 @@ function collega(chi,suCollegato,suMessaggio){
       c.onMessageArrived=m=>{const b=m.payloadBytes;r.rx=r.rx.then(async()=>{
         let d;try{d=JSON.parse(await apri(r.key,mio,b))}catch(e){return} // non è della nostra partita
         if(rete!==r||!d||typeof d!=='object')return;
-        const da=String(d.pid||d.hid||'host');if(!(d._n>(r.visti.get(da)||0)))return;r.visti.set(da,d._n);
+        const da=String(d.pid||d.hid||'host');if(!(d._n>(r.visti.get(da)||0))||d._n>Date.now()+10*60000)return; // numero assurdo: bloccherebbe tutti i messaggi veri che seguono
+        r.visti.set(da,d._n);
         suMessaggio(d)}).catch(e=>console.error(e))};
       prova();
     }
@@ -1676,11 +1688,20 @@ function route(){
 }
 function joinLink(){return location.href.split('#')[0]+'#gioca-'+code}
 function drawInvite(){
-  const link=joinLink();$('jLink').textContent=link;
+  const link=joinLink();$('jLink').textContent=link;$('wa').href='https://wa.me/?text='+encodeURIComponent(`Giochiamo a tombola? Entra da qui: ${link}\nOppure scrivi il codice ${code} nella pagina della tombola.`);
   const q=$('qr');q.innerHTML='';
   if(window.QRCode&&/^https?:/.test(location.href)){try{new QRCode(q,{text:link,width:400,height:400,colorDark:'#2b1a0c',colorLight:'#ffffff'})}catch(e){}}
   q.hidden=!q.firstChild;
 }
+$('dritto').onclick=()=>document.body.classList.add('dritto');
+// Finestre aperte: la pagina sotto si ferma, il fuoco va sulla finestra, Esc chiude quelle che si possono chiudere.
+{let prima=null;const ov=[...document.querySelectorAll('.ov')],aperta=()=>ov.filter(e=>e.classList.contains('open')).pop();let ora=null;
+const guarda=()=>{const a=aperta()||null;if(a===ora)return;const main=document.querySelector('main');
+  if(a&&!ora)prima=document.activeElement;ora=a;main.inert=!!a;
+  if(a){if(!a.contains(document.activeElement))(a.id==='ov'?a:a.querySelector('.main')||a).focus({preventScroll:true})}
+  else if(prima&&prima.isConnected)prima.focus({preventScroll:true})};
+const o=new MutationObserver(guarda);for(const e of ov)o.observe(e,{attributes:true,attributeFilter:['class']});
+addEventListener('keydown',e=>{const a=aperta();if(e.key==='Escape'&&a&&a.id!=='ov')a.classList.remove('open')})}
 addEventListener('hashchange',route);
 // i timer delle schede nascoste rallentano: appena il tabellone torna visibile si annota subito che c'è
 document.addEventListener('visibilitychange',()=>{if(view==='presentatore'&&code&&canWrite&&synced)segnaVivo(code)});
@@ -1888,20 +1909,22 @@ function renderCh(){
   if(!ch||!view){ov.classList.remove('open');clearInterval(tick);tick=null;lastCh=null;peek=false;return}
   const p=P[ch.lv],c={t:ch.t,q:ch.q,a:ch.a},pen=PEN[G.pen];
   const host=view==='presentatore'&&canWrite;
-  const key=G.gid+':'+ch.at;
+  const key=G.gid+':'+ch.at,legge=host?lettore(ch)?.name:ch.legge;c.q=conLettore(c.q,legge);
+  const fuoco=$('chBox').contains(document.activeElement)?document.activeElement.id:'';
   metti($('chBox'),`
     <div class="chhead"><b>${p[1]}</b><span>${esc(c.t)} · sfida ${p[4].toLowerCase()}</span></div>
     <div class="who">${ch.duel?`Spareggio tra ${X_list(ch.duel.map(d=>`<b>${esc(d.name)}</b>`))}`:ch.mine?'<b>Tocca a te!</b>':`Tocca ${/^[aà]/i.test(ch.name)?'ad':'a'} <b>${esc(ch.name)}</b>`}</div>
     <div class="chq">${esc(c.q)}</div>
     ${c.a&&(ch.show||(host&&peek))?`<div class="ans">${/^Da |^Parol|^Gesti/.test(c.a)?'':'Risposta: '}${esc(c.a)}</div>`:''}
-    ${!host&&ch.secret&&!ch.show?`<div class="ans">Solo per te. ${esc(ch.secret)}</div>`:''}
+    ${!host&&ch.secret&&!ch.show?`<div class="ans">${ch.mine?'Solo per te.':`Leggi tu ${/^[aà]/i.test(ch.name)?'ad':'a'} ${esc(ch.name)}, senza far vedere lo schermo.`} ${esc(ch.secret)}</div>`:''}
     <div class="timer"><b id="tmr"></b><i><i id="tbar"></i></i></div>
-    ${host?`<div class="row">${c.a&&!ch.show?`<button id="chPeek" aria-pressed="${peek}">${peek?'Nascondi':'Sbircia'}</button>`:''}${c.a&&!ch.show?'<button id="chShow">Mostra la risposta a tutti</button>':''}<button id="chTime">${ch.endsAt?'Riavvia il tempo':'Avvia il tempo'}</button><button id="chSwap">Cambia sfida</button></div>
+    ${host?`<div class="row aiuti">${c.a&&!ch.show?`<button id="chPeek" aria-pressed="${peek}">${peek?'Nascondi':'Sbircia'}</button>`:''}${c.a&&!ch.show?'<button id="chShow">Mostra la risposta a tutti</button>':''}<button id="chTime">${ch.endsAt?'Riavvia il tempo':'Avvia il tempo'}</button><button id="chSwap">Cambia sfida</button></div>
       ${ch.duel?`<div class="row" id="chWin">${ch.duel.map((d,i)=>`<button class="main" data-i="${i}">Vince ${esc(d.name)}</button>`).join('')}</div>`
       :`<div class="row"><button id="chNo">${pen?'Non superata · penitenza':'Non superata'}</button><button class="main" id="chOk">Superata</button></div>`}`
      :`<div class="small">${ch.duel?'Rispondete ad alta voce: decide il presentatore.':'Il tavolo giudica, il presentatore decide.'}</div>`}
     ${ch.duel?`<div class="small">Il premio va a chi ${ch.t==='Spareggio'?'vince':'risponde giusto per primo'}.</div>`:''}
     ${pen?`<div class="small">${ch.duel?'Chi vince':'Se la superi'}: ${esc(pen.win[ch.lv][0].toLowerCase()+pen.win[ch.lv].slice(1))}. ${ch.duel?'Chi perde':'Se non la superi'}: ${G.pen==='sorsi'?'bevi '+esc(pen.lose[ch.lv]):esc(pen.lose[ch.lv])}.</div>`:''}`);
+  if(fuoco)$(fuoco)?.focus({preventScroll:true}); // la finestra si riscrive: chi usa la tastiera resta sul suo tasto
   $('tmr').textContent=chLeft(ch);$('tbar').style.width=chPct(ch)+'%';
   ov.classList.toggle('still',key===lastCh);ov.classList.add('open'); // la carta entra una volta sola
   if(key!==lastCh){lastCh=key;
@@ -1953,9 +1976,8 @@ $('reset').onclick=()=>$('dNew').classList.add('open');
 $('dNewNo').onclick=()=>$('dNew').classList.remove('open');
 $('dNewOk').onclick=()=>newGame();
 function newGame(){if(G.ch||view!=='presentatore')return;claims=[];clearTimeout(attT);$('dEnd').classList.remove('open');G={...empty(),pen:G.pen||'sorsi',used:G.used,off:G.off,tab:G.tab,game:G.game+(prizesAwarded()?1:0),code};$('dNew').classList.remove('open');
-  // partita nuova, cartelle nuove per chi è collegato; nessuno viene scollegato
-  const on=new Set(Object.values(players).map(x=>x.pid));
-  for(const k of Object.keys(cardBook)){if(on.has(k))cardBook[k].cards=dealCards(cardBook[k].cards.length);else delete cardBook[k]}
+  // partita nuova, cartelle nuove per tutti: anche per chi in questo momento ha il telefono bloccato, se no al ritorno resterebbe fuori
+  for(const k of Object.keys(cardBook))cardBook[k].cards=dealCards(cardBook[k].cards.length);
   render();save()}
 $('voice').onchange=e=>{voice=e.target.checked;keep()};
 $('snd').onchange=e=>{snd=e.target.checked;keep();if(snd)sfx('estratto')};
