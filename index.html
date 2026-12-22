@@ -456,7 +456,7 @@ body.play #todo{font-size:15px;color:var(--ink);line-height:1.35}
   </div>
 </div>
 <p class="note" id="note"></p>
-<p class="note">Versione 22 dicembre (15) · collegamento cifrato tra reti diverse</p>
+<p class="note">Versione 22 dicembre (16) · collegamento cifrato tra reti diverse</p>
 </main>
 
 <div class="rot" role="alert"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="30" y="10" width="40" height="80" rx="8" fill="none" stroke="#f5c13b" stroke-width="6"/><circle cx="50" cy="80" r="4" fill="#f5c13b"/></svg><b>Gira il telefono<br>in orizzontale</b><span>Le cartelle si giocano con il telefono di lato.</span></div>
@@ -1391,7 +1391,7 @@ const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ';
 const newCode=()=>Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join('');
 const cleanCode=v=>String(v||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,7);
 // I codici di 7 lettere sono di Foglio's Game: B è il blackjack, P il poker. Chi li scrive qui va al tavolo giusto.
-const ALTRI={B:'blackjack',P:'poker',V:'verita'};
+const ALTRI={B:'blackjack',P:'poker',V:'verita',M:'sette',R:'briscola',S:'scopa',T:'impostore',L:'lupus',D:'dadi'};
 function altroGioco(c){
   if(c.length!==7||!ALTRI[c[0]])return false;
   try{if(me.name.trim()&&!localStorage.getItem('fg-nome'))localStorage.setItem('fg-nome',me.name.trim().slice(0,20))}catch(e){}
@@ -1694,7 +1694,7 @@ function join(){
   if(!n){err.hidden=false;err.textContent='Scrivi il tuo nome.';$('jname').focus();return}
   me.name=n;keep();
   if(altroGioco(c))return;
-  if(c.length!==6){err.hidden=false;err.textContent=c.length===7?'Questo codice non è di nessuna partita: i codici di 7 lettere cominciano con B (blackjack), P (poker) o V (obbligo o verità).':'Il codice della tombola ha 6 lettere.';$('jcode').focus();return}
+  if(c.length!==6){err.hidden=false;err.textContent=c.length===7?'Questo codice non è di nessuna partita: controllalo con chi te l\'ha dato.':'Il codice della tombola ha 6 lettere.';$('jcode').focus();return}
   if(location.hash==='#gioca-'+c)route();else location.hash='gioca-'+c;
 }
 $('goPlay').onclick=join;
