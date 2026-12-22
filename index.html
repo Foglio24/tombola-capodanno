@@ -49,6 +49,7 @@ button{font:500 16px Rubik,system-ui,sans-serif;border:0;border-radius:12px;min-
 .schermo:not(.on) .chiudi,.schermo.on .apri{display:none}
 .hd .schermo{flex:none;min-height:40px;padding:0 10px}
 .hd>p{margin-left:auto}
+@media(max-width:900px) and (min-width:701px) and (min-height:501px){.hd h1{font-size:23px;white-space:nowrap}.hd .parola{display:none}.hd>p{display:flex;align-items:center;gap:8px;min-width:0}.hd .live{margin:0;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.hd #sub{flex:none}}
 button:hover{background:#27705e}
 button.main{background:var(--red);color:#fff;font-size:21px;font-weight:700;min-height:60px;box-shadow:0 5px 0 #7d0f18}
 button.main:hover{background:#de313d}
@@ -328,7 +329,7 @@ body.play #todo{font-size:15px;color:var(--ink);line-height:1.35}
  body.host .prizes{gap:4px;flex:none}body.host .prize{min-height:0;padding:4px 10px;border-radius:9px;line-height:1.15}body.host .prize b{font-size:16px}body.host .prize small{font-size:12.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.host .prize .lungo{display:none}
  body.host .side h2{font-size:16px}body.host .who-in{max-height:none}body.host .who-in i{font-size:13px;padding:2px 9px}
  body.host .invite{flex-wrap:nowrap;padding:12px;gap:12px;border-radius:14px;min-height:0}body.host .invite>div:last-child{flex:1 1 0;max-width:none;gap:6px}body.host #qr{padding:8px}body.host #qr :is(img,canvas){width:min(48vh,19vw)}
- body.host .invite h2{font-size:19px}body.host .invite p{font-size:13.5px;line-height:1.3}body.host .invite .link{display:none}body.host #hCode{font-size:clamp(22px,4.6vw,40px)}
+ body.host .opts{display:grid}body.host #bFs{display:none}body.host .invite h2{font-size:19px}body.host .invite p{font-size:13.5px;line-height:1.3}body.host .invite .link{display:none}body.host #hCode{font-size:clamp(22px,4.6vw,40px)}
  /* inizio */
  .hero{padding:8px 0 12px}.tiles i{font-size:24px}.hero p{display:none}.card2{padding:14px 18px;gap:6px}.card2>b{font-size:22px}.card2>span{font-size:14px;line-height:1.35}.card2 input,#jcode{min-height:42px}#jcode{font-size:24px}.card2.join>span{display:none}.card2 .main{min-height:48px;font-size:18px;margin-top:4px}.card2 .push{margin-top:auto}
  body.home main{padding-top:6px}
@@ -1539,7 +1540,7 @@ function collega(chi,suCollegato,suMessaggio){
       c.onMessageArrived=m=>{const b=m.payloadBytes;r.rx=r.rx.then(async()=>{
         let d;try{d=JSON.parse(await apri(r.key,mio,b))}catch(e){return} // non è della nostra partita
         if(rete!==r||!d||typeof d!=='object')return;
-        const da=String(d.pid||d.hid||'host');if(!(d._n>(r.visti.get(da)||0))||d._n>Date.now()+10*60000)return; // numero assurdo: bloccherebbe tutti i messaggi veri che seguono
+        const da=String(d.pid||d.hid||'host');if(!(d._n>(r.visti.get(da)||0))||d._n>Date.now()+7*864e5)return; // numero assurdo: bloccherebbe i messaggi veri che seguono. Largo apposta: un orologio sfasato non deve lasciare fuori nessuno
         r.visti.set(da,d._n);
         suMessaggio(d)}).catch(e=>console.error(e))};
       prova();
