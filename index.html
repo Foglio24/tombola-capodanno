@@ -458,7 +458,7 @@ body.play #todo{font-size:15px;color:var(--ink);line-height:1.35}
   </div>
 </div>
 <p class="note" id="note"></p>
-<p class="note">Versione 22 dicembre (17) · collegamento cifrato tra reti diverse</p>
+<p class="note">Versione 26 dicembre (18) · collegamento cifrato tra reti diverse</p>
 </main>
 
 <div class="rot" role="alert"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="30" y="10" width="40" height="80" rx="8" fill="none" stroke="#f5c13b" stroke-width="6"/><circle cx="50" cy="80" r="4" fill="#f5c13b"/></svg><b>Gira il telefono<br>in orizzontale</b><span>Le cartelle si giocano meglio con il telefono di lato. Se lo schermo non gira, togli il blocco della rotazione.</span><button id="dritto">Gioca così, in verticale</button></div>
@@ -1393,7 +1393,7 @@ const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ';
 const newCode=()=>Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join('');
 const cleanCode=v=>String(v||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,7);
 // I codici di 7 lettere sono di Foglio's Game: B è il blackjack, P il poker. Chi li scrive qui va al tavolo giusto.
-const ALTRI={B:'blackjack',P:'poker',V:'verita',M:'sette',R:'briscola',S:'scopa',T:'impostore',L:'lupus',D:'dadi'};
+const ALTRI={B:'blackjack',P:'poker',V:'verita',M:'sette',R:'briscola',S:'scopa',T:'impostore',L:'lupus',D:'dadi',F:'mercante'};
 function altroGioco(c){
   if(c.length!==7||!ALTRI[c[0]])return false;
   try{if(me.name.trim()&&!localStorage.getItem('fg-nome'))localStorage.setItem('fg-nome',me.name.trim().slice(0,20))}catch(e){}
