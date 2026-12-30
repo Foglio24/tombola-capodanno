@@ -222,6 +222,7 @@ body.play #todo{font-size:15px;color:var(--ink);line-height:1.35}
  .cn{aspect-ratio:1;font-size:clamp(14px,4vw,40px)}
 }
 
+#soloSfide{display:contents}#soloSfide[hidden]{display:none}
 /* sfida: una carta pescata dal mazzo */
 .ov{position:fixed;inset:0;background:#041a15d9;display:none;place-items:center;padding:16px;z-index:5;overflow:auto}
 .ov.open{display:grid}.ov:focus{outline:0}
@@ -387,6 +388,7 @@ body.play #todo{font-size:15px;color:var(--ink);line-height:1.35}
   </div>
   <div class="levels" id="levels"></div>
   <p class="many">Indovinelli, quiz, calcoli, mimi, memoria e giochi di gruppo: più di centomila sfide diverse per ogni premio.</p>
+  <p class="many">Preferite la tombola normale, con i vostri premi? Crea la partita e sceglila nelle Impostazioni: niente sfide e niente penitenze.</p>
 </div>
 
 <!-- Presentatore -->
@@ -458,7 +460,7 @@ body.play #todo{font-size:15px;color:var(--ink);line-height:1.35}
   </div>
 </div>
 <p class="note" id="note"></p>
-<p class="note">Versione 26 dicembre (18) · collegamento cifrato tra reti diverse</p>
+<p class="note">Versione 30 dicembre (19) · collegamento cifrato tra reti diverse</p>
 </main>
 
 <div class="rot" role="alert"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="30" y="10" width="40" height="80" rx="8" fill="none" stroke="#f5c13b" stroke-width="6"/><circle cx="50" cy="80" r="4" fill="#f5c13b"/></svg><b>Gira il telefono<br>in orizzontale</b><span>Le cartelle si giocano meglio con il telefono di lato. Se lo schermo non gira, togli il blocco della rotazione.</span><button id="dritto">Gioca così, in verticale</button></div>
@@ -484,15 +486,20 @@ body.play #todo{font-size:15px;color:var(--ink);line-height:1.35}
 <div class="ov dlg" id="dSet" role="dialog" aria-modal="true" aria-label="Impostazioni" tabindex="-1"><div class="box">
   <p class="lv">Impostazioni</p>
   <div class="row"><label class="t"><input type="checkbox" id="voice" checked> Annuncia a voce</label><label class="t"><input type="checkbox" id="snd" checked> Suoni</label></div>
+  <label for="mod">Tipo di tombola</label>
+  <select id="mod"><option value="sfide">Con sfide e penitenze</option><option value="normale">Normale, solo i premi</option></select>
+  <p class="small" id="modInfo">Chi vince viene segnato e si passa subito al premio dopo. Niente sfide, penitenze o alcol: i premi li mettete voi.</p>
+  <div id="soloSfide">
   <label for="pen">Penitenze</label>
   <select id="pen"><option value="sorsi">Sorsi da bere</option><option value="pegni">Pegni, senza alcol</option><option value="no">Nessuna</option></select>
   <p>Tipi di sfida</p>
   <div class="types" id="types"></div>
   <p class="err" id="typesErr" role="alert" hidden>Lascia acceso almeno un tipo di sfida.</p>
+  </div>
   <button class="main" id="setOk">Fatto</button>
 </div></div>
 <div class="ov dlg" id="dNew" role="dialog" aria-modal="true" aria-label="Azzera numeri" tabindex="-1"><div class="box">
-  <p>Azzerare i numeri? Tabellone, premi e sfide ripartono da capo. I giocatori restano collegati e ricevono cartelle nuove.</p>
+  <p>Azzerare i numeri? Tabellone e premi ripartono da capo. I giocatori restano collegati e ricevono cartelle nuove.</p>
   <div class="row"><button id="dNewNo">Annulla</button><button class="main" id="dNewOk">Azzera numeri</button></div>
 </div></div>
 
@@ -1321,7 +1328,10 @@ const P=[["ambo","Ambo",2,30,"Facile"],["terno","Terno",3,45,"Media"],["quaterna
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='tombola-capodanno-v1';
-const empty=()=>({gid:Date.now(),drawn:[],prizes:{},ch:null,used:[],pen:'sorsi',started:false,off:[],tab:{},game:1,att:null});
+// Tipo di tombola: «sfide» o «normale», dove il premio si segna e basta. Il presentatore ritrova l'ultima scelta.
+let modo='sfide';
+const normale=()=>G.mod==='normale';
+const empty=()=>({gid:Date.now(),drawn:[],prizes:{},ch:null,used:[],pen:'sorsi',started:false,off:[],tab:{},game:1,att:null,mod:modo,vin:null});
 let synced=false,G=empty(),loaded=false,ref=null,canWrite=true,view='',voice=true,snd=true,lastSeen=null,lastCh=null;
 let me={name:'',cards:[],marks:{gid:0,m:[]}};
 // identità stabile del telefono: il presentatore assegna le cartelle a questo id, così a partita
@@ -1342,9 +1352,9 @@ async function initPid(){
 }
 
 let nCards=1;
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s){me.name=s.name||'';nCards=Math.min(6,Math.max(1,s.n|0||1));voice=s.voice!==false;snd=s.snd!==false}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s){me.name=s.name||'';nCards=Math.min(6,Math.max(1,s.n|0||1));voice=s.voice!==false;snd=s.snd!==false;if(s.mod==='normale'){modo='normale';G=empty()}}}catch(e){}
 // Le cartelle le assegna il presentatore e restano salvate sul telefono per questa partita.
-function keep(){try{localStorage.setItem(KEY,JSON.stringify({name:me.name,n:me.cards.length||nCards,voice,snd}));
+function keep(){try{localStorage.setItem(KEY,JSON.stringify({name:me.name,n:me.cards.length||nCards,voice,snd,mod:modo}));
   if(code&&view==='giocatore'){localStorage.setItem(KEY+'-me-'+code+pid,JSON.stringify({cards:me.cards,marks:me.marks}));localStorage.setItem(KEY+'-meT-'+code+pid,String(Date.now()))}}catch(e){}}
 function loadMine(c){me.cards=[];me.marks={gid:0,m:[]};
   try{const d=JSON.parse(localStorage.getItem(KEY+'-me-'+c+pid));if(d&&Array.isArray(d.cards)){me.cards=d.cards.filter(x=>Array.isArray(x)&&x.length===27);if(d.marks)me.marks=d.marks}}catch(e){}}
@@ -1449,11 +1459,14 @@ function normalize(g){g=JSON.parse(JSON.stringify(g||{}));
   if(!g.gid)g.gid=Date.now();
   if(g.ch&&!(g.ch.lv>=0&&g.ch.lv<5))g.ch=null;
   if(g.ch&&g.ch.duel&&!(Array.isArray(g.ch.duel)&&g.ch.duel.length>1))delete g.ch.duel;
+  if(g.mod!=='normale')g.mod='sfide';
+  if(!g.vin||!(g.vin.lv>=0&&g.vin.lv<5)||!Array.isArray(g.vin.names))g.vin=null;
   g.started=!!g.started||g.drawn.length>0;
   return g}
 // Ai telefoni la risposta della sfida arriva solo quando il presentatore la mostra.
 function sanitizeState(g){const c=JSON.parse(JSON.stringify(g));c.used=[];
   c.tab=Object.values(c.tab||{}); // gli id dei telefoni non escono dal presentatore
+  if(c.vin)delete c.vin.pids;
   if(c.ch){if(!c.ch.show)c.ch.a='';delete c.ch.pid;delete c.ch.let;if(c.ch.duel)c.ch.duel=c.ch.duel.map(d=>({name:d.name}))}return c}
 // Stato per un telefono: chi deve mimare riceve, solo lui, che cosa mimare. Il tempo viaggia come
 // millisecondi rimasti, così non conta se l'orologio del telefono è sfasato.
@@ -1484,6 +1497,7 @@ function pub(chi,msg){const r=rete;if(!r||!r.key)return;const testo=numera(r,msg
 function saluta(){const r=rete;if(r&&r.bye)invia(r,r.tHost,r.bye)}
 const inRete=()=>navigator.onLine!==false&&!!rete&&rete.clients.some(c=>c.isConnected());
 function stateFor(pid){const g=sanitizeState(G),ch=G.ch,pl=players[pid];
+  if(g.vin)g.vin.mine=!!pl&&(G.vin.pids||[]).includes(pl.pid);
   if(ch){if(ch.endsAt)g.ch.left=ch.endsAt-Date.now();
     g.ch.mine=!!pl&&(ch.duel?ch.duel.some(d=>d.pid===pl.pid):!!ch.pid&&pl.pid===ch.pid);
     if(ch.t==='Mimo'&&ch.pid&&pl&&pl.pid===ch.pid)g.ch.secret=ch.a;
@@ -1748,13 +1762,32 @@ function assegna(){
   const nx=openPrize(),q=claims.filter(x=>x.lv===nx);
   claims=claims.filter(x=>x.lv!==nx);
   if(!q.length){render();save();return}
+  if(normale())return premia(nx,q.map(x=>({name:x.name,pid:x.pid})));
   if(q.length===1)launchFor(q[0].name,nx,q[0].pid);
   else launchFor(X_list(q.map(x=>x.name)),nx,'',q.map(x=>({name:x.name,pid:x.pid})));
 }
 
+// Tombola normale: il premio si segna, si annuncia e si va avanti. Chi lo fa insieme se lo divide.
+const DI_PREMIO=["l'ambo","il terno","la quaterna","la cinquina","la tombola"];
+function premia(lv,chi){
+  G.prizes[P[lv][0]]={name:X_list(chi.map(x=>x.name))};
+  for(const w of chi)inClassifica(w,false);
+  G.vin={lv,names:chi.map(x=>x.name),pids:chi.map(x=>x.pid).filter(Boolean),n:G.drawn.length};
+  const nx=openPrize();if(nx>=0)sfx('vincita');
+  render();save();
+  setTimeout(()=>speak(`${P[lv][1]} di ${X_list(G.vin?.names||[])}!${nx>=0?` Adesso si gioca per ${DI_PREMIO[nx]}.`:''}`),650);
+  setTimeout(processQueue,1500);
+}
+// l'annuncio resta fino al numero dopo
+const annuncio=()=>G.vin&&G.vin.n===G.drawn.length&&openPrize()>=0?G.vin:null;
+const poi=()=>`Adesso si gioca per ${DI_PREMIO[openPrize()]}.`;
+const inFila=i=>i===4?'cartella piena':P[i][2]+' in fila';
+const esito=w=>w.ok===undefined?'':w.ok?'sfida superata':'penitenza';
+function inClassifica(w,ok){const k=w.pid||'nome:'+w.name.toLowerCase(),t=G.tab[k]||(G.tab[k]={name:w.name,p:0,s:0});t.name=w.name;t.p++;if(ok)t.s++}
+
 /* ---------- classifica della serata ---------- */
 const rank=()=>Object.values(G.tab||{}).sort((a,b)=>b.p-a.p||b.s-a.s||String(a.name).localeCompare(String(b.name),'it'));
-const rankTxt=x=>`${x.p} ${x.p===1?'premio':'premi'} · ${x.s} ${x.s===1?'superata':'superate'}`;
+const rankTxt=x=>`${x.p} ${x.p===1?'premio':'premi'}${normale()?'':` · ${x.s} ${x.s===1?'superata':'superate'}`}`;
 const rankHTML=(n,corta)=>rank().slice(0,n).map(x=>`<li><b>${esc(x.name)}</b><span>${corta?x.p:rankTxt(x)}</span></li>`).join('');
 
 /* ---------- suoni (solo dal presentatore) e vibrazione (telefoni) ---------- */
@@ -1807,7 +1840,7 @@ let endSeen=0;
 function showEnd(){
   const w=G.prizes.tombola;
   $('endT').textContent=w?`Tombola di ${w.name}!`:'Partita finita';
-  $('endL').innerHTML=P.map(p=>{const x=G.prizes[p[0]];return `<li><b>${p[1]}</b>${x?`<div>${esc(x.name)} <span>${x.ok===false?'penitenza':'sfida superata'}</span></div>`:''}</li>`}).join('');
+  $('endL').innerHTML=P.map(p=>{const x=G.prizes[p[0]];return `<li><b>${p[1]}</b>${x?`<div>${esc(x.name)} <span>${esito(x)}</span></div>`:''}</li>`}).join('');
   const col=['#cf2430','#f7b92f','#fbf1dc','#59d38c'];
   $('conf').innerHTML=Array.from({length:44},(_,i)=>`<i style="left:${Math.random()*100}%;background:${col[i%4]};animation-delay:-${(Math.random()*4).toFixed(2)}s;animation-duration:${(3+Math.random()*3).toFixed(2)}s"></i>`).join('');
   const more=G.game>1;$('endRT').hidden=$('endR').hidden=!more;$('endR').innerHTML=more?rankHTML(5):'';
@@ -1825,7 +1858,10 @@ function renderHost(){
   $('vHost').classList.toggle('lobby',!isLocked());
   $('draw').disabled=!canWrite||!loaded||busy||(!over&&G.drawn.length>=90);
   $('draw').textContent=G.att?'Controllo i pareggi…':busy?'Sfida in corso':over?'Nuova partita':isLocked()?'Estrai':'Estrai il primo numero';
-  $('hAtt').hidden=!G.att;$('hAtt').innerHTML=G.att?`<b>${P[G.att.lv][1]}!</b>${esc(X_list(G.att.names))}. Chi altro ce l'ha lo copra subito: si va allo spareggio.`:'';
+  $('hAtt').hidden=!G.att;$('hAtt').innerHTML=G.att?`<b>${P[G.att.lv][1]}!</b>${esc(X_list(G.att.names))}. Chi altro ce l'ha lo copra subito: ${normale()?'il premio si divide':'si va allo spareggio'}.`:'';
+  const an=!G.att&&annuncio();if(an){$('hAtt').hidden=false;$('hAtt').innerHTML=`<b>${P[an.lv][1]}!</b>${esc(X_list(an.names))}. ${poi()}`}
+  document.querySelector('h1').textContent=normale()?'Tombola':'Tombola di Capodanno';
+  if(document.activeElement!==$('mod'))$('mod').value=G.mod;$('mod').disabled=!canWrite||!loaded||busy;$('soloSfide').hidden=normale();$('modInfo').hidden=!normale();
   if(over&&endSeen!==G.gid){endSeen=G.gid;showEnd()}
   for(const id of['undo','reset'])$(id).disabled=!canWrite||!loaded||busy;
   $('voice').checked=voice;$('snd').checked=snd;
@@ -1834,7 +1870,7 @@ function renderHost(){
   const nx=openPrize();
   metti($('hPrizes'),P.map((p,i)=>{
     const w=G.prizes[p[0]];
-    return `<button class="prize${w?' done':''}${i===nx?' next':''}" data-p="${i}" ${w||busy||!canWrite||i!==nx?'disabled':''}><b>${p[1]}</b><small>${w?`<span class="lungo">Vinto da </span>${esc(w.name)}<span class="lungo"> · ${w.ok===false?'penitenza':'sfida superata'}</span>`:i===nx?`In palio<span class="lungo"> ora · sfida ${p[4].toLowerCase()}</span>`:`<span class="lungo">Sfida </span>${p[4].toLowerCase()}`}</small></button>`;
+    return `<button class="prize${w?' done':''}${i===nx?' next':''}" data-p="${i}" ${w||busy||!canWrite||i!==nx?'disabled':''}><b>${p[1]}</b><small>${w?`<span class="lungo">Vinto da </span>${esc(w.name)}${esito(w)?`<span class="lungo"> · ${esito(w)}</span>`:''}`:i===nx?`In palio<span class="lungo"> ora · ${normale()?inFila(i):'sfida '+p[4].toLowerCase()}</span>`:normale()?inFila(i):`<span class="lungo">Sfida </span>${p[4].toLowerCase()}`}</small></button>`;
   }).join(''));
 const pl=playerList();$('hCount').textContent=pl.length===1?'1 giocatore':`${pl.length} giocatori`;
   $('hPlayers').innerHTML=pl.length?pl.map(n=>`<i>${esc(n)}</i>`).join(''):'<span class="hint">Nessuno collegato per ora.</span>';
@@ -1890,14 +1926,15 @@ function renderPlay(){
   if(!locked&&me.cards.length)$('todo').textContent='Scegli quante cartelle vuoi: dal primo numero estratto sono bloccate.';
   $('todo').hidden=nx<0;
   const b=$('pBanner'),gioco=document.querySelector('.playlayout').classList;
-  gioco.toggle('finita',nx<0);gioco.toggle('avvisa',nx<0||!!G.att||best>=nx&&loaded);
+  gioco.toggle('finita',nx<0);const an=annuncio();gioco.toggle('avvisa',nx<0||!!G.att||!!an||best>=nx&&loaded);
   if(nx>=0&&best>=nx&&loaded){
     const k=G.gid+':'+nx;
     if(!claimed[k]&&synced)setTimeout(()=>{if(!claimed[k])claim(nx)},0);
-    metti(b,`<div class="banner"><b>${P[nx][1]}!</b>${synced?'La tua sfida sta per comparire su tutti gli schermi.':'Appena torna il collegamento lo invio al tabellone.'}</div>`);
+    metti(b,`<div class="banner"><b>${P[nx][1]}!</b>${synced?normale()?'Lo sto segnando sul tabellone.':'La tua sfida sta per comparire su tutti gli schermi.':'Appena torna il collegamento lo invio al tabellone.'}</div>`);
   }else if(G.att&&nx>=0)metti(b,`<div class="banner"><b>${P[nx][1]}!</b>${esc(X_list(G.att.names))}. Se ce l'hai anche tu, coprilo subito.</div>`);
+  else if(an)metti(b,`<div class="banner"><b>${P[an.lv][1]}!</b>${an.mine?an.names.length>1?'È tuo, da dividere con chi l\'ha fatto insieme a te.':'È tuo!':esc(X_list(an.names))+'.'} ${poi()}</div>`);
   else metti(b,nx<0?'<div class="banner"><b>Partita finita</b>Resta qui: alla prossima ricevi cartelle nuove.</div>'+(rank().length?`<p class="small">Premi della serata</p><ol class="rank">${rankHTML(3,true)}</ol>`:''):'');
-  metti($('pPrizes'),P.map((p,i)=>{const w=G.prizes[p[0]];return `<div class="prize${w?' done':''}${i===nx?' next':''}"><b>${p[1]}</b><small>${w?'Vinto da '+esc(w.name)+(w.ok===false?' · penitenza':''):i===nx?'In palio ora<span class="lungo"> · sfida '+p[4].toLowerCase()+'</span>':'Sfida '+p[4].toLowerCase()}</small></div>`}).join(''));
+  metti($('pPrizes'),P.map((p,i)=>{const w=G.prizes[p[0]];return `<div class="prize${w?' done':''}${i===nx?' next':''}"><b>${p[1]}</b><small>${w?'Vinto da '+esc(w.name)+(w.ok===false?' · penitenza':''):i===nx?'In palio ora<span class="lungo"> · '+(normale()?inFila(i):'sfida '+p[4].toLowerCase())+'</span>':normale()?inFila(i):'Sfida '+p[4].toLowerCase()}</small></div>`}).join(''));
 }
 
 /* ---------- sfida a schermo ---------- */
@@ -1948,7 +1985,7 @@ function endCh(ok,win){
   const ch=G.ch,p=P[ch.lv],w=win||{name:ch.name,pid:ch.pid};
   // il premio è comunque riscattato e si passa al successivo: l'esito decide solo la penitenza
   G.prizes[p[0]]={name:w.name,ok:!!ok};
-  const k=w.pid||'nome:'+w.name.toLowerCase(),t=G.tab[k]||(G.tab[k]={name:w.name,p:0,s:0});t.name=w.name;t.p++;if(ok)t.s++;
+  inClassifica(w,ok);
   if(openPrize()>=0)sfx(ok?'ok':'no');
   G.ch=null;clearInterval(tick);tick=null;render();save();
   setTimeout(processQueue,1500);
@@ -1976,7 +2013,7 @@ $('undo').onclick=()=>{if(!G.drawn.length||G.ch||G.att)return;
 $('reset').onclick=()=>$('dNew').classList.add('open');
 $('dNewNo').onclick=()=>$('dNew').classList.remove('open');
 $('dNewOk').onclick=()=>newGame();
-function newGame(){if(G.ch||view!=='presentatore')return;claims=[];clearTimeout(attT);$('dEnd').classList.remove('open');G={...empty(),pen:G.pen||'sorsi',used:G.used,off:G.off,tab:G.tab,game:G.game+(prizesAwarded()?1:0),code};$('dNew').classList.remove('open');
+function newGame(){if(G.ch||view!=='presentatore')return;claims=[];clearTimeout(attT);$('dEnd').classList.remove('open');G={...empty(),pen:G.pen||'sorsi',mod:G.mod,used:G.used,off:G.off,tab:G.tab,game:G.game+(prizesAwarded()?1:0),code};$('dNew').classList.remove('open');
   // partita nuova, cartelle nuove per tutti: anche per chi in questo momento ha il telefono bloccato, se no al ritorno resterebbe fuori
   for(const k of Object.keys(cardBook))cardBook[k].cards=dealCards(cardBook[k].cards.length);
   render();save()}
@@ -2087,6 +2124,7 @@ let ricarico=false;
 const inGioco=()=>view==='presentatore'&&!ricarico&&(playerList().length>0||(isLocked()&&!gameOver()));
 addEventListener('beforeunload',e=>{if(inGioco()){e.preventDefault();e.returnValue=''}});
 $('sub').onclick=e=>{if(e.target.closest('a')&&inGioco()&&!confirm('Se esci, i telefoni si scollegano. La partita resta salvata e la puoi riprendere dalla schermata iniziale. Uscire?'))e.preventDefault()};
+$('mod').onchange=e=>{G.mod=modo=e.target.value;keep();render();save()};
 $('pen').onchange=e=>{G.pen=e.target.value;render();save()};
 function toggleCell(n){
   if(!canWrite||!loaded||G.ch||G.att)return;
@@ -2098,7 +2136,7 @@ function toggleCell(n){
 $('board').onclick=e=>{const c=e.target.closest('.cell');if(c)toggleCell(+c.dataset.n)};
 $('board').onkeydown=e=>{const c=e.target.closest('.cell');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleCell(+c.dataset.n)}};
 let winLv=0;
-$('hPrizes').onclick=e=>{const b=e.target.closest('.prize');if(!b||b.disabled)return;winLv=+b.dataset.p;$('dWinT').textContent=`${P[winLv][1]} · sfida ${P[winLv][4].toLowerCase()}`;$('wname').value='';$('dWin').classList.add('open');$('wname').focus()};
+$('hPrizes').onclick=e=>{const b=e.target.closest('.prize');if(!b||b.disabled)return;winLv=+b.dataset.p;$('dWinT').textContent=P[winLv][1]+(normale()?'':` · sfida ${P[winLv][4].toLowerCase()}`);$('dWinOk').textContent=normale()?'Assegna il premio':'Lancia la sfida';$('wname').value='';$('dWin').classList.add('open');$('wname').focus()};
 $('dWinNo').onclick=()=>$('dWin').classList.remove('open');
 // duel: elenco {name,pid} di chi ha fatto lo stesso premio insieme
 function pesca(lv,pid,duel){
@@ -2111,6 +2149,7 @@ function pesca(lv,pid,duel){
 function launchFor(name,lv,pid,duel){
   if(G.ch||G.att||lv!==openPrize())return; // una sfida alla volta, solo per il premio in palio
   $('dWin').classList.remove('open');
+  if(normale())return premia(lv,[{name,pid:pid||''}]);
   G.ch={lv,name,pid:pid||'',...(duel?{duel}:{}),...pesca(lv,pid,duel)};
   render();save();
 }

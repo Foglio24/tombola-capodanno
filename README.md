@@ -29,6 +29,14 @@ sia collegato a internet.
    spegnere suoni, voce e tipi di sfida. La classifica somma premi e sfide
    superate di tutte le partite giocate con lo stesso codice.
 
+## Tombola normale
+
+Dalle **Impostazioni** del presentatore, «Tipo di tombola: normale» toglie sfide,
+penitenze e alcol. Chi fa il premio viene segnato e annunciato su tutti gli
+schermi, poi si passa da soli a quello dopo: ambo, terno, quaterna, cinquina,
+tombola. Se più giocatori lo fanno insieme, il premio risulta diviso tra loro.
+I premi veri li mette chi organizza. La scelta resta per le partite dopo.
+
 ## Note tecniche
 
 - Un solo file, nessuna build: HTML, CSS e JavaScript in `index.html`.

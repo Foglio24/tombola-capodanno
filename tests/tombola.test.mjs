@@ -173,3 +173,13 @@ test('le parole da leggere allo sfidato vanno a un altro telefono, mai al suo', 
   delete players.b; assert.equal(lettore({ ...ch }), null);
   assert.ok(!('let' in sanitizeState({ ch: { ...ch, let: 'b' }, tab: {} }).ch));
 });
+
+test('tombola normale: il tipo resta, valori strani tornano alle sfide, gli id dei vincitori non escono', () => {
+  assert.equal(normalize({ mod: 'normale' }).mod, 'normale');
+  assert.equal(normalize({ mod: 'boh' }).mod, 'sfide');
+  assert.equal(normalize({}).mod, 'sfide');
+  assert.equal(normalize({ vin: { lv: 9, names: [] } }).vin, null);
+  const g = { ch: null, vin: { lv: 1, names: ['Anna'], pids: ['segreto'], n: 7 } };
+  assert.deepEqual(sanitizeState(g).vin, { lv: 1, names: ['Anna'], n: 7 });
+  assert.deepEqual(g.vin.pids, ['segreto']);
+});
